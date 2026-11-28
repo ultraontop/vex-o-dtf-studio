@@ -877,6 +877,36 @@
             color: #000000;
         }
 
+        
+        /* Pro Halftone Telemetry Strip */
+        .ht-telemetry {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+        }
+        .ht-stat span {
+            display: block;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+        .ht-stat strong {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .ht-stat strong.ht-warn {
+            color: #d4d4d8;
+            text-decoration: underline dotted rgba(255, 255, 255, 0.55);
+        }
+
         .ht-mode-badge {
             font-size: 0.67rem;
             color: var(--text-secondary);
@@ -2249,13 +2279,16 @@
                 <div class="card-header">
                     <div class="card-title">4. Pro DTF Halftone Engine</div>
                 </div>
-                <p class="card-hint">Commercial RIP-grade screening with garment-color knockout, wash-safe dot clamping & ink-spread compensation.</p>
+                <p class="card-hint">Commercial RIP-grade AM &amp; FM screening with anti-sweat perforation, vibrancy boost, wash-safe dot clamping &amp; live ink telemetry.</p>
 
+                <!-- 6 Pro Streetwear & Commercial DTF Presets -->
                 <div class="grid-2">
                     <button class="btn btn-chip ht-preset" data-preset="dark">Dark Tee (40 LPI)</button>
                     <button class="btn btn-chip ht-preset" data-preset="light">Light Tee (42 LPI)</button>
-                    <button class="btn btn-chip ht-preset" data-preset="garment">Match Garment Color</button>
-                    <button class="btn btn-chip ht-preset" data-preset="fade">Soft Glow / Edges Only</button>
+                    <button class="btn btn-chip ht-preset" data-preset="garment">Match Garment</button>
+                    <button class="btn btn-chip ht-preset" data-preset="fade">Soft Glow / Edges</button>
+                    <button class="btn btn-chip ht-preset" data-preset="vintage">Vintage Grit (FM)</button>
+                    <button class="btn btn-chip ht-preset" data-preset="breathe">Breathable Back</button>
                 </div>
 
                 <div class="control-block">
@@ -2271,16 +2304,37 @@
 
                 <div class="ht-mode-badge" id="htModeBadge"></div>
 
+                <!-- Live DTF Ink Coverage & Dot Pitch Telemetry -->
+                <div class="ht-telemetry" id="htTelemetry" style="display:none;">
+                    <div class="ht-stat">
+                        <span>Ink / Breathability</span>
+                        <strong id="htStatCoverage">—</strong>
+                    </div>
+                    <div class="ht-stat">
+                        <span>Dot Pitch @ 300 DPI</span>
+                        <strong id="htStatPitch">—</strong>
+                    </div>
+                </div>
+
                 <div id="halftoneControls" class="disabled-section" style="display:flex; flex-direction:column; gap:11px;">
+                    <!-- Screen Algorithm Switcher: AM Classic vs FM Organic Grain -->
+                    <div class="control-block">
+                        <div class="control-label"><span>Screening Algorithm</span></div>
+                        <div class="grid-2">
+                            <button type="button" class="btn btn-chip algo-btn active" data-algo="am" title="Ordered geometric halftone grid (classic screen-print look)">AM Classic Grid</button>
+                            <button type="button" class="btn btn-chip algo-btn" data-algo="fm" title="Clustered organic grain with zero moiré (soft vintage feel)">FM Organic Grain</button>
+                        </div>
+                    </div>
+
                     <div class="control-block">
                         <div class="control-label">
-                            <span>Frequency (LPI)</span>
+                            <span id="lblHtLpi">Frequency (LPI)</span>
                             <span class="val-pill" id="valLpi">40 LPI</span>
                         </div>
                         <input type="range" id="halftoneLpi" min="15" max="65" value="40">
                     </div>
 
-                    <div class="control-block">
+                    <div class="control-block" id="htAngleBlock">
                         <div class="control-label">
                             <span>Screen Angle</span>
                             <span class="val-pill" id="valAngle">22.5°</span>
@@ -2306,6 +2360,30 @@
 
                     <div class="control-block">
                         <div class="control-label">
+                            <span title="Controls where bold colors/highlights lock to 100% solid ink">Solid Ink Lock</span>
+                            <span class="val-pill" id="valSolidLock">96%</span>
+                        </div>
+                        <input type="range" id="halftoneSolidLock" min="65" max="100" value="96">
+                    </div>
+
+                    <div class="control-block">
+                        <div class="control-label">
+                            <span title="Punches breathable micro-holes into heavy solid areas so big DTF prints feel soft and prevent sweat buildup">Solid Breather (Anti-Sweat)</span>
+                            <span class="val-pill" id="valBreather">0%</span>
+                        </div>
+                        <input type="range" id="halftoneBreather" min="0" max="35" value="0">
+                    </div>
+
+                    <div class="control-block">
+                        <div class="control-label">
+                            <span title="Boosts color saturation & pop on halftone dots so prints stay vivid on dark fabrics">Dot Vibrancy Boost</span>
+                            <span class="val-pill" id="valVibrancy">0%</span>
+                        </div>
+                        <input type="range" id="halftoneVibrancy" min="0" max="60" value="0">
+                    </div>
+
+                    <div class="control-block">
+                        <div class="control-label">
                             <span title="Drops microscopic dots that fail to hold DTF powder and wash off">Min Printable Dot (Wash-Safe)</span>
                             <span class="val-pill" id="valMinDot">12%</span>
                         </div>
@@ -2320,7 +2398,7 @@
                         <input type="range" id="halftoneDotGain" min="-25" max="25" value="0">
                     </div>
 
-                    <div class="control-block">
+                    <div class="control-block" id="htShapeBlock">
                         <div class="control-label"><span>Dot Geometry</span></div>
                         <div class="grid-5">
                             <button class="btn btn-chip shape-btn active" data-shape="circle" title="Round Dot">Dot</button>
@@ -2329,6 +2407,14 @@
                             <button class="btn btn-chip shape-btn" data-shape="line" title="Linear Screen">Line</button>
                             <button class="btn btn-chip shape-btn" data-shape="cross" title="Crosshatch Dot">Cross</button>
                         </div>
+                    </div>
+
+                    <div class="toggle-row">
+                        <span title="Inverts which tonal range gets screened vs knocked out">Invert Halftone Mask</span>
+                        <label class="switch">
+                            <input type="checkbox" id="halftoneInvert">
+                            <span class="switch-track"></span>
+                        </label>
                     </div>
                 </div>
             </div>
@@ -2585,15 +2671,20 @@
         koSoftness: 12,
         edgeChoke: 0,
 
-        // Advanced Halftone
+        // Advanced Halftone v2 (AM + FM Organic + Breather + Vibrancy + Solid Lock)
         halftoneMode: 'off',
+        halftoneAlgo: 'am',       // 'am' | 'fm'
         halftoneLpi: 40,
         halftoneAngle: 22.5,
         halftoneStrength: 65,
         halftoneContrast: 10,
+        halftoneSolidLock: 96,    // 65..100% solid lock threshold
+        halftoneBreather: 0,      // 0..35% solid-area micro-perforation
+        halftoneVibrancy: 0,      // 0..60% saturation/pop boost on remaining dots
         halftoneMinDot: 12,
         halftoneDotGain: 0,
         halftoneShape: 'circle',
+        halftoneInvert: false,
 
         // Anti-halo & Detail Engine
         alphaCleanupOn: true,
@@ -2705,16 +2796,26 @@
         cpBInput: document.getElementById('cpBInput'),
         cpEyeDropperBtn: document.getElementById('cpEyeDropperBtn'),
 
-        // Advanced Halftone
+        // Advanced Halftone v2
         halftoneMode: document.getElementById('halftoneMode'),
         htModeBadge: document.getElementById('htModeBadge'),
+        htTelemetry: document.getElementById('htTelemetry'),
+        htStatCoverage: document.getElementById('htStatCoverage'),
+        htStatPitch: document.getElementById('htStatPitch'),
         halftoneControls: document.getElementById('halftoneControls'),
+        htAngleBlock: document.getElementById('htAngleBlock'),
+        htShapeBlock: document.getElementById('htShapeBlock'),
+        lblHtLpi: document.getElementById('lblHtLpi'),
         halftoneLpi: document.getElementById('halftoneLpi'),
         halftoneAngle: document.getElementById('halftoneAngle'),
         halftoneStrength: document.getElementById('halftoneStrength'),
         halftoneContrast: document.getElementById('halftoneContrast'),
+        halftoneSolidLock: document.getElementById('halftoneSolidLock'),
+        halftoneBreather: document.getElementById('halftoneBreather'),
+        halftoneVibrancy: document.getElementById('halftoneVibrancy'),
         halftoneMinDot: document.getElementById('halftoneMinDot'),
         halftoneDotGain: document.getElementById('halftoneDotGain'),
+        halftoneInvert: document.getElementById('halftoneInvert'),
 
         // Anti-Halo & Detail Engine
         alphaCleanupOn: document.getElementById('alphaCleanupOn'),
@@ -2819,13 +2920,18 @@
             koSoftness: state.koSoftness,
             edgeChoke: state.edgeChoke,
             halftoneMode: state.halftoneMode,
+            halftoneAlgo: state.halftoneAlgo,
             halftoneLpi: state.halftoneLpi,
             halftoneAngle: state.halftoneAngle,
             halftoneStrength: state.halftoneStrength,
             halftoneContrast: state.halftoneContrast,
+            halftoneSolidLock: state.halftoneSolidLock,
+            halftoneBreather: state.halftoneBreather,
+            halftoneVibrancy: state.halftoneVibrancy,
             halftoneMinDot: state.halftoneMinDot,
             halftoneDotGain: state.halftoneDotGain,
             halftoneShape: state.halftoneShape,
+            halftoneInvert: state.halftoneInvert,
             alphaCleanupOn: state.alphaCleanupOn,
             alphaThreshold: state.alphaThreshold,
             haloInspector: state.haloInspector,
@@ -2857,13 +2963,18 @@
             && a.koSoftness === b.koSoftness
             && a.edgeChoke === b.edgeChoke
             && a.halftoneMode === b.halftoneMode
+            && a.halftoneAlgo === b.halftoneAlgo
             && a.halftoneLpi === b.halftoneLpi
             && a.halftoneAngle === b.halftoneAngle
             && a.halftoneStrength === b.halftoneStrength
             && a.halftoneContrast === b.halftoneContrast
+            && a.halftoneSolidLock === b.halftoneSolidLock
+            && a.halftoneBreather === b.halftoneBreather
+            && a.halftoneVibrancy === b.halftoneVibrancy
             && a.halftoneMinDot === b.halftoneMinDot
             && a.halftoneDotGain === b.halftoneDotGain
             && a.halftoneShape === b.halftoneShape
+            && a.halftoneInvert === b.halftoneInvert
             && a.alphaCleanupOn === b.alphaCleanupOn
             && a.alphaThreshold === b.alphaThreshold
             && a.haloInspector === b.haloInspector
@@ -2973,13 +3084,18 @@
 
             // Sync Halftone
             state.halftoneMode = snap.halftoneMode;
+            state.halftoneAlgo = snap.halftoneAlgo || 'am';
             state.halftoneLpi = snap.halftoneLpi;
             state.halftoneAngle = snap.halftoneAngle;
             state.halftoneStrength = snap.halftoneStrength;
             state.halftoneContrast = snap.halftoneContrast;
+            state.halftoneSolidLock = snap.halftoneSolidLock ?? 96;
+            state.halftoneBreather = snap.halftoneBreather ?? 0;
+            state.halftoneVibrancy = snap.halftoneVibrancy ?? 0;
             state.halftoneMinDot = snap.halftoneMinDot;
             state.halftoneDotGain = snap.halftoneDotGain;
             state.halftoneShape = snap.halftoneShape;
+            state.halftoneInvert = !!snap.halftoneInvert;
             document.querySelectorAll('.ht-preset').forEach(b => b.classList.remove('active'));
             syncHalftoneUI();
 
@@ -4159,7 +4275,7 @@
             }
         }
 
-        // 3. ADVANCED PRO DTF HALFTONE ENGINE
+        // 3. ADVANCED PRO DTF HALFTONE ENGINE v2 (AM Classic + FM Organic + Breather + Vibrancy)
         if (state.halftoneMode !== 'off') {
             const ppi = width / Math.max(0.5, printWidthInches);
             const cellSize = Math.max(3.5, ppi / state.halftoneLpi);
@@ -4170,12 +4286,35 @@
             const sinA = Math.sin(rad);
 
             const mode = state.halftoneMode;
+            const isFm = state.halftoneAlgo === 'fm';
             const strength = Math.max(0.15, state.halftoneStrength / 100);
             const contrastFactor = 1 + (state.halftoneContrast / 55);
             const minDotCut = state.halftoneMinDot / 100;
+            const solidLock = Math.max(0.65, Math.min(1.0, state.halftoneSolidLock / 100));
+            const breather = state.halftoneBreather / 100;      // 0..0.35
+            const maxInkCap = 1.0 - breather * 0.62;            // Punches crisp breathable pinholes in solids!
+            const vibrancy = state.halftoneVibrancy / 100;      // 0..0.60
             const dotGainShift = state.halftoneDotGain / 100;
             const shape = state.halftoneShape;
+            const invertMask = state.halftoneInvert;
             const [gr, gg, gb] = state.shirtRgb;
+
+            // 8x8 Bayer matrix normalized [0..1) for organic clustered FM screening (zero moiré, printable cluster size)
+            const BAYER8 = [
+                 0,32, 8,40, 2,34,10,42,
+                48,16,56,24,50,18,58,26,
+                12,44, 4,36,14,46, 6,38,
+                60,28,52,20,62,30,54,22,
+                 3,35,11,43, 1,33, 9,41,
+                51,19,59,27,49,17,57,25,
+                15,47, 7,39,13,45, 5,37,
+                63,31,55,23,61,29,53,21
+            ];
+            const fmClusterPx = Math.max(1.6, cellSize * 0.36);
+            const invFmCluster = 1 / fmClusterPx;
+
+            let activeArtPx = 0;
+            let printedInkPx = 0;
 
             for (let y = 0; y < height; y++) {
                 const yRow = y * width;
@@ -4183,27 +4322,36 @@
                     const i = (yRow + x) * 4;
                     const a = out[i + 3];
                     if (a < 6) continue;
+                    activeArtPx++;
 
+                    const rVal = out[i];
+                    const gVal = out[i + 1];
+                    const bVal = out[i + 2];
                     const alphaNorm = a / 255;
                     let keepRatio = 1.0;
 
                     if (mode === 'alpha') {
-                        if (a >= 250) {
+                        if (a >= 250 && breather <= 0 && !invertMask) {
                             out[i + 3] = 255;
+                            printedInkPx++;
                             continue;
                         }
                         keepRatio = Math.max(0, Math.min(1, (alphaNorm - 0.5) * contrastFactor + 0.5));
                     } else if (mode === 'garment') {
-                        const dr = out[i] - gr;
-                        const dg = out[i + 1] - gg;
-                        const db = out[i + 2] - gb;
+                        const dr = rVal - gr;
+                        const dg = gVal - gg;
+                        const db = bVal - gb;
                         let colorDiff = Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) / 255;
                         colorDiff = Math.max(0, Math.min(1, (colorDiff - 0.35) * contrastFactor + 0.35));
                         keepRatio = colorDiff * alphaNorm;
                     } else {
-                        let lum = (0.299 * out[i] + 0.587 * out[i + 1] + 0.114 * out[i + 2]) / 255;
+                        let lum = (0.299 * rVal + 0.587 * gVal + 0.114 * bVal) / 255;
                         lum = Math.max(0, Math.min(1, (lum - 0.5) * contrastFactor + 0.5));
                         keepRatio = (mode === 'dark' ? lum : (1 - lum)) * alphaNorm;
+                    }
+
+                    if (invertMask) {
+                        keepRatio = (1 - keepRatio) * alphaNorm;
                     }
 
                     let inkFill = mode === 'alpha'
@@ -4212,37 +4360,83 @@
 
                     inkFill = Math.max(0, Math.min(1, inkFill + dotGainShift * 0.35));
 
-                    if (inkFill >= 0.985) {
+                    // Solid Ink Lock (skipped if Anti-Sweat Breather is active so heavy blocks stay breathable)
+                    if (breather <= 0 && inkFill >= solidLock) {
                         out[i + 3] = 255;
+                        printedInkPx++;
                         continue;
                     }
+
+                    // Apply Anti-Sweat Solid Breather cap
+                    if (breather > 0 && inkFill > maxInkCap) {
+                        inkFill = maxInkCap;
+                    }
+
+                    // Wash-Safe Min Printable Dot Clamp
                     if (inkFill <= Math.max(0.02, minDotCut)) {
                         out[i + 3] = 0;
                         continue;
                     }
 
-                    const rx = (x * cosA - y * sinA) * invCell;
-                    const ry = (x * sinA + y * cosA) * invCell;
-                    const fx = rx - Math.floor(rx) - 0.5;
-                    const fy = ry - Math.floor(ry) - 0.5;
-
-                    let distNorm = 0;
-                    if (shape === 'circle') {
-                        distNorm = Math.sqrt(fx * fx + fy * fy) * 1.4142;
-                    } else if (shape === 'ellipse') {
-                        distNorm = Math.sqrt((fx * fx) * 1.35 + (fy * fy) * 0.72) * 1.35;
-                    } else if (shape === 'diamond') {
-                        distNorm = Math.abs(fx) + Math.abs(fy);
-                    } else if (shape === 'line') {
-                        distNorm = Math.abs(fy) * 2.0;
+                    let keepDot = false;
+                    if (isFm) {
+                        // Clustered Organic FM Grain (zero moiré, printable DTF clusters)
+                        const gx = Math.floor(x * invFmCluster);
+                        const gy = Math.floor(y * invFmCluster);
+                        const bayerIdx = ((gy & 7) << 3) | (gx & 7);
+                        const bayerVal = (BAYER8[bayerIdx] + 0.5) / 64;
+                        // Deterministic integer hash breaks repeating Bayer grid into organic vintage grain
+                        let h = Math.imul(gx ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(gy ^ 0xc2b2ae35, 0x27d4eb2f);
+                        h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+                        const jitter = ((h >>> 0) / 4294967296 - 0.5) * 0.24;
+                        const thresh = Math.max(0.01, Math.min(0.99, bayerVal + jitter));
+                        keepDot = inkFill > thresh;
                     } else {
-                        distNorm = Math.min(Math.abs(fx), Math.abs(fy)) * 2.0 + Math.max(Math.abs(fx), Math.abs(fy)) * 0.45;
+                        const rx = (x * cosA - y * sinA) * invCell;
+                        const ry = (x * sinA + y * cosA) * invCell;
+                        const fx = rx - Math.floor(rx) - 0.5;
+                        const fy = ry - Math.floor(ry) - 0.5;
+
+                        let distNorm = 0;
+                        if (shape === 'circle') {
+                            distNorm = Math.sqrt(fx * fx + fy * fy) * 1.4142;
+                        } else if (shape === 'ellipse') {
+                            distNorm = Math.sqrt((fx * fx) * 1.35 + (fy * fy) * 0.72) * 1.35;
+                        } else if (shape === 'diamond') {
+                            distNorm = Math.abs(fx) + Math.abs(fy);
+                        } else if (shape === 'line') {
+                            distNorm = Math.abs(fy) * 2.0;
+                        } else {
+                            distNorm = Math.min(Math.abs(fx), Math.abs(fy)) * 2.0 + Math.max(Math.abs(fx), Math.abs(fy)) * 0.45;
+                        }
+
+                        const dotRadius = Math.sqrt(inkFill);
+                        keepDot = distNorm <= dotRadius;
                     }
 
-                    const dotRadius = Math.sqrt(inkFill);
-                    out[i + 3] = distNorm <= dotRadius ? 255 : 0;
+                    if (keepDot) {
+                        out[i + 3] = 255;
+                        printedInkPx++;
+                        // Selective Dot Vibrancy Boost (keeps halftone dots rich & vivid on garments)
+                        if (vibrancy > 0) {
+                            const lumP = 0.299 * rVal + 0.587 * gVal + 0.114 * bVal;
+                            const satMult = 1 + vibrancy * 1.25;
+                            const lift = vibrancy * 14 * (1 - inkFill * 0.5);
+                            out[i]     = lumP + (rVal - lumP) * satMult + lift;
+                            out[i + 1] = lumP + (gVal - lumP) * satMult + lift;
+                            out[i + 2] = lumP + (bVal - lumP) * satMult + lift;
+                        }
+                    } else {
+                        out[i + 3] = 0;
+                    }
                 }
             }
+
+            if (!isExport) {
+                updateHalftoneTelemetry(activeArtPx, printedInkPx);
+            }
+        } else if (!isExport) {
+            el.htTelemetry.style.display = 'none';
         }
 
         // 4. DTF ANTI-HALO EDGE CLEANUP
@@ -4508,6 +4702,22 @@
         }
     }
 
+    function updateHalftoneTelemetry(activePx, inkPx) {
+        if (!activePx || state.halftoneMode === 'off') {
+            el.htTelemetry.style.display = 'none';
+            return;
+        }
+        el.htTelemetry.style.display = 'grid';
+        const covPct = Math.round((inkPx / activePx) * 100);
+        const openPct = Math.max(0, 100 - covPct);
+        el.htStatCoverage.textContent = `${covPct}% Ink • ${openPct}% Open`;
+
+        const pitchMm = 25.4 / Math.max(10, state.halftoneLpi);
+        const isFineRisk = state.halftoneLpi > 52;
+        el.htStatPitch.textContent = `${pitchMm.toFixed(2)} mm • ${isFineRisk ? 'Fine' : 'Wash-Safe'}`;
+        el.htStatPitch.classList.toggle('ht-warn', isFineRisk);
+    }
+
     function updateHalftoneModeBadge() {
         const m = state.halftoneMode;
         if (m === 'garment') {
@@ -4516,7 +4726,10 @@
             el.htModeBadge.innerHTML = `Knocking out garment color <strong>${hex}</strong> into breathable dots — pick any shirt color above to live-match.`;
         } else if (m === 'alpha') {
             el.htModeBadge.style.display = 'block';
-            el.htModeBadge.innerHTML = `Solid artwork stays <strong>100% crisp</strong>; only soft glows & semi-transparent edges convert to printable dots.`;
+            el.htModeBadge.innerHTML = `Solid artwork stays <strong>100% crisp</strong>; only soft glows &amp; semi-transparent edges convert to printable dots.`;
+        } else if (m !== 'off' && state.halftoneAlgo === 'fm') {
+            el.htModeBadge.style.display = 'block';
+            el.htModeBadge.innerHTML = `<strong>FM Organic Grain</strong> active — zero moiré pattern with printable clustered streetwear texture.`;
         } else {
             el.htModeBadge.style.display = 'none';
         }
@@ -4527,40 +4740,88 @@
 
         if (preset === 'dark') {
             state.halftoneMode = 'dark';
+            state.halftoneAlgo = 'am';
             state.halftoneLpi = 40;
             state.halftoneAngle = 22.5;
             state.halftoneStrength = 65;
             state.halftoneContrast = 12;
+            state.halftoneSolidLock = 95;
+            state.halftoneBreather = 0;
+            state.halftoneVibrancy = 15;
             state.halftoneMinDot = 12;
             state.halftoneDotGain = 0;
             state.halftoneShape = 'circle';
+            state.halftoneInvert = false;
         } else if (preset === 'light') {
             state.halftoneMode = 'light';
+            state.halftoneAlgo = 'am';
             state.halftoneLpi = 42;
             state.halftoneAngle = 22.5;
             state.halftoneStrength = 62;
             state.halftoneContrast = 10;
+            state.halftoneSolidLock = 96;
+            state.halftoneBreather = 0;
+            state.halftoneVibrancy = 10;
             state.halftoneMinDot = 12;
             state.halftoneDotGain = 0;
             state.halftoneShape = 'ellipse';
+            state.halftoneInvert = false;
         } else if (preset === 'garment') {
             state.halftoneMode = 'garment';
+            state.halftoneAlgo = 'am';
             state.halftoneLpi = 38;
             state.halftoneAngle = 22.5;
             state.halftoneStrength = 68;
             state.halftoneContrast = 15;
+            state.halftoneSolidLock = 95;
+            state.halftoneBreather = 0;
+            state.halftoneVibrancy = 18;
             state.halftoneMinDot = 14;
             state.halftoneDotGain = 0;
             state.halftoneShape = 'ellipse';
+            state.halftoneInvert = false;
         } else if (preset === 'fade') {
             state.halftoneMode = 'alpha';
+            state.halftoneAlgo = 'am';
             state.halftoneLpi = 44;
             state.halftoneAngle = 22.5;
             state.halftoneStrength = 85;
             state.halftoneContrast = 5;
+            state.halftoneSolidLock = 98;
+            state.halftoneBreather = 0;
+            state.halftoneVibrancy = 0;
             state.halftoneMinDot = 10;
             state.halftoneDotGain = 0;
             state.halftoneShape = 'circle';
+            state.halftoneInvert = false;
+        } else if (preset === 'vintage') {
+            state.halftoneMode = 'dark';
+            state.halftoneAlgo = 'fm';
+            state.halftoneLpi = 36;
+            state.halftoneAngle = 22.5;
+            state.halftoneStrength = 72;
+            state.halftoneContrast = 18;
+            state.halftoneSolidLock = 92;
+            state.halftoneBreather = 12;
+            state.halftoneVibrancy = 22;
+            state.halftoneMinDot = 14;
+            state.halftoneDotGain = 0;
+            state.halftoneShape = 'circle';
+            state.halftoneInvert = false;
+        } else if (preset === 'breathe') {
+            state.halftoneMode = 'dark';
+            state.halftoneAlgo = 'am';
+            state.halftoneLpi = 38;
+            state.halftoneAngle = 22.5;
+            state.halftoneStrength = 60;
+            state.halftoneContrast = 10;
+            state.halftoneSolidLock = 96;
+            state.halftoneBreather = 22;
+            state.halftoneVibrancy = 18;
+            state.halftoneMinDot = 12;
+            state.halftoneDotGain = 0;
+            state.halftoneShape = 'ellipse';
+            state.halftoneInvert = false;
         }
 
         syncHalftoneUI();
@@ -4568,8 +4829,18 @@
     }
 
     function syncHalftoneUI() {
+        const isOff = state.halftoneMode === 'off';
+        const isFm = state.halftoneAlgo === 'fm';
+
         el.halftoneMode.value = state.halftoneMode;
-        el.halftoneControls.classList.toggle('disabled-section', state.halftoneMode === 'off');
+        el.halftoneControls.classList.toggle('disabled-section', isOff);
+        if (isOff) el.htTelemetry.style.display = 'none';
+
+        document.querySelectorAll('.algo-btn').forEach(b => b.classList.toggle('active', b.dataset.algo === state.halftoneAlgo));
+        el.lblHtLpi.textContent = isFm ? 'Grain Density (LPI)' : 'Frequency (LPI)';
+        el.htAngleBlock.classList.toggle('disabled-section', isFm);
+        el.htShapeBlock.classList.toggle('disabled-section', isFm);
+
         el.halftoneLpi.value = state.halftoneLpi;
         document.getElementById('valLpi').textContent = `${state.halftoneLpi} LPI`;
         el.halftoneAngle.value = state.halftoneAngle;
@@ -4578,10 +4849,17 @@
         document.getElementById('valHtStrength').textContent = `${state.halftoneStrength}%`;
         el.halftoneContrast.value = state.halftoneContrast;
         document.getElementById('valHtContrast').textContent = state.halftoneContrast;
+        el.halftoneSolidLock.value = state.halftoneSolidLock;
+        document.getElementById('valSolidLock').textContent = `${state.halftoneSolidLock}%`;
+        el.halftoneBreather.value = state.halftoneBreather;
+        document.getElementById('valBreather').textContent = `${state.halftoneBreather}%`;
+        el.halftoneVibrancy.value = state.halftoneVibrancy;
+        document.getElementById('valVibrancy').textContent = `${state.halftoneVibrancy}%`;
         el.halftoneMinDot.value = state.halftoneMinDot;
         document.getElementById('valMinDot').textContent = `${state.halftoneMinDot}%`;
         el.halftoneDotGain.value = state.halftoneDotGain;
         document.getElementById('valDotGain').textContent = `${state.halftoneDotGain > 0 ? '+' : ''}${state.halftoneDotGain}%`;
+        el.halftoneInvert.checked = state.halftoneInvert;
 
         document.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.shape === state.halftoneShape));
         updateHalftoneModeBadge();
@@ -5537,6 +5815,43 @@
         requestRender();
     });
 
+    document.querySelectorAll('.algo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.halftoneAlgo = btn.dataset.algo;
+            document.querySelectorAll('.ht-preset').forEach(b => b.classList.remove('active'));
+            syncHalftoneUI();
+            requestRender(true);
+            pushHistory(state.halftoneAlgo === 'fm' ? 'FM Organic Screen' : 'AM Classic Screen');
+        });
+    });
+
+    el.halftoneSolidLock.addEventListener('input', () => {
+        state.halftoneSolidLock = parseInt(el.halftoneSolidLock.value);
+        document.getElementById('valSolidLock').textContent = `${state.halftoneSolidLock}%`;
+        updateSliderFill(el.halftoneSolidLock);
+        requestRender();
+    });
+
+    el.halftoneBreather.addEventListener('input', () => {
+        state.halftoneBreather = parseInt(el.halftoneBreather.value);
+        document.getElementById('valBreather').textContent = `${state.halftoneBreather}%`;
+        updateSliderFill(el.halftoneBreather);
+        requestRender();
+    });
+
+    el.halftoneVibrancy.addEventListener('input', () => {
+        state.halftoneVibrancy = parseInt(el.halftoneVibrancy.value);
+        document.getElementById('valVibrancy').textContent = `${state.halftoneVibrancy}%`;
+        updateSliderFill(el.halftoneVibrancy);
+        requestRender();
+    });
+
+    el.halftoneInvert.addEventListener('change', () => {
+        state.halftoneInvert = el.halftoneInvert.checked;
+        requestRender(true);
+        pushHistory('Invert Halftone Mask');
+    });
+
     document.querySelectorAll('.shape-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
@@ -5771,13 +6086,18 @@
 
         document.querySelectorAll('.ht-preset').forEach(b => b.classList.remove('active'));
         state.halftoneMode = 'off';
+        state.halftoneAlgo = 'am';
         state.halftoneLpi = 40;
         state.halftoneAngle = 22.5;
         state.halftoneStrength = 65;
         state.halftoneContrast = 10;
+        state.halftoneSolidLock = 96;
+        state.halftoneBreather = 0;
+        state.halftoneVibrancy = 0;
         state.halftoneMinDot = 12;
         state.halftoneDotGain = 0;
         state.halftoneShape = 'circle';
+        state.halftoneInvert = false;
         syncHalftoneUI();
 
         state.alphaCleanupOn = true; el.alphaCleanupOn.checked = true; el.alphaControls.classList.remove('disabled-section');
