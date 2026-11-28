@@ -1239,6 +1239,236 @@
             .workspace { grid-template-columns: 280px 1fr 296px; }
             .status-pill { display: none; }
         }
+    
+        /* ================= MOBILE STUDIO TAB BAR (HIDDEN ON DESKTOP) ================= */
+        .mobile-tabs {
+            display: none;
+        }
+
+        /* ================= MOBILE & TABLET RESPONSIVE STUDIO (<= 900px) ================= */
+        @media (max-width: 900px) {
+            body {
+                height: 100dvh;
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+            }
+
+            header {
+                height: 52px;
+                padding: 0 12px;
+                gap: 8px;
+            }
+
+            .brand-mark {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+            }
+            .brand-mark svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .vex-logo-text {
+                font-size: 1.2rem;
+            }
+            .brand-divider,
+            .brand-sub,
+            .status-pill,
+            .ai-pill {
+                display: none !important;
+            }
+
+            .header-actions {
+                gap: 6px;
+            }
+
+            .btn {
+                font-size: 0.74rem;
+                padding: 7px 10px;
+            }
+
+            #btnResetAll {
+                padding: 7px 9px;
+            }
+            #btnResetAll .btn-label {
+                display: none;
+            }
+
+            #btnExport {
+                padding: 7px 12px;
+                font-size: 0.74rem;
+            }
+
+            /* Stack: Canvas Top -> Mobile Tabs -> Scrollable Tool Panel */
+            .workspace {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+                min-height: 0;
+                overflow: hidden;
+            }
+
+            .viewport {
+                order: 1;
+                height: 42dvh;
+                min-height: 220px;
+                max-height: 390px;
+                width: 100%;
+                flex-shrink: 0;
+                border-bottom: 1px solid var(--border-subtle);
+                touch-action: none;
+            }
+
+            .shortcut-hint {
+                display: none;
+            }
+
+            .empty-state {
+                max-width: calc(100% - 28px);
+                padding: 18px 16px;
+                gap: 8px;
+            }
+            .empty-state .brand-mark {
+                width: 34px !important;
+                height: 34px !important;
+                border-radius: 10px !important;
+            }
+            .empty-state .brand-mark svg {
+                width: 19px;
+                height: 19px;
+            }
+            .empty-state h3 {
+                font-size: 1.12rem;
+            }
+            .empty-state p {
+                font-size: 0.73rem;
+                line-height: 1.4;
+            }
+
+            .viewport-dock {
+                bottom: 10px;
+                padding: 4px 8px;
+                gap: 4px;
+                max-width: calc(100% - 16px);
+            }
+            .dock-btn {
+                font-size: 0.68rem;
+                padding: 5px 8px;
+            }
+
+            #splitHandle {
+                width: 38px;
+                height: 38px;
+                font-size: 14px;
+            }
+
+            /* Mobile Segmented Tab Switcher */
+            .mobile-tabs {
+                order: 2;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+                padding: 8px 12px;
+                background: #0a0a0c;
+                border-bottom: 1px solid var(--border-subtle);
+                flex-shrink: 0;
+                z-index: 20;
+            }
+
+            .mobile-tab-btn {
+                font-family: var(--font-sans);
+                font-size: 0.76rem;
+                font-weight: 600;
+                padding: 9px 10px;
+                border-radius: 9px;
+                border: 1px solid var(--border-subtle);
+                background: rgba(255, 255, 255, 0.04);
+                color: var(--text-secondary);
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                transition: all 0.2s var(--ease-apple);
+            }
+
+            .mobile-tab-btn.active {
+                background: #ffffff;
+                color: #000000;
+                border-color: #ffffff;
+                font-weight: 700;
+            }
+
+            /* Scrollable Active Side Panel */
+            .panel {
+                order: 3;
+                flex: 1;
+                min-height: 0;
+                width: 100%;
+                border: none !important;
+                padding: 12px 12px 32px;
+                gap: 12px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .panel-left,
+            .panel-right {
+                display: none;
+            }
+            .panel.mobile-panel-active {
+                display: flex;
+            }
+
+            .upload-zone {
+                padding: 14px 12px;
+            }
+
+            /* Larger thumb-friendly range sliders on touch devices */
+            input[type="range"] {
+                height: 6px;
+            }
+            input[type="range"]::-webkit-slider-thumb {
+                width: 19px;
+                height: 19px;
+            }
+
+            /* Center Custom Color Picker cleanly on phone screens */
+            .vex-cp-popover {
+                left: 50% !important;
+                top: 50% !important;
+                width: min(306px, calc(100vw - 24px));
+                transform: translate(-50%, -48%) scale(0.97) !important;
+            }
+            .vex-cp-popover.open {
+                transform: translate(-50%, -50%) scale(1) !important;
+            }
+
+            .modal-box {
+                min-width: 0;
+                width: min(340px, calc(100vw - 28px));
+                padding: 22px 20px;
+            }
+
+            .toast {
+                bottom: 24px;
+                max-width: calc(100vw - 32px);
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 540px) {
+            #zoomOut,
+            #zoomIn,
+            #zoomLabel {
+                display: none;
+            }
+            #btnExport .export-suffix {
+                display: none;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -1271,11 +1501,11 @@
             </div>
             <button class="btn btn-ghost" id="btnResetAll" title="Reset all adjustments">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                Reset
+                <span class="btn-label">Reset</span>
             </button>
             <button class="btn btn-primary" id="btnExport">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Export 300 DPI PNG
+                Export<span class="export-suffix"> 300 DPI PNG</span>
             </button>
         </div>
     </header>
@@ -1283,8 +1513,18 @@
     <!-- MAIN STUDIO WORKSPACE -->
     <div class="workspace">
 
+        <!-- MOBILE TAB BAR (Visible on Phones/Tablets Only) -->
+        <nav class="mobile-tabs" id="mobileTabs" aria-label="Studio Sections">
+            <button type="button" class="mobile-tab-btn active" id="tabSourceBtn" data-panel="left">
+                1–3. Upload &amp; BG AI
+            </button>
+            <button type="button" class="mobile-tab-btn" id="tabDtfBtn" data-panel="right">
+                4–6. Halftone &amp; Detail
+            </button>
+        </nav>
+
         <!-- LEFT SIDEBAR: IMPORT, PRINT SIZE, BROWSER AI BG REMOVE & COLOR KNOCKOUT -->
-        <aside class="panel panel-left">
+        <aside class="panel panel-left mobile-panel-active" id="panelLeft">
             <!-- 1. Upload Card -->
             <div class="card">
                 <div class="card-header">
@@ -1477,7 +1717,7 @@
         </main>
 
         <!-- RIGHT SIDEBAR: 4-BOX GARMENT PREVIEW, HALFTONE, ANTI-HALO & PIXEL DETAIL ENHANCER -->
-        <aside class="panel panel-right">
+        <aside class="panel panel-right" id="panelRight">
             <!-- CLEAN 4-BOX GARMENT PREVIEW CARD -->
             <div class="card">
                 <div class="card-header">
@@ -2774,13 +3014,15 @@
     function fitToViewport() {
         if (!state.img) return;
         const rect = el.viewport.getBoundingClientRect();
-        const pad = 110;
-        const availW = Math.max(200, rect.width - pad);
-        const availH = Math.max(200, rect.height - pad - 40);
+        const isMobile = window.innerWidth <= 900;
+        const padX = isMobile ? 28 : 110;
+        const padY = isMobile ? 64 : 150;
+        const availW = Math.max(120, rect.width - padX);
+        const availH = Math.max(120, rect.height - padY);
         const fitZoom = Math.min(availW / state.previewW, availH / state.previewH, 1.0);
-        state.zoom = Math.max(0.08, fitZoom);
+        state.zoom = Math.max(0.05, fitZoom);
         state.panX = 0;
-        state.panY = -12;
+        state.panY = isMobile ? -14 : -12;
         applyViewportTransform();
     }
 
@@ -3883,6 +4125,99 @@
     });
 
     document.getElementById('btnExport').addEventListener('click', export300DpiPng);
+
+    /* ================= MOBILE TABS & TOUCH INTERACTIONS ================= */
+    const panelLeftEl = document.getElementById('panelLeft');
+    const panelRightEl = document.getElementById('panelRight');
+    const tabSourceBtn = document.getElementById('tabSourceBtn');
+    const tabDtfBtn = document.getElementById('tabDtfBtn');
+
+    function setMobilePanel(side) {
+        const isLeft = side === 'left';
+        panelLeftEl.classList.toggle('mobile-panel-active', isLeft);
+        panelRightEl.classList.toggle('mobile-panel-active', !isLeft);
+        tabSourceBtn.classList.toggle('active', isLeft);
+        tabDtfBtn.classList.toggle('active', !isLeft);
+    }
+
+    tabSourceBtn.addEventListener('click', () => setMobilePanel('left'));
+    tabDtfBtn.addEventListener('click', () => setMobilePanel('right'));
+
+    // Touch Pan & Pinch-to-Zoom on Mobile Viewport
+    let touchPanning = false;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+
+    function getTouchDist(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.hypot(dx, dy);
+    }
+
+    el.viewport.addEventListener('touchstart', e => {
+        if (!state.img || state.eyedropperActive || e.target.closest('#splitLine') || e.target.closest('.viewport-dock')) return;
+        if (e.touches.length === 1) {
+            touchPanning = true;
+            state.panStartX = e.touches[0].clientX - state.panX;
+            state.panStartY = e.touches[0].clientY - state.panY;
+        } else if (e.touches.length === 2) {
+            touchPanning = false;
+            pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+            pinchStartZoom = state.zoom;
+        }
+    }, { passive: true });
+
+    el.viewport.addEventListener('touchmove', e => {
+        if (!state.img || state.eyedropperActive) return;
+        if (e.touches.length === 1 && touchPanning) {
+            e.preventDefault();
+            state.panX = e.touches[0].clientX - state.panStartX;
+            state.panY = e.touches[0].clientY - state.panStartY;
+            applyViewportTransform();
+        } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const curDist = getTouchDist(e.touches[0], e.touches[1]);
+            setZoomCentered(pinchStartZoom * (curDist / pinchStartDist));
+        }
+    }, { passive: false });
+
+    el.viewport.addEventListener('touchend', e => {
+        if (e.touches.length < 2) pinchStartDist = 0;
+        if (e.touches.length === 0) touchPanning = false;
+    });
+
+    // Touch Drag for Split Compare Slider
+    el.splitLine.addEventListener('touchstart', e => {
+        e.stopPropagation();
+        state.isDraggingSplit = true;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', e => {
+        if (!state.isDraggingSplit || !e.touches.length) return;
+        e.preventDefault();
+        const rect = el.stage.getBoundingClientRect();
+        state.splitPos = (e.touches[0].clientX - rect.left) / rect.width;
+        updateSplitDivider();
+    }, { passive: false });
+
+    window.addEventListener('touchend', () => {
+        state.isDraggingSplit = false;
+    });
+
+    // Re-fit smoothly on screen rotation / resize
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        if (!state.img) return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(fitToViewport, 120);
+    });
+
+    // Smart Mobile Defaults (Lighter 40MB AI model + 1100px fast preview; full 300 DPI on export!)
+    if (window.innerWidth <= 900) {
+        el.aiModelSelect.value = 'isnet_quint8';
+        state.maxPreviewDim = 1100;
+        el.previewResSelect.value = '1100';
+    }
 
     // Boot Status Badge
     if (!IS_HTTP_CONTEXT) {
