@@ -2254,6 +2254,8 @@
 
         return await imglyRemoveBgFn(sourceBlob, {
             model: modelVariant, // 'isnet_fp16' | 'isnet_quint8'
+            device: 'cpu',
+            proxyToWorker: false,
             output: { format: 'image/png', quality: 1 },
             progress: (key, current, total) => {
                 if (total > 0) {
@@ -2270,6 +2272,11 @@
         setModalProgress(10, 'Loading Transformers.js');
         const { AutoModel, AutoProcessor, RawImage, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');
         env.allowLocalModels = false;
+        // Prevent cross-origin Worker SecurityError on Vercel/CDN deployments
+        if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {
+            env.backends.onnx.wasm.proxy = false;
+            env.backends.onnx.wasm.numThreads = 1;
+        }
 
         if (!rmbgSession) {
             const progressCb = (p) => {
@@ -2278,6 +2285,7 @@
                 }
             };
             const model = await AutoModel.from_pretrained('briaai/RMBG-1.4', {
+                device: 'wasm',
                 config: { model_type: 'custom' },
                 progress_callback: progressCb
             });
