@@ -621,13 +621,10 @@
         }
 
         .swatch-alpha-box {
-            background-image: linear-gradient(45deg, #3a3a40 25%, transparent 25%),
-                              linear-gradient(-45deg, #3a3a40 25%, transparent 25%),
-                              linear-gradient(45deg, transparent 75%, #3a3a40 75%),
-                              linear-gradient(-45deg, transparent 75%, #3a3a40 75%);
-            background-size: 8px 8px;
-            background-position: 0 0, 0 4px, 4px -4px, -4px 0;
-            background-color: #141416;
+            background-color: #f4f4f7;
+            background-image: repeating-conic-gradient(#bdbdc7 0% 25%, #f4f4f7 0% 50%);
+            background-size: 10px 10px;
+            background-position: 0 0;
         }
 
         .swatch-custom-box {
@@ -909,6 +906,7 @@
 
         .stage {
             position: relative;
+            flex-shrink: 0;
             transform-origin: center center;
             will-change: transform;
             display: flex;
@@ -931,18 +929,19 @@
         }
 
         .stage-clip.stage-checker {
-            background-color: #121214;
-            background-image: linear-gradient(45deg, #222226 25%, transparent 25%),
-                              linear-gradient(-45deg, #222226 25%, transparent 25%),
-                              linear-gradient(45deg, transparent 75%, #222226 75%),
-                              linear-gradient(-45deg, transparent 75%, #222226 75%);
-            background-size: 20px 20px;
-            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+            background-color: #f4f4f7;
+            background-image: repeating-conic-gradient(#c2c2cc 0% 25%, #f4f4f7 0% 50%);
+            background-size: 18px 18px;
+            background-size: calc(18px * var(--inv-zoom)) calc(18px * var(--inv-zoom));
+            background-position: 0 0;
         }
 
         canvas.art-layer {
             display: block;
-            position: relative;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 2;
             image-rendering: auto;
         }
@@ -954,6 +953,8 @@
         #beforeWrap {
             position: absolute;
             inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 3;
             overflow: hidden;
             pointer-events: none;
@@ -963,8 +964,9 @@
         #beforeCanvas {
             display: block;
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0;
+            width: 100%;
+            height: 100%;
         }
 
         #splitLine {
@@ -972,13 +974,14 @@
             top: 0;
             bottom: 0;
             left: 50%;
-            width: 2px;
+            width: calc(2px * var(--inv-zoom));
             background: #ffffff;
-            box-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
-            z-index: 5;
+            box-shadow: 0 0 calc(10px * var(--inv-zoom)) rgba(0, 0, 0, 0.95);
+            z-index: 6;
             display: none;
             cursor: ew-resize;
             pointer-events: auto;
+            transform: translateX(-50%);
         }
 
         #splitHandle {
@@ -986,17 +989,17 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 34px;
-            height: 34px;
+            width: calc(34px * var(--inv-zoom));
+            height: calc(34px * var(--inv-zoom));
             border-radius: 50%;
             background: #000000;
-            border: 2px solid #ffffff;
+            border: calc(2px * var(--inv-zoom)) solid #ffffff;
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+            font-size: calc(13px * var(--inv-zoom));
+            box-shadow: 0 calc(4px * var(--inv-zoom)) calc(16px * var(--inv-zoom)) rgba(0, 0, 0, 0.85);
         }
 
         .empty-state {
@@ -1621,9 +1624,9 @@
             }
 
             #splitHandle {
-                width: 38px;
-                height: 38px;
-                font-size: 14px;
+                width: calc(40px * var(--inv-zoom));
+                height: calc(40px * var(--inv-zoom));
+                font-size: calc(15px * var(--inv-zoom));
             }
 
             /* Mobile Segmented Tab Switcher */
@@ -1977,7 +1980,7 @@
             <!-- Transform Stage (Print Artboard) -->
             <div class="stage has-transform" id="stage" style="display:none;">
                 <div class="canvas-dim-tag" id="canvasDimTag">11.0" × 14.0" • 300 DPI</div>
-                <div class="stage-clip" id="stageClip" style="background:#0e0e10;">
+                <div class="stage-clip" id="stageClip" style="background-color:#0e0e10;">
                     <canvas id="mainCanvas" class="art-layer"></canvas>
                     <div id="beforeWrap">
                         <canvas id="beforeCanvas" class="art-layer"></canvas>
@@ -3610,7 +3613,7 @@
     }
 
     function setZoomCentered(newZoom) {
-        state.zoom = Math.max(0.1, Math.min(8, newZoom));
+        state.zoom = Math.max(0.05, Math.min(8, newZoom));
         applyViewportTransform();
     }
 
@@ -4289,13 +4292,16 @@
 
     function updateShirtPreviewStyle() {
         if (state.shirtColor === 'transparent') {
+            el.stageClip.style.background = '';
             el.stageClip.style.backgroundColor = '';
+            el.stageClip.style.backgroundImage = '';
             el.stageClip.classList.add('stage-checker');
             el.stageClip.classList.remove('shirt-texture');
             el.shirtHexLabel.textContent = 'ALPHA';
-            el.shirtActiveDot.style.background = 'repeating-conic-gradient(#555 0% 25%, #111 0% 50%) 50% / 6px 6px';
+            el.shirtActiveDot.style.background = 'repeating-conic-gradient(#bdbdc7 0% 25%, #f4f4f7 0% 50%) 0 0 / 6px 6px';
         } else {
             el.stageClip.classList.remove('stage-checker');
+            el.stageClip.style.background = '';
             el.stageClip.style.backgroundColor = state.shirtColor;
             el.stageClip.classList.toggle('shirt-texture', state.fabricTexture);
             el.shirtHexLabel.textContent = state.shirtColor.toUpperCase();
@@ -4396,6 +4402,8 @@
         } else {
             el.beforeWrap.style.display = 'none';
             el.splitLine.style.display = 'none';
+            el.beforeWrap.style.clipPath = '';
+            el.mainCanvas.style.clipPath = '';
         }
         syncTransformBoxUI();
         requestRender(true);
@@ -4404,6 +4412,7 @@
     function updateSplitDivider() {
         const pct = Math.max(0.02, Math.min(0.98, state.splitPos)) * 100;
         el.beforeWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        el.mainCanvas.style.clipPath = `inset(0 0 0 ${pct}%)`;
         el.splitLine.style.left = `${pct}%`;
     }
 
@@ -5025,14 +5034,28 @@
         }
     });
 
-    // Viewport Dock Controls
+    // Viewport Dock Controls (prevent rapid clicks from bubbling to viewport dblclick!)
+    const viewportDockEl = document.querySelector('.viewport-dock');
+    viewportDockEl.addEventListener('dblclick', e => e.stopPropagation());
+    viewportDockEl.addEventListener('mousedown', e => e.stopPropagation());
+
     document.getElementById('viewProcessed').addEventListener('click', () => setViewMode('processed'));
     document.getElementById('viewSplit').addEventListener('click', () => setViewMode('split'));
     document.getElementById('viewOriginal').addEventListener('click', () => setViewMode('original'));
-    document.getElementById('zoomIn').addEventListener('click', () => setZoomCentered(state.zoom * 1.28));
-    document.getElementById('zoomOut').addEventListener('click', () => setZoomCentered(state.zoom / 1.28));
-    document.getElementById('zoomFit').addEventListener('click', fitToViewport);
-    document.getElementById('zoomDots').addEventListener('click', () => {
+    document.getElementById('zoomIn').addEventListener('click', e => {
+        e.stopPropagation();
+        setZoomCentered(state.zoom * 1.25);
+    });
+    document.getElementById('zoomOut').addEventListener('click', e => {
+        e.stopPropagation();
+        setZoomCentered(state.zoom / 1.25);
+    });
+    document.getElementById('zoomFit').addEventListener('click', e => {
+        e.stopPropagation();
+        fitToViewport();
+    });
+    document.getElementById('zoomDots').addEventListener('click', e => {
+        e.stopPropagation();
         state.panX = 0; state.panY = 0;
         setZoomCentered(3.5);
     });
@@ -5045,7 +5068,13 @@
     }, { passive: false });
 
     el.viewport.addEventListener('dblclick', e => {
-        if (!state.eyedropperActive && !e.target.closest('#tfBox')) fitToViewport();
+        if (!state.eyedropperActive
+            && !e.target.closest('#tfBox')
+            && !e.target.closest('.viewport-dock')
+            && !e.target.closest('#splitLine')
+            && !e.target.closest('.empty-state')) {
+            fitToViewport();
+        }
     });
 
     el.viewport.addEventListener('mousedown', e => {
@@ -5067,7 +5096,7 @@
             state.panY = e.clientY - state.panStartY;
             applyViewportTransform();
         } else if (state.isDraggingSplit) {
-            const rect = el.stage.getBoundingClientRect();
+            const rect = el.stageClip.getBoundingClientRect();
             state.splitPos = (e.clientX - rect.left) / rect.width;
             updateSplitDivider();
         }
@@ -5238,7 +5267,7 @@
     window.addEventListener('touchmove', e => {
         if (!state.isDraggingSplit || !e.touches.length) return;
         e.preventDefault();
-        const rect = el.stage.getBoundingClientRect();
+        const rect = el.stageClip.getBoundingClientRect();
         state.splitPos = (e.touches[0].clientX - rect.left) / rect.width;
         updateSplitDivider();
     }, { passive: false });
