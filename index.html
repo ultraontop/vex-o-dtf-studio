@@ -913,7 +913,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 4px;
-            box-shadow: 0 32px 96px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.14);
+            box-shadow: 0 32px 96px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.22);
             overflow: hidden;
         }
 
@@ -1980,7 +1980,7 @@
             <!-- Transform Stage (Print Artboard) -->
             <div class="stage has-transform" id="stage" style="display:none;">
                 <div class="canvas-dim-tag" id="canvasDimTag">11.0" × 14.0" • 300 DPI</div>
-                <div class="stage-clip" id="stageClip" style="background-color:#0e0e10;">
+                <div class="stage-clip" id="stageClip" style="background-color:#000000;">
                     <canvas id="mainCanvas" class="art-layer"></canvas>
                     <div id="beforeWrap">
                         <canvas id="beforeCanvas" class="art-layer"></canvas>
@@ -2035,8 +2035,8 @@
                 <div class="card-header">
                     <div class="card-title">Garment Preview</div>
                     <div class="garment-active-chip">
-                        <span class="garment-active-dot" id="shirtActiveDot" style="background:#0e0e10;"></span>
-                        <span id="shirtHexLabel">#0E0E10</span>
+                        <span class="garment-active-dot" id="shirtActiveDot" style="background:#000000;"></span>
+                        <span id="shirtHexLabel">#000000</span>
                     </div>
                 </div>
                 <p class="card-hint">Preview only — garment color is never exported in your transparent PNG.</p>
@@ -2044,7 +2044,7 @@
                 <!-- 4 Clean Boxes: Black, White, Custom Studio Picker, Transparent -->
                 <div class="garment-grid-4">
                     <button type="button" class="garment-box active" id="gBoxBlack" title="Black Garment">
-                        <span class="garment-swatch" style="background:#0e0e10;"></span>
+                        <span class="garment-swatch" style="background:#000000;"></span>
                         <span class="garment-box-label">Black</span>
                     </button>
 
@@ -2370,8 +2370,8 @@
         isDraggingSplit: false,
 
         // 4-Box Garment Preview + Custom HSV Picker State
-        shirtColor: '#0e0e10',
-        shirtRgb: [14, 14, 16],
+        shirtColor: '#000000',
+        shirtRgb: [0, 0, 0],
         shirtSource: 'black',
         customColorHex: '#1E293B',
         cpH: 217,
@@ -3042,7 +3042,7 @@
         state.shirtSource = source;
         state.shirtColor = hexOrAlpha;
         if (hexOrAlpha !== 'transparent') {
-            state.shirtRgb = hexToRgb(hexOrAlpha) || [14, 14, 16];
+            state.shirtRgb = hexToRgb(hexOrAlpha) || [0, 0, 0];
         }
 
         el.gBoxBlack.classList.toggle('active', source === 'black');
@@ -4835,7 +4835,7 @@
     // 4-Box Garment Preview Events
     el.gBoxBlack.addEventListener('click', () => {
         closeColorPicker();
-        setGarmentSelection('black', '#0e0e10', true);
+        setGarmentSelection('black', '#000000', true);
         pushHistory('Garment Black');
     });
     el.gBoxWhite.addEventListener('click', () => {
