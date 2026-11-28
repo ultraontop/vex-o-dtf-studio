@@ -1270,6 +1270,56 @@
             box-shadow: 0 0 calc(4px * var(--inv-zoom)) rgba(0, 0, 0, 0.9);
         }
 
+        /* Crisp Magnetic Canvas Edge & Corner Snap Highlights */
+        .snap-edge {
+            position: absolute;
+            pointer-events: none;
+            z-index: 9;
+            display: none;
+            background: #ffffff;
+            box-shadow: 0 0 calc(10px * var(--inv-zoom)) rgba(255, 255, 255, 0.95),
+                        0 0 calc(3px * var(--inv-zoom)) rgba(0, 0, 0, 0.9);
+        }
+        .snap-edge-l { left: 0; top: 0; bottom: 0; width: calc(2.5px * var(--inv-zoom)); }
+        .snap-edge-r { right: 0; top: 0; bottom: 0; width: calc(2.5px * var(--inv-zoom)); }
+        .snap-edge-t { top: 0; left: 0; right: 0; height: calc(2.5px * var(--inv-zoom)); }
+        .snap-edge-b { bottom: 0; left: 0; right: 0; height: calc(2.5px * var(--inv-zoom)); }
+
+        /* Header Undo / Redo Segmented Group */
+        .history-group {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            gap: 2px;
+        }
+        .btn-icon-hist {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            width: 30px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s var(--ease-apple);
+        }
+        .btn-icon-hist:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .btn-icon-hist:active:not(:disabled) {
+            transform: scale(0.94);
+        }
+        .btn-icon-hist:disabled {
+            color: var(--text-muted);
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
         .transform-overlay {
             position: absolute;
             inset: 0;
@@ -1497,6 +1547,10 @@
                 padding: 7px 10px;
             }
 
+            .btn-icon-hist {
+                width: 28px;
+                height: 26px;
+            }
             #btnResetAll {
                 padding: 7px 9px;
             }
@@ -1707,6 +1761,14 @@
                 <span class="ai-pill-dot"></span>
                 <span id="aiStatusLabel">Browser AI: Ready</span>
             </div>
+            <div class="history-group" role="group" aria-label="Undo and Redo">
+                <button type="button" class="btn-icon-hist" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                </button>
+                <button type="button" class="btn-icon-hist" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+                </button>
+            </div>
             <button class="btn btn-ghost" id="btnResetAll" title="Reset all adjustments">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                 <span class="btn-label">Reset</span>
@@ -1890,7 +1952,7 @@
 
         <!-- CENTER VIEWPORT: 60 FPS GPU PAN/ZOOM CANVAS -->
         <main class="viewport" id="viewport">
-            <div class="shortcut-hint">Drag Art: Transform • Drag Outside: Pan • Scroll: Zoom</div>
+            <div class="shortcut-hint">Drag: Transform &amp; Snap • Ctrl+Z / Ctrl+Shift+Z: Undo/Redo • Scroll: Zoom</div>
 
             <div class="viewport-badge" id="eyedropperBadge">
                 <span class="picked-dot" id="pickedDot"></span>
@@ -1925,6 +1987,10 @@
                     </div>
                     <div class="snap-guide snap-guide-x" id="snapGuideX"></div>
                     <div class="snap-guide snap-guide-y" id="snapGuideY"></div>
+                    <div class="snap-edge snap-edge-l" id="snapEdgeL"></div>
+                    <div class="snap-edge snap-edge-r" id="snapEdgeR"></div>
+                    <div class="snap-edge snap-edge-t" id="snapEdgeT"></div>
+                    <div class="snap-edge snap-edge-b" id="snapEdgeB"></div>
                 </div>
 
                 <!-- Interactive Free Transform Bounding Box -->
@@ -2365,6 +2431,12 @@
         canvasDimTag: document.getElementById('canvasDimTag'),
         snapGuideX: document.getElementById('snapGuideX'),
         snapGuideY: document.getElementById('snapGuideY'),
+        snapEdgeL: document.getElementById('snapEdgeL'),
+        snapEdgeR: document.getElementById('snapEdgeR'),
+        snapEdgeT: document.getElementById('snapEdgeT'),
+        snapEdgeB: document.getElementById('snapEdgeB'),
+        btnUndo: document.getElementById('btnUndo'),
+        btnRedo: document.getElementById('btnRedo'),
         tfBox: document.getElementById('tfBox'),
         tfHud: document.getElementById('tfHud'),
         mainCanvas: document.getElementById('mainCanvas'),
@@ -2520,6 +2592,248 @@
         });
     }
 
+
+    /* ================= EPIC UNDO / REDO HISTORY ENGINE (Ctrl+Z / Ctrl+Shift+Z) ================= */
+    const history = {
+        stack: [],
+        index: -1,
+        max: 45,
+        isRestoring: false
+    };
+
+    function createSnapshot(label) {
+        return {
+            label,
+            img: state.img,
+            preAiBgImg: state.preAiBgImg,
+            preEnhanceImg: state.preEnhanceImg,
+            aiCutoutApplied: state.aiCutoutApplied,
+            detailEnhanced: state.detailEnhanced,
+            targetWIn: state.targetWIn,
+            targetHIn: state.targetHIn,
+            art: { ...state.art },
+            shirtColor: state.shirtColor,
+            shirtRgb: [...state.shirtRgb],
+            shirtSource: state.shirtSource,
+            customColorHex: state.customColorHex,
+            fabricTexture: state.fabricTexture,
+            koEnabled: state.koEnabled,
+            koColor: [...state.koColor],
+            koTolerance: state.koTolerance,
+            koSoftness: state.koSoftness,
+            edgeChoke: state.edgeChoke,
+            halftoneMode: state.halftoneMode,
+            halftoneLpi: state.halftoneLpi,
+            halftoneAngle: state.halftoneAngle,
+            halftoneStrength: state.halftoneStrength,
+            halftoneContrast: state.halftoneContrast,
+            halftoneMinDot: state.halftoneMinDot,
+            halftoneDotGain: state.halftoneDotGain,
+            halftoneShape: state.halftoneShape,
+            alphaCleanupOn: state.alphaCleanupOn,
+            alphaThreshold: state.alphaThreshold,
+            haloInspector: state.haloInspector,
+            denoise: state.denoise,
+            clarity: state.clarity,
+            sharpen: state.sharpen
+        };
+    }
+
+    function snapshotsMatch(a, b) {
+        if (!a || !b) return false;
+        const eq = (x, y) => Math.abs(x - y) < 0.0005;
+        return a.img === b.img
+            && a.aiCutoutApplied === b.aiCutoutApplied
+            && a.detailEnhanced === b.detailEnhanced
+            && eq(a.targetWIn, b.targetWIn)
+            && eq(a.targetHIn, b.targetHIn)
+            && eq(a.art.cxIn, b.art.cxIn)
+            && eq(a.art.cyIn, b.art.cyIn)
+            && eq(a.art.wIn, b.art.wIn)
+            && eq(a.art.hIn, b.art.hIn)
+            && eq(a.art.rotDeg, b.art.rotDeg)
+            && a.shirtColor === b.shirtColor
+            && a.shirtSource === b.shirtSource
+            && a.fabricTexture === b.fabricTexture
+            && a.koEnabled === b.koEnabled
+            && a.koColor[0] === b.koColor[0] && a.koColor[1] === b.koColor[1] && a.koColor[2] === b.koColor[2]
+            && a.koTolerance === b.koTolerance
+            && a.koSoftness === b.koSoftness
+            && a.edgeChoke === b.edgeChoke
+            && a.halftoneMode === b.halftoneMode
+            && a.halftoneLpi === b.halftoneLpi
+            && a.halftoneAngle === b.halftoneAngle
+            && a.halftoneStrength === b.halftoneStrength
+            && a.halftoneContrast === b.halftoneContrast
+            && a.halftoneMinDot === b.halftoneMinDot
+            && a.halftoneDotGain === b.halftoneDotGain
+            && a.halftoneShape === b.halftoneShape
+            && a.alphaCleanupOn === b.alphaCleanupOn
+            && a.alphaThreshold === b.alphaThreshold
+            && a.haloInspector === b.haloInspector
+            && a.denoise === b.denoise
+            && a.clarity === b.clarity
+            && a.sharpen === b.sharpen;
+    }
+
+    function updateHistoryButtons() {
+        const canUndo = history.index > 0;
+        const canRedo = history.index >= 0 && history.index < history.stack.length - 1;
+        el.btnUndo.disabled = !canUndo;
+        el.btnRedo.disabled = !canRedo;
+        el.btnUndo.title = canUndo
+            ? `Undo: ${history.stack[history.index].label} (Ctrl+Z)`
+            : 'Undo (Ctrl+Z)';
+        el.btnRedo.title = canRedo
+            ? `Redo: ${history.stack[history.index + 1].label} (Ctrl+Shift+Z)`
+            : 'Redo (Ctrl+Shift+Z)';
+    }
+
+    function resetHistory(label = 'Artwork Loaded') {
+        history.stack = [createSnapshot(label)];
+        history.index = 0;
+        updateHistoryButtons();
+    }
+
+    function pushHistory(label = 'Edit') {
+        if (history.isRestoring || !state.img) return;
+        const snap = createSnapshot(label);
+        if (history.index >= 0 && snapshotsMatch(history.stack[history.index], snap)) {
+            return;
+        }
+        // Discard any forward redo states
+        if (history.index < history.stack.length - 1) {
+            history.stack = history.stack.slice(0, history.index + 1);
+        }
+        history.stack.push(snap);
+        if (history.stack.length > history.max) {
+            history.stack.shift();
+        }
+        history.index = history.stack.length - 1;
+        updateHistoryButtons();
+    }
+
+    function restoreSnapshot(snap) {
+        if (!snap) return;
+        history.isRestoring = true;
+        try {
+            const canvasChanged = Math.abs(state.targetWIn - snap.targetWIn) > 0.001
+                || Math.abs(state.targetHIn - snap.targetHIn) > 0.001;
+
+            state.img = snap.img;
+            state.preAiBgImg = snap.preAiBgImg;
+            state.preEnhanceImg = snap.preEnhanceImg;
+            state.aiCutoutApplied = snap.aiCutoutApplied;
+            state.detailEnhanced = snap.detailEnhanced;
+            el.btnUndoAi.style.display = state.aiCutoutApplied ? 'inline-flex' : 'none';
+            el.btnUndoEnhance.style.display = state.detailEnhanced ? 'inline-flex' : 'none';
+
+            state.targetWIn = snap.targetWIn;
+            state.targetHIn = snap.targetHIn;
+            state.art = { ...snap.art };
+
+            // Sync preset chip highlight
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const pw = parseFloat(btn.dataset.w);
+                const ph = parseFloat(btn.dataset.h);
+                btn.classList.toggle('active', Math.abs(pw - state.targetWIn) < 0.05 && Math.abs(ph - state.targetHIn) < 0.05);
+            });
+
+            // Sync Garment Preview
+            state.shirtColor = snap.shirtColor;
+            state.shirtRgb = [...snap.shirtRgb];
+            state.shirtSource = snap.shirtSource;
+            state.customColorHex = snap.customColorHex;
+            state.fabricTexture = snap.fabricTexture;
+            el.fabricTexture.checked = state.fabricTexture;
+            el.gBoxBlack.classList.toggle('active', state.shirtSource === 'black');
+            el.gBoxWhite.classList.toggle('active', state.shirtSource === 'white');
+            el.gBoxCustom.classList.toggle('active', state.shirtSource === 'custom');
+            el.gBoxAlpha.classList.toggle('active', state.shirtSource === 'alpha');
+            if (state.shirtSource === 'custom') {
+                el.customSwatchPreview.style.background = state.shirtColor;
+            }
+            updateShirtPreviewStyle();
+
+            // Sync Knockout
+            state.koEnabled = snap.koEnabled;
+            state.koColor = [...snap.koColor];
+            state.koTolerance = snap.koTolerance;
+            state.koSoftness = snap.koSoftness;
+            state.edgeChoke = snap.edgeChoke;
+            el.koEnabled.checked = state.koEnabled;
+            el.koControls.classList.toggle('disabled-section', !state.koEnabled);
+            el.koTolerance.value = state.koTolerance;
+            document.getElementById('valKoTol').textContent = state.koTolerance;
+            el.koSoftness.value = state.koSoftness;
+            document.getElementById('valKoSoft').textContent = state.koSoftness;
+            el.edgeChoke.value = state.edgeChoke;
+            document.getElementById('valChoke').textContent = `${state.edgeChoke} px`;
+            const isBlackKo = state.koEnabled && state.koColor[0] === 0 && state.koColor[1] === 0 && state.koColor[2] === 0;
+            const isWhiteKo = state.koEnabled && state.koColor[0] === 255 && state.koColor[1] === 255 && state.koColor[2] === 255;
+            el.btnKoBlack.classList.toggle('active', isBlackKo);
+            el.btnKoWhite.classList.toggle('active', isWhiteKo);
+
+            // Sync Halftone
+            state.halftoneMode = snap.halftoneMode;
+            state.halftoneLpi = snap.halftoneLpi;
+            state.halftoneAngle = snap.halftoneAngle;
+            state.halftoneStrength = snap.halftoneStrength;
+            state.halftoneContrast = snap.halftoneContrast;
+            state.halftoneMinDot = snap.halftoneMinDot;
+            state.halftoneDotGain = snap.halftoneDotGain;
+            state.halftoneShape = snap.halftoneShape;
+            document.querySelectorAll('.ht-preset').forEach(b => b.classList.remove('active'));
+            syncHalftoneUI();
+
+            // Sync Anti-Halo & Detail Sliders
+            state.alphaCleanupOn = snap.alphaCleanupOn;
+            state.alphaThreshold = snap.alphaThreshold;
+            state.haloInspector = snap.haloInspector;
+            el.alphaCleanupOn.checked = state.alphaCleanupOn;
+            el.alphaControls.classList.toggle('disabled-section', !state.alphaCleanupOn);
+            el.alphaThreshold.value = state.alphaThreshold;
+            document.getElementById('valAlpha').textContent = state.alphaThreshold;
+            el.haloInspector.checked = state.haloInspector;
+
+            state.denoise = snap.denoise;
+            state.clarity = snap.clarity;
+            state.sharpen = snap.sharpen;
+            el.denoiseVal.value = state.denoise;
+            document.getElementById('valDenoise').textContent = `${state.denoise}%`;
+            el.clarityVal.value = state.clarity;
+            document.getElementById('valClarity').textContent = `${state.clarity}%`;
+            el.sharpenVal.value = state.sharpen;
+            document.getElementById('valSharpen').textContent = `${state.sharpen}%`;
+
+            refreshAllSliders();
+            syncDimensionInputs();
+            rebuildPreviewCache(false);
+            updateMetaLabels();
+            if (canvasChanged) fitToViewport();
+            requestRender(true);
+        } finally {
+            history.isRestoring = false;
+            updateHistoryButtons();
+        }
+    }
+
+    function performUndo() {
+        if (history.index <= 0) return;
+        const undoneLabel = history.stack[history.index].label;
+        history.index--;
+        restoreSnapshot(history.stack[history.index]);
+        showToast(`Undo: ${undoneLabel}`);
+    }
+
+    function performRedo() {
+        if (history.index < 0 || history.index >= history.stack.length - 1) return;
+        history.index++;
+        const redoneLabel = history.stack[history.index].label;
+        restoreSnapshot(history.stack[history.index]);
+        showToast(`Redo: ${redoneLabel}`);
+    }
+
     /* ================= COLOR CONVERSION HELPERS ================= */
     function rgbToHex(r, g, b) {
         return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -2630,6 +2944,7 @@
         if (!state.cpOpen) return;
         el.cpPopover.classList.remove('open');
         state.cpOpen = false;
+        pushHistory('Garment Color');
         setTimeout(() => {
             if (!state.cpOpen) el.cpPopover.style.display = 'none';
         }, 200);
@@ -2889,6 +3204,7 @@
             rebuildPreviewCache();
             updateMetaLabels();
             requestRender(true);
+            pushHistory('AI Remove BG');
             showToast('AI background removed cleanly');
         } catch (err) {
             console.error('[Vex-O Browser AI BG Error]', err);
@@ -2908,6 +3224,7 @@
         rebuildPreviewCache();
         updateMetaLabels();
         requestRender(true);
+        pushHistory('Restore Pre-AI Image');
         showToast('Restored image before AI cutout');
     }
 
@@ -3201,6 +3518,7 @@
             updateMetaLabels();
             fitToViewport();
             requestRender(true);
+            pushHistory('2× Detail Enhance');
             showToast(`Pixel detail enhanced to ${enhancedImg.width} × ${enhancedImg.height} px`);
         } catch (err) {
             console.error(err);
@@ -3221,6 +3539,7 @@
         updateMetaLabels();
         fitToViewport();
         requestRender(true);
+        pushHistory('Undo 2× Enhance');
         showToast('Restored resolution before 2× enhance');
     }
 
@@ -3412,6 +3731,7 @@
         updateShirtPreviewStyle();
         fitToViewport();
         requestRender(true);
+        resetHistory('Load Artwork');
     }
 
     // Rebuilds preview canvas matching exact Print Canvas (targetWIn x targetHIn) proportions
@@ -4152,6 +4472,7 @@
             rebuildPreviewCache();
             fitToViewport();
             requestRender(true);
+            pushHistory('Canvas Size');
         } else {
             syncDimensionInputs();
         }
@@ -4196,6 +4517,7 @@
         fitArtworkToCanvas(0.92);
         rebuildPreviewCache();
         requestRender(true);
+        pushHistory('Fit to Canvas');
     });
 
     el.btnArtCenter.addEventListener('click', () => {
@@ -4203,6 +4525,7 @@
         centerArtworkOnCanvas();
         rebuildPreviewCache();
         requestRender(true);
+        pushHistory('Center Artwork');
     });
 
     el.btnArtResetTf.addEventListener('click', () => {
@@ -4210,6 +4533,7 @@
         fitArtworkToCanvas(0.86);
         rebuildPreviewCache();
         requestRender(true);
+        pushHistory('Reset Transform');
         showToast('Transform reset');
     });
 
@@ -4244,6 +4568,10 @@
     function hideSnapGuides() {
         el.snapGuideX.style.display = 'none';
         el.snapGuideY.style.display = 'none';
+        el.snapEdgeL.style.display = 'none';
+        el.snapEdgeR.style.display = 'none';
+        el.snapEdgeT.style.display = 'none';
+        el.snapEdgeB.style.display = 'none';
     }
 
     function startTransformDrag(e, mode) {
@@ -4283,38 +4611,79 @@
         const pt = clientToCanvasInches(e.clientX, e.clientY);
         const s = tfDrag.startArt;
         const mode = tfDrag.mode;
+        const bypassSnap = e.altKey;
+
+        hideSnapGuides();
 
         if (mode === 'move') {
             let newCx = s.cxIn + (pt.x - tfDrag.startPtX);
             let newCy = s.cyIn + (pt.y - tfDrag.startPtY);
 
-            // Magnetic center snap (within 2.2% of canvas dimension)
-            const snapX = Math.abs(newCx - state.targetWIn * 0.5) < state.targetWIn * 0.022;
-            const snapY = Math.abs(newCy - state.targetHIn * 0.5) < state.targetHIn * 0.022;
-            if (snapX) newCx = state.targetWIn * 0.5;
-            if (snapY) newCy = state.targetHIn * 0.5;
+            if (!bypassSnap) {
+                // Compute rotated bounding box half-extents so even rotated art snaps cleanly to edges & corners
+                const radM = s.rotDeg * Math.PI / 180;
+                const cosM = Math.abs(Math.cos(radM));
+                const sinM = Math.abs(Math.sin(radM));
+                const halfW = (s.wIn * cosM + s.hIn * sinM) * 0.5;
+                const halfH = (s.wIn * sinM + s.hIn * cosM) * 0.5;
 
-            el.snapGuideX.style.display = snapX ? 'block' : 'none';
-            el.snapGuideY.style.display = snapY ? 'block' : 'none';
+                const threshX = Math.max(0.18, state.targetWIn * 0.026);
+                const threshY = Math.max(0.18, state.targetHIn * 0.026);
+
+                // Horizontal Snap: Left Edge, Center, Right Edge
+                const xTargets = [
+                    { pos: halfW, type: 'left' },
+                    { pos: state.targetWIn * 0.5, type: 'center' },
+                    { pos: state.targetWIn - halfW, type: 'right' }
+                ];
+                let bestX = null;
+                let bestXDist = threshX;
+                for (const t of xTargets) {
+                    const d = Math.abs(newCx - t.pos);
+                    if (d < bestXDist) { bestXDist = d; bestX = t; }
+                }
+                if (bestX) {
+                    newCx = bestX.pos;
+                    if (bestX.type === 'center') el.snapGuideX.style.display = 'block';
+                    if (bestX.type === 'left') el.snapEdgeL.style.display = 'block';
+                    if (bestX.type === 'right') el.snapEdgeR.style.display = 'block';
+                }
+
+                // Vertical Snap: Top Edge, Center, Bottom Edge (combined with X -> exact 4-corner magnetic snap!)
+                const yTargets = [
+                    { pos: halfH, type: 'top' },
+                    { pos: state.targetHIn * 0.5, type: 'center' },
+                    { pos: state.targetHIn - halfH, type: 'bottom' }
+                ];
+                let bestY = null;
+                let bestYDist = threshY;
+                for (const t of yTargets) {
+                    const d = Math.abs(newCy - t.pos);
+                    if (d < bestYDist) { bestYDist = d; bestY = t; }
+                }
+                if (bestY) {
+                    newCy = bestY.pos;
+                    if (bestY.type === 'center') el.snapGuideY.style.display = 'block';
+                    if (bestY.type === 'top') el.snapEdgeT.style.display = 'block';
+                    if (bestY.type === 'bottom') el.snapEdgeB.style.display = 'block';
+                }
+            }
 
             state.art.cxIn = newCx;
             state.art.cyIn = newCy;
         } else if (mode === 'rot') {
             const curAngle = Math.atan2(pt.y - s.cyIn, pt.x - s.cxIn);
             let deg = s.rotDeg + ((curAngle - tfDrag.startAngle) * 180 / Math.PI);
-            // Normalize to [-180, 180]
             deg = ((deg + 180) % 360 + 360) % 360 - 180;
-            // Gentle magnetic snap at 0, ±90, ±180 (or 15° steps with Shift)
             if (e.shiftKey) {
                 deg = Math.round(deg / 15) * 15;
-            } else {
+            } else if (!bypassSnap) {
                 for (const target of [0, 90, -90, 180, -180]) {
                     if (Math.abs(deg - target) < 3.5) { deg = target === -180 ? 180 : target; break; }
                 }
             }
             state.art.rotDeg = deg;
         } else {
-            // Rotate delta vector into the artwork's local unrotated axis frame!
             const rad = s.rotDeg * Math.PI / 180;
             const cosR = Math.cos(rad);
             const sinR = Math.sin(rad);
@@ -4326,7 +4695,7 @@
             const minDim = 0.4;
             const aspect = s.wIn / Math.max(0.01, s.hIn);
 
-            let sx = 0, sy = 0; // Sign of handle along local X and Y (-1, 0, +1)
+            let sx = 0, sy = 0;
             if (mode.includes('e')) sx = 1;
             if (mode.includes('w')) sx = -1;
             if (mode.includes('s')) sy = 1;
@@ -4336,24 +4705,66 @@
             let newH = s.hIn;
 
             if (sx !== 0 && sy !== 0) {
-                // Corner handle: proportional scale anchored to opposite corner
                 const candW = Math.max(minDim, s.wIn + sx * dxLocal);
                 const candH = Math.max(minDim, s.hIn + sy * dyLocal);
                 const scaleW = candW / s.wIn;
                 const scaleH = candH / s.hIn;
-                // Follow whichever axis moved farther for natural Photoshop/Canva feel
                 const scale = Math.abs(scaleW - 1) >= Math.abs(scaleH - 1) ? scaleW : scaleH;
                 newW = Math.max(minDim, s.wIn * scale);
                 newH = Math.max(minDim, newW / aspect);
             } else if (sx !== 0) {
-                // Left / Right edge handle: adjust width independently
                 newW = Math.max(minDim, s.wIn + sx * dxLocal);
             } else if (sy !== 0) {
-                // Top / Bottom edge handle: adjust height independently
                 newH = Math.max(minDim, s.hIn + sy * dyLocal);
             }
 
-            // Keep the opposite edge/corner pinned in world space
+            // Magnetic Edge / Corner Snap while Resizing (for unrotated artwork)
+            if (!bypassSnap && Math.abs(s.rotDeg) < 0.05) {
+                const threshX = Math.max(0.16, state.targetWIn * 0.022);
+                const threshY = Math.max(0.16, state.targetHIn * 0.022);
+
+                // Opposite anchored edges stay fixed
+                const anchorX = s.cxIn - sx * s.wIn * 0.5;
+                const anchorY = s.cyIn - sy * s.hIn * 0.5;
+                const targetEdgeX = sx > 0 ? state.targetWIn : 0;
+                const targetEdgeY = sy > 0 ? state.targetHIn : 0;
+
+                if (sx !== 0 && sy !== 0) {
+                    const curEdgeX = anchorX + sx * newW;
+                    const curEdgeY = anchorY + sy * newH;
+                    const distX = Math.abs(curEdgeX - targetEdgeX);
+                    const distY = Math.abs(curEdgeY - targetEdgeY);
+
+                    if (distX < threshX && (distX <= distY || distY >= threshY)) {
+                        const snappedW = Math.max(minDim, Math.abs(targetEdgeX - anchorX));
+                        newW = snappedW;
+                        newH = Math.max(minDim, newW / aspect);
+                    } else if (distY < threshY) {
+                        const snappedH = Math.max(minDim, Math.abs(targetEdgeY - anchorY));
+                        newH = snappedH;
+                        newW = Math.max(minDim, newH * aspect);
+                    }
+                } else if (sx !== 0) {
+                    const curEdgeX = anchorX + sx * newW;
+                    if (Math.abs(curEdgeX - targetEdgeX) < threshX) {
+                        newW = Math.max(minDim, Math.abs(targetEdgeX - anchorX));
+                    }
+                } else if (sy !== 0) {
+                    const curEdgeY = anchorY + sy * newH;
+                    if (Math.abs(curEdgeY - targetEdgeY) < threshY) {
+                        newH = Math.max(minDim, Math.abs(targetEdgeY - anchorY));
+                    }
+                }
+
+                // Highlight whichever canvas edge(s) are touched after resize snap
+                const finalCx = s.cxIn + sx * (newW - s.wIn) * 0.5;
+                const finalCy = s.cyIn + sy * (newH - s.hIn) * 0.5;
+                if (Math.abs((finalCx - newW * 0.5) - 0) < 0.04) el.snapEdgeL.style.display = 'block';
+                if (Math.abs((finalCx + newW * 0.5) - state.targetWIn) < 0.04) el.snapEdgeR.style.display = 'block';
+                if (Math.abs((finalCy - newH * 0.5) - 0) < 0.04) el.snapEdgeT.style.display = 'block';
+                if (Math.abs((finalCy + newH * 0.5) - state.targetHIn) < 0.04) el.snapEdgeB.style.display = 'block';
+            }
+
             const dLocalCx = sx * (newW - s.wIn) * 0.5;
             const dLocalCy = sy * (newH - s.hIn) * 0.5;
             state.art.wIn = newW;
@@ -4362,18 +4773,19 @@
             state.art.cyIn = s.cyIn + (dLocalCx * sinR + dLocalCy * cosR);
         }
 
-        // Fast 60 FPS live preview during drag
         rebuildPreviewCache(true);
     });
 
     function endTransformDrag() {
         if (!tfDrag.active) return;
+        const dragMode = tfDrag.mode;
         tfDrag.active = false;
         state.isTransforming = false;
         hideSnapGuides();
-        // Rebuild full pixel cache & re-apply full DTF pipeline (Halftone / Knockout / Anti-Halo / Detail)
         rebuildPreviewCache(false);
         requestRender(true);
+        const actionName = dragMode === 'move' ? 'Move Artwork' : (dragMode === 'rot' ? 'Rotate Artwork' : 'Resize Artwork');
+        pushHistory(actionName);
     }
 
     window.addEventListener('pointerup', endTransformDrag);
@@ -4383,6 +4795,7 @@
     el.koEnabled.addEventListener('change', () => {
         setKnockoutEnabled(el.koEnabled.checked);
         requestRender(true);
+        pushHistory('Color Knockout');
     });
 
     el.btnKoBlack.addEventListener('click', () => {
@@ -4392,6 +4805,7 @@
         el.btnKoBlack.classList.add('active');
         el.btnKoWhite.classList.remove('active');
         requestRender(true);
+        pushHistory('Knockout Black BG');
     });
 
     el.btnKoWhite.addEventListener('click', () => {
@@ -4401,6 +4815,7 @@
         el.btnKoWhite.classList.add('active');
         el.btnKoBlack.classList.remove('active');
         requestRender(true);
+        pushHistory('Knockout White BG');
     });
 
     el.btnEyedropper.addEventListener('click', () => {
@@ -4412,14 +4827,17 @@
     el.gBoxBlack.addEventListener('click', () => {
         closeColorPicker();
         setGarmentSelection('black', '#0e0e10', true);
+        pushHistory('Garment Black');
     });
     el.gBoxWhite.addEventListener('click', () => {
         closeColorPicker();
         setGarmentSelection('white', '#ffffff', true);
+        pushHistory('Garment White');
     });
     el.gBoxAlpha.addEventListener('click', () => {
         closeColorPicker();
         setGarmentSelection('alpha', 'transparent', false);
+        pushHistory('Garment Alpha');
     });
     el.gBoxCustom.addEventListener('click', e => {
         e.stopPropagation();
@@ -4485,6 +4903,7 @@
             el.btnKoWhite.classList.remove('active');
             setKnockoutEnabled(true);
             requestRender(true);
+            pushHistory(`Knockout ${hex}`);
             showToast(`Knocking out ${hex}`);
             setEyedropper(false);
         }
@@ -4492,7 +4911,7 @@
 
     // Advanced Halftone Events
     document.querySelectorAll('.ht-preset').forEach(btn => {
-        btn.addEventListener('click', () => applyHalftonePreset(btn.dataset.preset));
+        btn.addEventListener('click', () => { applyHalftonePreset(btn.dataset.preset); pushHistory('Halftone Preset'); });
     });
 
     el.halftoneMode.addEventListener('change', () => {
@@ -4501,6 +4920,7 @@
         el.halftoneControls.classList.toggle('disabled-section', state.halftoneMode === 'off');
         updateHalftoneModeBadge();
         requestRender(true);
+        pushHistory('Halftone Mode');
     });
 
     el.halftoneLpi.addEventListener('input', () => {
@@ -4551,6 +4971,7 @@
             btn.classList.add('active');
             state.halftoneShape = btn.dataset.shape;
             requestRender(true);
+            pushHistory('Halftone Shape');
         });
     });
 
@@ -4559,6 +4980,7 @@
         state.alphaCleanupOn = el.alphaCleanupOn.checked;
         el.alphaControls.classList.toggle('disabled-section', !state.alphaCleanupOn);
         requestRender(true);
+        pushHistory('Anti-Halo Toggle');
     });
 
     el.alphaThreshold.addEventListener('input', () => {
@@ -4657,10 +5079,42 @@
         el.viewport.classList.remove('panning');
     });
 
+    el.btnUndo.addEventListener('click', performUndo);
+    el.btnRedo.addEventListener('click', performRedo);
+
+    // Commit one clean history step when user finishes dragging any slider
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+        slider.addEventListener('change', () => {
+            const label = slider.closest('.control-block')?.querySelector('.control-label span')?.textContent?.trim() || 'Slider';
+            pushHistory(label);
+        });
+    });
+
     window.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
             if (state.eyedropperActive) setEyedropper(false);
             if (state.cpOpen) closeColorPicker();
+            return;
+        }
+
+        // Ignore Undo/Redo shortcuts when typing inside text/number fields
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        const activeType = document.activeElement ? document.activeElement.type : '';
+        const isTyping = (activeTag === 'INPUT' && (activeType === 'text' || activeType === 'number'))
+            || activeTag === 'TEXTAREA'
+            || document.activeElement?.isContentEditable;
+        if (isTyping) return;
+
+        const mod = e.ctrlKey || e.metaKey;
+        if (!mod) return;
+
+        const key = e.key.toLowerCase();
+        if (key === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            performUndo();
+        } else if ((key === 'z' && e.shiftKey) || (key === 'y' && !e.shiftKey)) {
+            e.preventDefault();
+            performRedo();
         }
     });
 
@@ -4709,6 +5163,8 @@
         setViewMode('processed');
         fitToViewport();
         requestRender(true);
+        pushHistory('Reset All');
+        showToast('Reset all (Ctrl+Z to undo)');
     });
 
     document.getElementById('btnExport').addEventListener('click', export300DpiPng);
