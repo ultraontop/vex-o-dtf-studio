@@ -919,7 +919,7 @@
             overflow: hidden;
         }
 
-        .stage.shirt-texture::after {
+        .stage-clip.shirt-texture::after {
             content: "";
             position: absolute;
             inset: 0;
@@ -930,7 +930,7 @@
             z-index: 1;
         }
 
-        .stage-checker {
+        .stage-clip.stage-checker {
             background-color: #121214;
             background-image: linear-gradient(45deg, #222226 25%, transparent 25%),
                               linear-gradient(-45deg, #222226 25%, transparent 25%),
@@ -1240,6 +1240,214 @@
             .status-pill { display: none; }
         }
     
+        
+        /* ================= FREE TRANSFORM BOUNDING BOX & SNAP GUIDES ================= */
+        .stage {
+            --inv-zoom: 1;
+        }
+
+        .snap-guide {
+            position: absolute;
+            pointer-events: none;
+            z-index: 7;
+            display: none;
+            opacity: 0.85;
+        }
+        .snap-guide-x {
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            border-left: calc(1.5px * var(--inv-zoom)) dashed rgba(255, 255, 255, 0.78);
+            box-shadow: 0 0 calc(4px * var(--inv-zoom)) rgba(0, 0, 0, 0.9);
+        }
+        .snap-guide-y {
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 0;
+            border-top: calc(1.5px * var(--inv-zoom)) dashed rgba(255, 255, 255, 0.78);
+            box-shadow: 0 0 calc(4px * var(--inv-zoom)) rgba(0, 0, 0, 0.9);
+        }
+
+        .transform-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 8;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        /* Allow transform handles outside canvas edge to stay visible & clickable */
+        .stage.has-transform {
+            overflow: visible;
+        }
+        .stage-clip {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tf-box {
+            position: absolute;
+            transform-origin: center center;
+            border: calc(1.6px * var(--inv-zoom)) solid #ffffff;
+            box-shadow: 0 0 0 calc(1px * var(--inv-zoom)) rgba(0, 0, 0, 0.85),
+                        inset 0 0 0 calc(1px * var(--inv-zoom)) rgba(0, 0, 0, 0.55);
+            pointer-events: auto;
+            cursor: move;
+            touch-action: none;
+            display: none;
+        }
+
+        .tf-box.hidden-box {
+            display: none !important;
+        }
+
+        /* Corner & Edge Handles (constant crisp screen size via --inv-zoom) */
+        .tf-handle {
+            position: absolute;
+            width: calc(12px * var(--inv-zoom));
+            height: calc(12px * var(--inv-zoom));
+            background: #ffffff;
+            border: calc(1.8px * var(--inv-zoom)) solid #000000;
+            border-radius: calc(3px * var(--inv-zoom));
+            box-shadow: 0 calc(2px * var(--inv-zoom)) calc(6px * var(--inv-zoom)) rgba(0, 0, 0, 0.75);
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            touch-action: none;
+            z-index: 3;
+        }
+
+        .tf-handle.tf-edge {
+            border-radius: calc(99px * var(--inv-zoom));
+        }
+
+        .tf-nw { left: 0%; top: 0%; cursor: nwse-resize; }
+        .tf-ne { left: 100%; top: 0%; cursor: nesw-resize; }
+        .tf-sw { left: 0%; top: 100%; cursor: nesw-resize; }
+        .tf-se { left: 100%; top: 100%; cursor: nwse-resize; }
+
+        .tf-n { left: 50%; top: 0%; width: calc(20px * var(--inv-zoom)); height: calc(7px * var(--inv-zoom)); cursor: ns-resize; }
+        .tf-s { left: 50%; top: 100%; width: calc(20px * var(--inv-zoom)); height: calc(7px * var(--inv-zoom)); cursor: ns-resize; }
+        .tf-w { left: 0%; top: 50%; width: calc(7px * var(--inv-zoom)); height: calc(20px * var(--inv-zoom)); cursor: ew-resize; }
+        .tf-e { left: 100%; top: 50%; width: calc(7px * var(--inv-zoom)); height: calc(20px * var(--inv-zoom)); cursor: ew-resize; }
+
+        /* Top Rotation Stem + Knob */
+        .tf-rot-stem {
+            position: absolute;
+            left: 50%;
+            top: calc(-26px * var(--inv-zoom));
+            width: calc(1.5px * var(--inv-zoom));
+            height: calc(26px * var(--inv-zoom));
+            background: #ffffff;
+            box-shadow: 0 0 calc(3px * var(--inv-zoom)) rgba(0, 0, 0, 0.9);
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .tf-rot-handle {
+            position: absolute;
+            left: 50%;
+            top: calc(-28px * var(--inv-zoom));
+            width: calc(16px * var(--inv-zoom));
+            height: calc(16px * var(--inv-zoom));
+            border-radius: 50%;
+            background: #000000;
+            border: calc(2px * var(--inv-zoom)) solid #ffffff;
+            box-shadow: 0 calc(2px * var(--inv-zoom)) calc(8px * var(--inv-zoom)) rgba(0, 0, 0, 0.85);
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            pointer-events: auto;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 4;
+        }
+        .tf-rot-handle:active { cursor: grabbing; background: #ffffff; }
+
+        /* Live Physical Dimensions Tag on Transform Box */
+        .tf-hud {
+            position: absolute;
+            left: 50%;
+            bottom: calc(-28px * var(--inv-zoom));
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffffff;
+            border: calc(1px * var(--inv-zoom)) solid rgba(255, 255, 255, 0.35);
+            border-radius: calc(6px * var(--inv-zoom));
+            padding: calc(3px * var(--inv-zoom)) calc(8px * var(--inv-zoom));
+            font-family: var(--font-mono);
+            font-size: calc(11px * var(--inv-zoom));
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: 0 calc(4px * var(--inv-zoom)) calc(14px * var(--inv-zoom)) rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.02em;
+        }
+
+        /* Subtle Canvas Artboard Dimension Tag */
+        .canvas-dim-tag {
+            position: absolute;
+            left: 0;
+            top: calc(-24px * var(--inv-zoom));
+            font-family: var(--font-mono);
+            font-size: calc(11px * var(--inv-zoom));
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.65);
+            white-space: nowrap;
+            pointer-events: none;
+            letter-spacing: 0.03em;
+        }
+
+        .art-size-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+        .art-size-row strong {
+            font-family: var(--font-mono);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.74rem;
+        }
+
+        @media (max-width: 900px) {
+            .tf-handle {
+                width: calc(18px * var(--inv-zoom));
+                height: calc(18px * var(--inv-zoom));
+            }
+            .tf-n, .tf-s {
+                width: calc(26px * var(--inv-zoom));
+                height: calc(11px * var(--inv-zoom));
+            }
+            .tf-w, .tf-e {
+                width: calc(11px * var(--inv-zoom));
+                height: calc(26px * var(--inv-zoom));
+            }
+            .tf-rot-handle {
+                width: calc(22px * var(--inv-zoom));
+                height: calc(22px * var(--inv-zoom));
+                top: calc(-32px * var(--inv-zoom));
+            }
+            .tf-rot-stem {
+                top: calc(-30px * var(--inv-zoom));
+                height: calc(30px * var(--inv-zoom));
+            }
+        }
+
         /* ================= MOBILE STUDIO TAB BAR (HIDDEN ON DESKTOP) ================= */
         .mobile-tabs {
             display: none;
@@ -1554,38 +1762,51 @@
                 <div id="qualityBadgeWrap" style="display:none;"></div>
             </div>
 
-            <!-- 2. Print Dimensions Card -->
+            <!-- 2. Canvas Size & Free Transform Card -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">2. Print Size (300 DPI)</div>
+                    <div class="card-title">2. Canvas Size (300 DPI)</div>
                     <select id="unitSelect" style="width:70px; padding:4px 6px; font-size:0.72rem;">
                         <option value="in">Inch</option>
                         <option value="cm">CM</option>
                     </select>
                 </div>
-                <p class="card-hint">Export scales cleanly to exact 300 DPI print pixels with embedded RIP metadata.</p>
+                <p class="card-hint">Sets the 300 DPI print artboard. Drag corners on the canvas to freely resize, move &amp; rotate your artwork.</p>
 
                 <div class="grid-3">
-                    <button class="btn btn-chip preset-btn" data-w="4">Chest 4"</button>
-                    <button class="btn btn-chip preset-btn active" data-w="11">Front 11"</button>
-                    <button class="btn btn-chip preset-btn" data-w="13">Back 13"</button>
+                    <button class="btn btn-chip preset-btn" data-w="4" data-h="4">Chest 4×4"</button>
+                    <button class="btn btn-chip preset-btn active" data-w="11" data-h="14">Front 11×14"</button>
+                    <button class="btn btn-chip preset-btn" data-w="13" data-h="18">Back 13×18"</button>
                 </div>
 
                 <div class="grid-2">
                     <div class="input-box">
-                        <label id="lblW">Width (in)</label>
-                        <input type="number" id="targetW" value="11.0" step="0.1" min="0.5" max="36">
+                        <label id="lblW">Canvas W (in)</label>
+                        <input type="number" id="targetW" value="11.0" step="0.1" min="1" max="36">
                     </div>
                     <div class="input-box">
-                        <label id="lblH">Height (in)</label>
-                        <input type="number" id="targetH" value="11.0" step="0.1" min="0.5" max="48">
+                        <label id="lblH">Canvas H (in)</label>
+                        <input type="number" id="targetH" value="14.0" step="0.1" min="1" max="48">
                     </div>
                 </div>
 
+                <div class="sub-divider"></div>
+
+                <div class="art-size-row">
+                    <span>Artwork Print Size</span>
+                    <strong id="artSizeReadout">—</strong>
+                </div>
+
+                <div class="grid-3">
+                    <button type="button" class="btn btn-chip" id="btnArtFit" title="Fit artwork cleanly inside canvas">Fit Canvas</button>
+                    <button type="button" class="btn btn-chip" id="btnArtCenter" title="Center artwork on canvas">Center</button>
+                    <button type="button" class="btn btn-chip" id="btnArtResetTf" title="Reset artwork scale & rotation">Reset Box</button>
+                </div>
+
                 <div class="toggle-row">
-                    <span>Lock Aspect Ratio</span>
+                    <span>Transform Handles</span>
                     <label class="switch">
-                        <input type="checkbox" id="lockAspect" checked>
+                        <input type="checkbox" id="showTransformToggle" checked>
                         <span class="switch-track"></span>
                     </label>
                 </div>
@@ -1669,7 +1890,7 @@
 
         <!-- CENTER VIEWPORT: 60 FPS GPU PAN/ZOOM CANVAS -->
         <main class="viewport" id="viewport">
-            <div class="shortcut-hint">Scroll: Zoom • Drag: Pan • Double-Click: Fit</div>
+            <div class="shortcut-hint">Drag Art: Transform • Drag Outside: Pan • Scroll: Zoom</div>
 
             <div class="viewport-badge" id="eyedropperBadge">
                 <span class="picked-dot" id="pickedDot"></span>
@@ -1691,14 +1912,36 @@
                 </div>
             </div>
 
-            <!-- Transform Stage -->
-            <div class="stage" id="stage" style="display:none; background:#0e0e10;">
-                <canvas id="mainCanvas" class="art-layer"></canvas>
-                <div id="beforeWrap">
-                    <canvas id="beforeCanvas" class="art-layer"></canvas>
+            <!-- Transform Stage (Print Artboard) -->
+            <div class="stage has-transform" id="stage" style="display:none;">
+                <div class="canvas-dim-tag" id="canvasDimTag">11.0" × 14.0" • 300 DPI</div>
+                <div class="stage-clip" id="stageClip" style="background:#0e0e10;">
+                    <canvas id="mainCanvas" class="art-layer"></canvas>
+                    <div id="beforeWrap">
+                        <canvas id="beforeCanvas" class="art-layer"></canvas>
+                    </div>
+                    <div id="splitLine">
+                        <div id="splitHandle">⇄</div>
+                    </div>
+                    <div class="snap-guide snap-guide-x" id="snapGuideX"></div>
+                    <div class="snap-guide snap-guide-y" id="snapGuideY"></div>
                 </div>
-                <div id="splitLine">
-                    <div id="splitHandle">⇄</div>
+
+                <!-- Interactive Free Transform Bounding Box -->
+                <div class="transform-overlay" id="transformOverlay">
+                    <div class="tf-box" id="tfBox">
+                        <div class="tf-rot-stem"></div>
+                        <div class="tf-rot-handle" id="tfRotHandle" data-handle="rot" title="Drag to rotate"></div>
+                        <div class="tf-handle tf-nw" data-handle="nw" title="Resize proportionally"></div>
+                        <div class="tf-handle tf-ne" data-handle="ne" title="Resize proportionally"></div>
+                        <div class="tf-handle tf-sw" data-handle="sw" title="Resize proportionally"></div>
+                        <div class="tf-handle tf-se" data-handle="se" title="Resize proportionally"></div>
+                        <div class="tf-handle tf-edge tf-n" data-handle="n" title="Adjust height"></div>
+                        <div class="tf-handle tf-edge tf-s" data-handle="s" title="Adjust height"></div>
+                        <div class="tf-handle tf-edge tf-w" data-handle="w" title="Adjust width"></div>
+                        <div class="tf-handle tf-edge tf-e" data-handle="e" title="Adjust width"></div>
+                        <div class="tf-hud" id="tfHud">11.0" × 11.0"</div>
+                    </div>
                 </div>
             </div>
 
@@ -2071,11 +2314,21 @@
         // Knockout Eyedropper
         eyedropperActive: false,
 
-        // Sizing (inches internally)
+        // Print Canvas / Artboard Size (inches internally)
         unit: 'in',
         targetWIn: 11.0,
-        targetHIn: 11.0,
-        lockAspect: true,
+        targetHIn: 14.0,
+
+        // Artwork Free Transform (physical inches inside Canvas)
+        art: {
+            cxIn: 5.5,
+            cyIn: 7.0,
+            wIn: 9.5,
+            hIn: 9.5,
+            rotDeg: 0
+        },
+        showTransformBox: true,
+        isTransforming: false,
 
         // Knockout
         koEnabled: false,
@@ -2108,6 +2361,12 @@
     const el = {
         viewport: document.getElementById('viewport'),
         stage: document.getElementById('stage'),
+        stageClip: document.getElementById('stageClip'),
+        canvasDimTag: document.getElementById('canvasDimTag'),
+        snapGuideX: document.getElementById('snapGuideX'),
+        snapGuideY: document.getElementById('snapGuideY'),
+        tfBox: document.getElementById('tfBox'),
+        tfHud: document.getElementById('tfHud'),
         mainCanvas: document.getElementById('mainCanvas'),
         beforeCanvas: document.getElementById('beforeCanvas'),
         beforeWrap: document.getElementById('beforeWrap'),
@@ -2140,7 +2399,11 @@
         targetH: document.getElementById('targetH'),
         lblW: document.getElementById('lblW'),
         lblH: document.getElementById('lblH'),
-        lockAspect: document.getElementById('lockAspect'),
+        artSizeReadout: document.getElementById('artSizeReadout'),
+        btnArtFit: document.getElementById('btnArtFit'),
+        btnArtCenter: document.getElementById('btnArtCenter'),
+        btnArtResetTf: document.getElementById('btnArtResetTf'),
+        showTransformToggle: document.getElementById('showTransformToggle'),
 
         koEnabled: document.getElementById('koEnabled'),
         koControls: document.getElementById('koControls'),
@@ -3000,6 +3263,7 @@
     /* ================= GPU TRANSFORM (PAN & ZOOM) ================= */
     function applyViewportTransform() {
         el.stage.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
+        el.stage.style.setProperty('--inv-zoom', (1 / Math.max(0.08, state.zoom)).toFixed(4));
         el.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
 
         if (state.zoom >= 2.4) {
@@ -3031,12 +3295,97 @@
         applyViewportTransform();
     }
 
+    /* ================= PRINT CANVAS + FREE TRANSFORM HELPERS ================= */
+    function formatUnitDim(wIn, hIn) {
+        if (state.unit === 'cm') {
+            return `${(wIn * 2.54).toFixed(1)} × ${(hIn * 2.54).toFixed(1)} cm`;
+        }
+        return `${wIn.toFixed(1)}" × ${hIn.toFixed(1)}"`;
+    }
+
+    function fitArtworkToCanvas(fillRatio = 0.86) {
+        if (!state.img) return;
+        const aspect = state.img.width / state.img.height;
+        const maxW = state.targetWIn * fillRatio;
+        const maxH = state.targetHIn * fillRatio;
+        let w = maxW;
+        let h = w / aspect;
+        if (h > maxH) {
+            h = maxH;
+            w = h * aspect;
+        }
+        state.art.wIn = Math.max(0.25, w);
+        state.art.hIn = Math.max(0.25, h);
+        state.art.cxIn = state.targetWIn * 0.5;
+        state.art.cyIn = state.targetHIn * 0.5;
+        state.art.rotDeg = 0;
+        syncTransformBoxUI();
+    }
+
+    function centerArtworkOnCanvas() {
+        if (!state.img) return;
+        state.art.cxIn = state.targetWIn * 0.5;
+        state.art.cyIn = state.targetHIn * 0.5;
+        syncTransformBoxUI();
+    }
+
+    function syncTransformBoxUI() {
+        if (!state.img || !state.previewW || !state.previewH) {
+            el.tfBox.style.display = 'none';
+            return;
+        }
+        const pxPerInX = state.previewW / state.targetWIn;
+        const pxPerInY = state.previewH / state.targetHIn;
+        const bw = state.art.wIn * pxPerInX;
+        const bh = state.art.hIn * pxPerInY;
+        const left = state.art.cxIn * pxPerInX - bw * 0.5;
+        const top = state.art.cyIn * pxPerInY - bh * 0.5;
+
+        el.tfBox.style.left = `${left}px`;
+        el.tfBox.style.top = `${top}px`;
+        el.tfBox.style.width = `${bw}px`;
+        el.tfBox.style.height = `${bh}px`;
+        el.tfBox.style.transform = `rotate(${state.art.rotDeg}deg)`;
+
+        const canShow = state.showTransformBox && !state.eyedropperActive && state.viewMode !== 'split';
+        el.tfBox.style.display = canShow ? 'block' : 'none';
+        el.tfBox.classList.toggle('hidden-box', !canShow);
+
+        const dimText = formatUnitDim(state.art.wIn, state.art.hIn);
+        const rotLabel = Math.abs(state.art.rotDeg) >= 0.5 ? ` • ${Math.round(state.art.rotDeg)}°` : '';
+        el.tfHud.textContent = dimText + rotLabel;
+        el.artSizeReadout.textContent = dimText + rotLabel;
+        el.canvasDimTag.textContent = `${formatUnitDim(state.targetWIn, state.targetHIn)}  •  ${Math.round(state.targetWIn * 300)} × ${Math.round(state.targetHIn * 300)} px`;
+        updateStatusBar();
+    }
+
+    function drawTransformedImage(ctx, img, canvasW, canvasH) {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        if (!img) return;
+        const pxPerInX = canvasW / state.targetWIn;
+        const pxPerInY = canvasH / state.targetHIn;
+        const cx = state.art.cxIn * pxPerInX;
+        const cy = state.art.cyIn * pxPerInY;
+        const dw = state.art.wIn * pxPerInX;
+        const dh = state.art.hIn * pxPerInY;
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.translate(cx, cy);
+        if (state.art.rotDeg !== 0) {
+            ctx.rotate(state.art.rotDeg * Math.PI / 180);
+        }
+        ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+        ctx.restore();
+    }
+
     /* ================= IMAGE LOADING & DEMO ARTWORK ================= */
     function updateMetaLabels() {
         if (!state.img) return;
         el.metaPx.textContent = `${state.img.width} × ${state.img.height}`;
         el.metaNativeIn.textContent = `${(state.img.width / 300).toFixed(1)}" × ${(state.img.height / 300).toFixed(1)}"`;
-        updateStatusBar();
+        syncTransformBoxUI();
     }
 
     function loadImageObject(img) {
@@ -3050,13 +3399,14 @@
         el.btnUndoEnhance.style.display = 'none';
 
         state.aspect = img.width / img.height;
-        state.targetHIn = +(state.targetWIn / state.aspect).toFixed(2);
         syncDimensionInputs();
 
         el.emptyState.style.display = 'none';
         el.stage.style.display = 'flex';
         el.fileMeta.style.display = 'grid';
 
+        // Fit imported artwork neatly inside current Print Canvas without changing Canvas Size
+        fitArtworkToCanvas(0.86);
         rebuildPreviewCache();
         updateMetaLabels();
         updateShirtPreviewStyle();
@@ -3064,40 +3414,53 @@
         requestRender(true);
     }
 
-    function rebuildPreviewCache() {
+    // Rebuilds preview canvas matching exact Print Canvas (targetWIn x targetHIn) proportions
+    function rebuildPreviewCache(fastDragOnly = false) {
         if (!state.img) return;
         const maxD = state.maxPreviewDim;
-        let w = state.img.width;
-        let h = state.img.height;
-        if (Math.max(w, h) > maxD) {
-            const ratio = maxD / Math.max(w, h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
+        const canvasAspect = state.targetWIn / state.targetHIn;
+        let w, h;
+        if (canvasAspect >= 1) {
+            w = maxD;
+            h = Math.max(80, Math.round(maxD / canvasAspect));
+        } else {
+            h = maxD;
+            w = Math.max(80, Math.round(maxD * canvasAspect));
         }
+
+        const sizeChanged = (state.previewW !== w || state.previewH !== h);
         state.previewW = w;
         state.previewH = h;
 
-        el.mainCanvas.width = w;
-        el.mainCanvas.height = h;
-        el.beforeCanvas.width = w;
-        el.beforeCanvas.height = h;
-        el.stage.style.width = `${w}px`;
-        el.stage.style.height = `${h}px`;
+        if (sizeChanged) {
+            el.mainCanvas.width = w;
+            el.mainCanvas.height = h;
+            el.beforeCanvas.width = w;
+            el.beforeCanvas.height = h;
+            el.stage.style.width = `${w}px`;
+            el.stage.style.height = `${h}px`;
+        }
 
-        beforeCtx.imageSmoothingEnabled = true;
-        beforeCtx.imageSmoothingQuality = 'high';
-        beforeCtx.clearRect(0, 0, w, h);
-        beforeCtx.drawImage(state.originalUploadedImg || state.img, 0, 0, w, h);
+        // Render pristine original at current transform for Split Compare / Original view
+        drawTransformedImage(beforeCtx, state.originalUploadedImg || state.img, w, h);
+
+        if (fastDragOnly) {
+            // Ultra-smooth 60 FPS preview while dragging/resizing handles
+            drawTransformedImage(mainCtx, state.img, w, h);
+            syncTransformBoxUI();
+            return;
+        }
+
         state.originalPreviewData = beforeCtx.getImageData(0, 0, w, h);
 
+        // Render active working image (may be AI cutout or 2x enhanced) onto canvas artboard
         const tmp = document.createElement('canvas');
         tmp.width = w;
         tmp.height = h;
         const tCtx = tmp.getContext('2d', { willReadFrequently: true });
-        tCtx.imageSmoothingEnabled = true;
-        tCtx.imageSmoothingQuality = 'high';
-        tCtx.drawImage(state.img, 0, 0, w, h);
+        drawTransformedImage(tCtx, state.img, w, h);
         state.basePreviewData = tCtx.getImageData(0, 0, w, h);
+        syncTransformBoxUI();
     }
 
     function handleFile(file) {
@@ -3528,8 +3891,26 @@
         await new Promise(r => setTimeout(r, 60));
 
         try {
-            const hiResCanvas = createHighResCanvas(state.img, exportW, exportH);
+            // Prepare high-res upscaled artwork at its exact physical transform dimensions
+            const artExportW = Math.max(8, Math.round(state.art.wIn * 300));
+            const artExportH = Math.max(8, Math.round(state.art.hIn * 300));
+            const hiResArt = createHighResCanvas(state.img, artExportW, artExportH);
+
+            // Composite onto the exact 300 DPI Print Canvas artboard
+            const hiResCanvas = document.createElement('canvas');
+            hiResCanvas.width = exportW;
+            hiResCanvas.height = exportH;
             const hiCtx = hiResCanvas.getContext('2d', { willReadFrequently: true });
+            hiCtx.imageSmoothingEnabled = true;
+            hiCtx.imageSmoothingQuality = 'high';
+            hiCtx.save();
+            hiCtx.translate(state.art.cxIn * 300, state.art.cyIn * 300);
+            if (state.art.rotDeg !== 0) {
+                hiCtx.rotate(state.art.rotDeg * Math.PI / 180);
+            }
+            hiCtx.drawImage(hiResArt, -artExportW * 0.5, -artExportH * 0.5, artExportW, artExportH);
+            hiCtx.restore();
+
             const rawData = hiCtx.getImageData(0, 0, exportW, exportH);
 
             const processedData = processDtfPixels(rawData, exportW, exportH, state.targetWIn, true);
@@ -3562,40 +3943,41 @@
         if (!state.img) return;
         const expW = Math.round(state.targetWIn * 300);
         const expH = Math.round(state.targetHIn * 300);
-        const upscaleRatio = expW / state.img.width;
+        const effectiveDpi = Math.round(state.img.width / Math.max(0.1, state.art.wIn));
 
-        el.statusText.textContent = `${expW} × ${expH} px  •  ${state.targetWIn.toFixed(1)}" × ${state.targetHIn.toFixed(1)}"  •  300 DPI Ready`;
+        el.statusText.textContent = `Canvas ${formatUnitDim(state.targetWIn, state.targetHIn)}  •  ${expW} × ${expH} px  •  300 DPI`;
 
         el.qualityBadgeWrap.style.display = 'block';
-        if (upscaleRatio <= 1.25) {
+        if (effectiveDpi >= 240) {
             el.statusDot.className = 'status-dot ready';
-            el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-good">● Native Crisp (${Math.round(state.img.width / state.targetWIn)} DPI source)</span>`;
+            el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-good">● Artwork Crisp (${effectiveDpi} DPI effective)</span>`;
         } else {
             el.statusDot.className = 'status-dot warn';
-            el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-warn">▲ ${upscaleRatio.toFixed(1)}× Scale — Try 2× Detail Enhance</span>`;
+            el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-warn">▲ Artwork ${effectiveDpi} DPI — Try 2× Detail Enhance</span>`;
         }
     }
 
     function syncDimensionInputs() {
         const mult = state.unit === 'cm' ? 2.54 : 1;
-        el.lblW.textContent = `Width (${state.unit})`;
-        el.lblH.textContent = `Height (${state.unit})`;
-        el.targetW.value = (state.targetWIn * mult).toFixed(2);
-        el.targetH.value = (state.targetHIn * mult).toFixed(2);
+        el.lblW.textContent = `Canvas W (${state.unit})`;
+        el.lblH.textContent = `Canvas H (${state.unit})`;
+        el.targetW.value = (state.targetWIn * mult).toFixed(1);
+        el.targetH.value = (state.targetHIn * mult).toFixed(1);
+        if (state.img) syncTransformBoxUI();
         updateStatusBar();
     }
 
     function updateShirtPreviewStyle() {
         if (state.shirtColor === 'transparent') {
-            el.stage.style.backgroundColor = '';
-            el.stage.classList.add('stage-checker');
-            el.stage.classList.remove('shirt-texture');
+            el.stageClip.style.backgroundColor = '';
+            el.stageClip.classList.add('stage-checker');
+            el.stageClip.classList.remove('shirt-texture');
             el.shirtHexLabel.textContent = 'ALPHA';
             el.shirtActiveDot.style.background = 'repeating-conic-gradient(#555 0% 25%, #111 0% 50%) 50% / 6px 6px';
         } else {
-            el.stage.classList.remove('stage-checker');
-            el.stage.style.backgroundColor = state.shirtColor;
-            el.stage.classList.toggle('shirt-texture', state.fabricTexture);
+            el.stageClip.classList.remove('stage-checker');
+            el.stageClip.style.backgroundColor = state.shirtColor;
+            el.stageClip.classList.toggle('shirt-texture', state.fabricTexture);
             el.shirtHexLabel.textContent = state.shirtColor.toUpperCase();
             el.shirtActiveDot.style.background = state.shirtColor;
         }
@@ -3695,6 +4077,7 @@
             el.beforeWrap.style.display = 'none';
             el.splitLine.style.display = 'none';
         }
+        syncTransformBoxUI();
         requestRender(true);
     }
 
@@ -3710,6 +4093,7 @@
         el.viewport.classList.toggle('eyedropper', active);
         el.eyedropperBadge.style.display = active ? 'flex' : 'none';
         el.pickedDot.style.background = `rgb(${state.koColor.join(',')})`;
+        syncTransformBoxUI();
     }
 
     function setKnockoutEnabled(on) {
@@ -3748,17 +4132,39 @@
         }
     });
 
-    // Print Size & Presets
+    // Canvas Size Changes (Resizes Print Artboard WITHOUT distorting the artwork!)
+    function applyCanvasResize(newWIn, newHIn, autoFitIfOverflow = false) {
+        const oldW = state.targetWIn;
+        const oldH = state.targetHIn;
+        state.targetWIn = Math.max(1, Math.min(36, newWIn));
+        state.targetHIn = Math.max(1, Math.min(48, newHIn));
+
+        if (state.img) {
+            // Preserve artwork's relative offset from canvas center so it never flies off-screen
+            const dxFromCenter = state.art.cxIn - oldW * 0.5;
+            const dyFromCenter = state.art.cyIn - oldH * 0.5;
+            state.art.cxIn = state.targetWIn * 0.5 + dxFromCenter;
+            state.art.cyIn = state.targetHIn * 0.5 + dyFromCenter;
+
+            if (autoFitIfOverflow && (state.art.wIn > state.targetWIn * 0.98 || state.art.hIn > state.targetHIn * 0.98)) {
+                fitArtworkToCanvas(0.86);
+            }
+            rebuildPreviewCache();
+            fitToViewport();
+            requestRender(true);
+        } else {
+            syncDimensionInputs();
+        }
+    }
+
     document.querySelectorAll('.preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            state.targetWIn = parseFloat(btn.dataset.w);
-            if (state.lockAspect && state.img) {
-                state.targetHIn = +(state.targetWIn / state.aspect).toFixed(2);
-            }
+            const wIn = parseFloat(btn.dataset.w);
+            const hIn = parseFloat(btn.dataset.h);
+            applyCanvasResize(wIn, hIn, true);
             syncDimensionInputs();
-            requestRender();
         });
     });
 
@@ -3767,31 +4173,211 @@
         syncDimensionInputs();
     });
 
-    el.targetW.addEventListener('input', () => {
-        const val = parseFloat(el.targetW.value);
-        if (!val || val <= 0) return;
-        state.targetWIn = state.unit === 'cm' ? val / 2.54 : val;
-        if (state.lockAspect && state.img) {
-            state.targetHIn = +(state.targetWIn / state.aspect).toFixed(2);
-            el.targetH.value = (state.targetHIn * (state.unit === 'cm' ? 2.54 : 1)).toFixed(2);
-        }
-        updateStatusBar();
-        requestRender();
+    let canvasInputTimer = null;
+    function handleCanvasInputChange() {
+        const wVal = parseFloat(el.targetW.value);
+        const hVal = parseFloat(el.targetH.value);
+        if (!wVal || wVal <= 0 || !hVal || hVal <= 0) return;
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        const wIn = state.unit === 'cm' ? wVal / 2.54 : wVal;
+        const hIn = state.unit === 'cm' ? hVal / 2.54 : hVal;
+        clearTimeout(canvasInputTimer);
+        canvasInputTimer = setTimeout(() => {
+            applyCanvasResize(wIn, hIn, false);
+        }, 120);
+    }
+
+    el.targetW.addEventListener('input', handleCanvasInputChange);
+    el.targetH.addEventListener('input', handleCanvasInputChange);
+
+    // Quick Artwork Transform Actions
+    el.btnArtFit.addEventListener('click', () => {
+        if (!state.img) return;
+        fitArtworkToCanvas(0.92);
+        rebuildPreviewCache();
+        requestRender(true);
     });
 
-    el.targetH.addEventListener('input', () => {
-        const val = parseFloat(el.targetH.value);
-        if (!val || val <= 0) return;
-        state.targetHIn = state.unit === 'cm' ? val / 2.54 : val;
-        if (state.lockAspect && state.img) {
-            state.targetWIn = +(state.targetHIn * state.aspect).toFixed(2);
-            el.targetW.value = (state.targetWIn * (state.unit === 'cm' ? 2.54 : 1)).toFixed(2);
-        }
-        updateStatusBar();
-        requestRender();
+    el.btnArtCenter.addEventListener('click', () => {
+        if (!state.img) return;
+        centerArtworkOnCanvas();
+        rebuildPreviewCache();
+        requestRender(true);
     });
 
-    el.lockAspect.addEventListener('change', () => { state.lockAspect = el.lockAspect.checked; });
+    el.btnArtResetTf.addEventListener('click', () => {
+        if (!state.img) return;
+        fitArtworkToCanvas(0.86);
+        rebuildPreviewCache();
+        requestRender(true);
+        showToast('Transform reset');
+    });
+
+    el.showTransformToggle.addEventListener('change', () => {
+        state.showTransformBox = el.showTransformToggle.checked;
+        syncTransformBoxUI();
+    });
+
+    /* ================= INTERACTIVE FREE TRANSFORM ENGINE (MOUSE + TOUCH) ================= */
+    const tfDrag = {
+        active: false,
+        mode: null, // 'move' | 'nw' | 'ne' | 'sw' | 'se' | 'n' | 's' | 'e' | 'w' | 'rot'
+        pointerId: null,
+        startClientX: 0,
+        startClientY: 0,
+        startArt: null,
+        anchorCanvasX: 0,
+        anchorCanvasY: 0,
+        startAngle: 0
+    };
+
+    function clientToCanvasInches(clientX, clientY) {
+        const rect = el.stageClip.getBoundingClientRect();
+        const normX = (clientX - rect.left) / Math.max(1, rect.width);
+        const normY = (clientY - rect.top) / Math.max(1, rect.height);
+        return {
+            x: normX * state.targetWIn,
+            y: normY * state.targetHIn
+        };
+    }
+
+    function hideSnapGuides() {
+        el.snapGuideX.style.display = 'none';
+        el.snapGuideY.style.display = 'none';
+    }
+
+    function startTransformDrag(e, mode) {
+        if (!state.img || state.eyedropperActive || state.viewMode === 'split') return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        tfDrag.active = true;
+        tfDrag.mode = mode;
+        tfDrag.pointerId = e.pointerId;
+        tfDrag.startClientX = e.clientX;
+        tfDrag.startClientY = e.clientY;
+        tfDrag.startArt = { ...state.art };
+        state.isTransforming = true;
+
+        const pt = clientToCanvasInches(e.clientX, e.clientY);
+        tfDrag.startPtX = pt.x;
+        tfDrag.startPtY = pt.y;
+
+        if (mode === 'rot') {
+            tfDrag.startAngle = Math.atan2(pt.y - state.art.cyIn, pt.x - state.art.cxIn);
+        }
+
+        try { el.tfBox.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    el.tfBox.addEventListener('pointerdown', e => {
+        const handleEl = e.target.closest('[data-handle]');
+        const mode = handleEl ? handleEl.dataset.handle : 'move';
+        startTransformDrag(e, mode);
+    });
+
+    window.addEventListener('pointermove', e => {
+        if (!tfDrag.active) return;
+        e.preventDefault();
+
+        const pt = clientToCanvasInches(e.clientX, e.clientY);
+        const s = tfDrag.startArt;
+        const mode = tfDrag.mode;
+
+        if (mode === 'move') {
+            let newCx = s.cxIn + (pt.x - tfDrag.startPtX);
+            let newCy = s.cyIn + (pt.y - tfDrag.startPtY);
+
+            // Magnetic center snap (within 2.2% of canvas dimension)
+            const snapX = Math.abs(newCx - state.targetWIn * 0.5) < state.targetWIn * 0.022;
+            const snapY = Math.abs(newCy - state.targetHIn * 0.5) < state.targetHIn * 0.022;
+            if (snapX) newCx = state.targetWIn * 0.5;
+            if (snapY) newCy = state.targetHIn * 0.5;
+
+            el.snapGuideX.style.display = snapX ? 'block' : 'none';
+            el.snapGuideY.style.display = snapY ? 'block' : 'none';
+
+            state.art.cxIn = newCx;
+            state.art.cyIn = newCy;
+        } else if (mode === 'rot') {
+            const curAngle = Math.atan2(pt.y - s.cyIn, pt.x - s.cxIn);
+            let deg = s.rotDeg + ((curAngle - tfDrag.startAngle) * 180 / Math.PI);
+            // Normalize to [-180, 180]
+            deg = ((deg + 180) % 360 + 360) % 360 - 180;
+            // Gentle magnetic snap at 0, ±90, ±180 (or 15° steps with Shift)
+            if (e.shiftKey) {
+                deg = Math.round(deg / 15) * 15;
+            } else {
+                for (const target of [0, 90, -90, 180, -180]) {
+                    if (Math.abs(deg - target) < 3.5) { deg = target === -180 ? 180 : target; break; }
+                }
+            }
+            state.art.rotDeg = deg;
+        } else {
+            // Rotate delta vector into the artwork's local unrotated axis frame!
+            const rad = s.rotDeg * Math.PI / 180;
+            const cosR = Math.cos(rad);
+            const sinR = Math.sin(rad);
+            const dxWorld = pt.x - tfDrag.startPtX;
+            const dyWorld = pt.y - tfDrag.startPtY;
+            const dxLocal = dxWorld * cosR + dyWorld * sinR;
+            const dyLocal = -dxWorld * sinR + dyWorld * cosR;
+
+            const minDim = 0.4;
+            const aspect = s.wIn / Math.max(0.01, s.hIn);
+
+            let sx = 0, sy = 0; // Sign of handle along local X and Y (-1, 0, +1)
+            if (mode.includes('e')) sx = 1;
+            if (mode.includes('w')) sx = -1;
+            if (mode.includes('s')) sy = 1;
+            if (mode.includes('n')) sy = -1;
+
+            let newW = s.wIn;
+            let newH = s.hIn;
+
+            if (sx !== 0 && sy !== 0) {
+                // Corner handle: proportional scale anchored to opposite corner
+                const candW = Math.max(minDim, s.wIn + sx * dxLocal);
+                const candH = Math.max(minDim, s.hIn + sy * dyLocal);
+                const scaleW = candW / s.wIn;
+                const scaleH = candH / s.hIn;
+                // Follow whichever axis moved farther for natural Photoshop/Canva feel
+                const scale = Math.abs(scaleW - 1) >= Math.abs(scaleH - 1) ? scaleW : scaleH;
+                newW = Math.max(minDim, s.wIn * scale);
+                newH = Math.max(minDim, newW / aspect);
+            } else if (sx !== 0) {
+                // Left / Right edge handle: adjust width independently
+                newW = Math.max(minDim, s.wIn + sx * dxLocal);
+            } else if (sy !== 0) {
+                // Top / Bottom edge handle: adjust height independently
+                newH = Math.max(minDim, s.hIn + sy * dyLocal);
+            }
+
+            // Keep the opposite edge/corner pinned in world space
+            const dLocalCx = sx * (newW - s.wIn) * 0.5;
+            const dLocalCy = sy * (newH - s.hIn) * 0.5;
+            state.art.wIn = newW;
+            state.art.hIn = newH;
+            state.art.cxIn = s.cxIn + (dLocalCx * cosR - dLocalCy * sinR);
+            state.art.cyIn = s.cyIn + (dLocalCx * sinR + dLocalCy * cosR);
+        }
+
+        // Fast 60 FPS live preview during drag
+        rebuildPreviewCache(true);
+    });
+
+    function endTransformDrag() {
+        if (!tfDrag.active) return;
+        tfDrag.active = false;
+        state.isTransforming = false;
+        hideSnapGuides();
+        // Rebuild full pixel cache & re-apply full DTF pipeline (Halftone / Knockout / Anti-Halo / Detail)
+        rebuildPreviewCache(false);
+        requestRender(true);
+    }
+
+    window.addEventListener('pointerup', endTransformDrag);
+    window.addEventListener('pointercancel', endTransformDrag);
 
     // Knockout Controls
     el.koEnabled.addEventListener('change', () => {
@@ -4036,12 +4622,12 @@
         setZoomCentered(state.zoom * factor);
     }, { passive: false });
 
-    el.viewport.addEventListener('dblclick', () => {
-        if (!state.eyedropperActive) fitToViewport();
+    el.viewport.addEventListener('dblclick', e => {
+        if (!state.eyedropperActive && !e.target.closest('#tfBox')) fitToViewport();
     });
 
     el.viewport.addEventListener('mousedown', e => {
-        if (!state.img || state.eyedropperActive || e.target.closest('#splitLine') || e.target.closest('.viewport-dock')) return;
+        if (!state.img || state.eyedropperActive || state.isTransforming || e.target.closest('#tfBox') || e.target.closest('#splitLine') || e.target.closest('.viewport-dock')) return;
         state.isPanning = true;
         state.panStartX = e.clientX - state.panX;
         state.panStartY = e.clientY - state.panY;
@@ -4089,6 +4675,7 @@
             state.detailEnhanced = false;
             el.btnUndoAi.style.display = 'none';
             el.btnUndoEnhance.style.display = 'none';
+            fitArtworkToCanvas(0.86);
             rebuildPreviewCache();
             updateMetaLabels();
         }
@@ -4155,7 +4742,7 @@
     }
 
     el.viewport.addEventListener('touchstart', e => {
-        if (!state.img || state.eyedropperActive || e.target.closest('#splitLine') || e.target.closest('.viewport-dock')) return;
+        if (!state.img || state.eyedropperActive || state.isTransforming || e.target.closest('#tfBox') || e.target.closest('#splitLine') || e.target.closest('.viewport-dock')) return;
         if (e.touches.length === 1) {
             touchPanning = true;
             state.panStartX = e.touches[0].clientX - state.panX;
