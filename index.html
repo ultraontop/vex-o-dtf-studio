@@ -641,48 +641,179 @@
         }
 
         
-        /* ================= REMOVE.BG CLOUD API SETTINGS ================= */
+        /* ================= VEX-O REMOVE.BG CLOUD VAULT ================= */
         .rbg-panel {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            background: rgba(0, 0, 0, 0.52);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 8px;
-            padding: 9px 10px;
+            gap: 10px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.52) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px;
         }
-        .rbg-key-row {
+        .rbg-top-bar {
             display: flex;
             align-items: center;
-            gap: 5px;
+            justify-content: space-between;
+            gap: 8px;
         }
-        .rbg-key-row input {
-            flex: 1;
-            min-width: 0;
-            font-size: 0.72rem;
-            padding: 6px 8px;
-            user-select: text;
+        .rbg-status-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
         }
-        .rbg-mini-btn {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            border-radius: 7px;
-            padding: 6px 8px;
-            font-family: var(--font-sans);
-            font-size: 0.68rem;
-            font-weight: 600;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: all 0.15s;
-        }
-        .rbg-mini-btn:hover {
-            background: rgba(255, 255, 255, 0.14);
+        .rbg-status-wrap.connected {
             color: #ffffff;
         }
+        .rbg-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #52525b;
+            transition: all 0.25s;
+        }
+        .rbg-status-wrap.connected .rbg-status-dot {
+            background: #ffffff;
+            box-shadow: 0 0 9px rgba(255, 255, 255, 0.95);
+        }
+        .rbg-get-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            text-decoration: none;
+            font-family: var(--font-sans);
+            font-size: 0.67rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: all 0.2s var(--ease-apple);
+            white-space: nowrap;
+        }
+        .rbg-get-link:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(255, 255, 255, 0.2);
+        }
+        .rbg-key-well {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 3px 4px 3px 9px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .rbg-key-well:focus-within {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+        }
+        .rbg-key-icon {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            margin-right: 4px;
+        }
+        .rbg-key-well input {
+            flex: 1;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 5px 2px;
+            outline: none;
+            user-select: text;
+        }
+        .rbg-key-well input::placeholder {
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.71rem;
+        }
+        .rbg-icon-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s var(--ease-apple);
+        }
+        .rbg-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+        }
+        .rbg-icon-btn.accent-paste {
+            width: auto;
+            padding: 0 8px;
+            gap: 4px;
+            font-family: var(--font-sans);
+            font-size: 0.66rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+        .rbg-icon-btn.accent-paste:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+        .rbg-seg {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 3px;
+        }
+        .rbg-seg-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.67rem;
+            font-weight: 600;
+            padding: 5px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.18s var(--ease-apple);
+        }
+        .rbg-seg-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .rbg-seg-btn.active {
+            background: #ffffff;
+            color: #000000;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.18);
+        }
         .rbg-hint {
-            font-size: 0.65rem;
-            line-height: 1.4;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.64rem;
+            line-height: 1.38;
             color: var(--text-muted);
         }
         .rbg-hint strong {
@@ -2315,6 +2446,17 @@
                     <button type="button" class="btn btn-chip" id="btnArtResetTf" title="Reset artwork scale & rotation">Reset Box</button>
                 </div>
 
+                <div class="grid-2">
+                    <button type="button" class="btn btn-chip" id="btnArtFlip" title="Mirror artwork horizontally for DTF check or layout">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7l-5 5 5 5V7z"/><path d="M16 7l5 5-5 5V7z"/></svg>
+                        Flip Mirror
+                    </button>
+                    <button type="button" class="btn btn-chip" id="btnArtTrim" title="Auto-crop empty transparent padding around artwork">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                        Trim Edges
+                    </button>
+                </div>
+
                 <div class="toggle-row">
                     <span>Transform Handles</span>
                     <label class="switch">
@@ -2333,27 +2475,41 @@
 
                 <div class="ai-box">
                     <div class="rbg-panel" id="rbgPanel">
-                        <div class="control-block" style="gap:5px;">
-                            <div class="control-label">
-                                <span>remove.bg API Key</span>
-                                <span class="brush-status-tag" id="rbgKeyStatus">Not Set</span>
-                            </div>
-                            <div class="rbg-key-row">
-                                <input type="password" id="rbgApiKeyInput" placeholder="Paste your remove.bg API key" autocomplete="off" spellcheck="false">
-                                <button type="button" class="rbg-mini-btn" id="btnRbgToggleVis" title="Show or hide key">Show</button>
-                                <button type="button" class="rbg-mini-btn" id="btnRbgClearKey" title="Remove saved key">Clear</button>
-                            </div>
+                        <div class="rbg-top-bar">
+                            <span class="rbg-status-wrap" id="rbgStatusWrap">
+                                <span class="rbg-status-dot"></span>
+                                <span id="rbgKeyStatus">Key Needed</span>
+                            </span>
+                            <a href="https://www.remove.bg/dashboard#api-key" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Open remove.bg dashboard to copy your free API key">
+                                Get Free Key
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                            </a>
+                        </div>
+
+                        <div class="rbg-key-well">
+                            <span class="rbg-key-icon" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                            </span>
+                            <input type="password" id="rbgApiKeyInput" placeholder="Paste remove.bg API key…" autocomplete="off" spellcheck="false">
+                            <button type="button" class="rbg-icon-btn accent-paste" id="btnRbgPaste" title="Paste API key from clipboard">Paste</button>
+                            <button type="button" class="rbg-icon-btn" id="btnRbgToggleVis" title="Show / hide key" aria-label="Show or hide key">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button type="button" class="rbg-icon-btn" id="btnRbgClearKey" title="Clear saved key" aria-label="Clear saved key">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
                         </div>
 
                         <div class="control-block" style="gap:5px;">
-                            <div class="control-label">
-                                <span>Cloud Output Mode</span>
+                            <div class="control-label" style="font-size:0.71rem;">
+                                <span>Output Mode</span>
+                                <span id="rbgModeHint" style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted);">50/mo Free</span>
                             </div>
-                            <select id="rbgSizeSelect" style="font-size:0.72rem; padding:6px 8px;">
-                                <option value="preview" selected>Preview — Free Tier (50/mo • Fast)</option>
-                                <option value="auto">Auto — Best Available (Uses Credits)</option>
-                                <option value="full">Full HD — Max Print Res (Uses 1 Credit)</option>
-                            </select>
+                            <div class="rbg-seg" role="group" aria-label="remove.bg Output Mode">
+                                <button type="button" class="rbg-seg-btn active" data-rbg-size="preview">Free</button>
+                                <button type="button" class="rbg-seg-btn" data-rbg-size="auto">Auto</button>
+                                <button type="button" class="rbg-seg-btn" data-rbg-size="full">Full HD</button>
+                            </div>
                         </div>
 
                         <div class="toggle-row" style="font-size:0.71rem;">
@@ -2365,7 +2521,8 @@
                         </div>
 
                         <div class="rbg-hint">
-                            Key is stored <strong>only in your browser</strong> (localStorage), or via Vercel <code>REMOVE_BG_API_KEY</code> env var.
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; opacity:0.65;"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span>Saved <strong>locally in your browser</strong> — never shared with anyone.</span>
                         </div>
                     </div>
 
@@ -2433,6 +2590,14 @@
                 </div>
 
                 <div id="koControls" class="disabled-section" style="display:flex; flex-direction:column; gap:11px;">
+                    <div class="toggle-row" style="font-size:0.72rem;">
+                        <span title="Flood-fills only connected outer/clicked region so matching colors inside the artwork stay safe">Contiguous Only (Magic Wand)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="koContiguous" checked>
+                            <span class="switch-track"></span>
+                        </label>
+                    </div>
+
                     <div class="control-block">
                         <div class="control-label">
                             <span>Color Tolerance</span>
@@ -3080,17 +3245,21 @@
             cyIn: 7.0,
             wIn: 9.5,
             hIn: 9.5,
-            rotDeg: 0
+            rotDeg: 0,
+            flipX: false
         },
         showTransformBox: true,
         isTransforming: false,
 
-        // Knockout
+        // Knockout & Magic Wand Flood-Fill
         koEnabled: false,
+        koContiguous: true,
+        koSeedArtUV: null, // null = outer border flood-fill, or [u, v] in artwork coords
         koColor: [0, 0, 0],
         koTolerance: 32,
         koSoftness: 12,
         edgeChoke: 0,
+        rbgSizeMode: 'preview',
 
         // Advanced Halftone v2 (AM + FM Organic + Breather + Vibrancy + Solid Lock)
         halftoneMode: 'off',
@@ -3151,11 +3320,13 @@
         aiStatusPill: document.getElementById('aiStatusPill'),
         aiStatusLabel: document.getElementById('aiStatusLabel'),
         rbgPanel: document.getElementById('rbgPanel'),
+        rbgStatusWrap: document.getElementById('rbgStatusWrap'),
         rbgApiKeyInput: document.getElementById('rbgApiKeyInput'),
         rbgKeyStatus: document.getElementById('rbgKeyStatus'),
+        rbgModeHint: document.getElementById('rbgModeHint'),
+        btnRbgPaste: document.getElementById('btnRbgPaste'),
         btnRbgToggleVis: document.getElementById('btnRbgToggleVis'),
         btnRbgClearKey: document.getElementById('btnRbgClearKey'),
-        rbgSizeSelect: document.getElementById('rbgSizeSelect'),
         rbgSmartMask: document.getElementById('rbgSmartMask'),
         btnAiRemoveBg: document.getElementById('btnAiRemoveBg'),
         btnUndoAi: document.getElementById('btnUndoAi'),
@@ -3174,9 +3345,12 @@
         btnArtFit: document.getElementById('btnArtFit'),
         btnArtCenter: document.getElementById('btnArtCenter'),
         btnArtResetTf: document.getElementById('btnArtResetTf'),
+        btnArtFlip: document.getElementById('btnArtFlip'),
+        btnArtTrim: document.getElementById('btnArtTrim'),
         showTransformToggle: document.getElementById('showTransformToggle'),
 
         koEnabled: document.getElementById('koEnabled'),
+        koContiguous: document.getElementById('koContiguous'),
         koControls: document.getElementById('koControls'),
         koTolerance: document.getElementById('koTolerance'),
         koSoftness: document.getElementById('koSoftness'),
@@ -3341,6 +3515,8 @@
             customColorHex: state.customColorHex,
             fabricTexture: state.fabricTexture,
             koEnabled: state.koEnabled,
+            koContiguous: state.koContiguous,
+            koSeedArtUV: state.koSeedArtUV ? [...state.koSeedArtUV] : null,
             koColor: [...state.koColor],
             koTolerance: state.koTolerance,
             koSoftness: state.koSoftness,
@@ -3380,10 +3556,13 @@
             && eq(a.art.wIn, b.art.wIn)
             && eq(a.art.hIn, b.art.hIn)
             && eq(a.art.rotDeg, b.art.rotDeg)
+            && !!a.art.flipX === !!b.art.flipX
             && a.shirtColor === b.shirtColor
             && a.shirtSource === b.shirtSource
             && a.fabricTexture === b.fabricTexture
             && a.koEnabled === b.koEnabled
+            && !!a.koContiguous === !!b.koContiguous
+            && JSON.stringify(a.koSeedArtUV || null) === JSON.stringify(b.koSeedArtUV || null)
             && a.koColor[0] === b.koColor[0] && a.koColor[1] === b.koColor[1] && a.koColor[2] === b.koColor[2]
             && a.koTolerance === b.koTolerance
             && a.koSoftness === b.koSoftness
@@ -3491,6 +3670,9 @@
 
             // Sync Knockout
             state.koEnabled = snap.koEnabled;
+            state.koContiguous = snap.koContiguous ?? true;
+            state.koSeedArtUV = snap.koSeedArtUV ? [...snap.koSeedArtUV] : null;
+            el.koContiguous.checked = state.koContiguous;
             state.koColor = [...snap.koColor];
             state.koTolerance = snap.koTolerance;
             state.koSoftness = snap.koSoftness;
@@ -3820,10 +4002,20 @@
 
     function syncRemoveBgUi() {
         const hasKey = (el.rbgApiKeyInput.value || '').trim().length >= 8;
-        el.rbgKeyStatus.textContent = hasKey ? 'Saved Locally' : 'Not Set';
-        el.rbgKeyStatus.classList.toggle('active', hasKey);
+        el.rbgStatusWrap.classList.toggle('connected', hasKey);
+        el.rbgKeyStatus.textContent = hasKey ? 'Connected' : 'Key Needed';
         el.aiStatusPill.classList.toggle('warn', !hasKey);
         el.aiStatusLabel.textContent = hasKey ? 'remove.bg: Ready' : 'remove.bg: Add Key';
+        el.btnRbgClearKey.style.display = hasKey ? 'inline-flex' : 'none';
+    }
+
+    function setRbgSizeMode(mode) {
+        state.rbgSizeMode = mode;
+        document.querySelectorAll('.rbg-seg-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.rbgSize === mode);
+        });
+        const hints = { preview: '50/mo Free', auto: 'Best Auto', full: '1 Credit • HD' };
+        el.rbgModeHint.textContent = hints[mode] || '50/mo Free';
     }
 
     async function applyMaskToFullResSource(cutoutBlob, sourceImg) {
@@ -3867,7 +4059,7 @@
 
     async function runRemoveBgApiRemoval(sourceBlob, sourceImg) {
         const apiKey = (el.rbgApiKeyInput.value || loadSavedRemoveBgKey()).trim();
-        const sizeMode = el.rbgSizeSelect.value || 'preview';
+        const sizeMode = state.rbgSizeMode || 'preview';
 
         // Prepare upload blob (JPEG under ~3.5MB for fast cloud upload while preserving full source locally)
         let uploadBlob = sourceBlob;
@@ -4416,7 +4608,7 @@
         return `${wIn.toFixed(1)}" × ${hIn.toFixed(1)}"`;
     }
 
-    function fitArtworkToCanvas(fillRatio = 0.86) {
+    function fitArtworkToCanvas(fillRatio = 0.86, resetFlip = true) {
         if (!state.img) return;
         const aspect = state.img.width / state.img.height;
         const maxW = state.targetWIn * fillRatio;
@@ -4432,7 +4624,107 @@
         state.art.cxIn = state.targetWIn * 0.5;
         state.art.cyIn = state.targetHIn * 0.5;
         state.art.rotDeg = 0;
+        if (resetFlip) state.art.flipX = false;
         syncTransformBoxUI();
+    }
+
+    function cropImageToNormalizedBox(srcImg, u0, v0, u1, v1) {
+        const sx = Math.max(0, Math.floor(u0 * srcImg.width));
+        const sy = Math.max(0, Math.floor(v0 * srcImg.height));
+        const ex = Math.min(srcImg.width, Math.ceil(u1 * srcImg.width));
+        const ey = Math.min(srcImg.height, Math.ceil(v1 * srcImg.height));
+        const cw = Math.max(1, ex - sx);
+        const ch = Math.max(1, ey - sy);
+        const c = document.createElement('canvas');
+        c.width = cw;
+        c.height = ch;
+        c.getContext('2d').drawImage(srcImg, sx, sy, cw, ch, 0, 0, cw, ch);
+        return c;
+    }
+
+    function trimArtworkTransparentPadding() {
+        if (!state.img) {
+            showToast('Upload an image first');
+            return;
+        }
+        const W = state.img.width;
+        const H = state.img.height;
+        const probe = document.createElement('canvas');
+        probe.width = W;
+        probe.height = H;
+        const pCtx = probe.getContext('2d', { willReadFrequently: true });
+        pCtx.drawImage(state.img, 0, 0);
+        const d = pCtx.getImageData(0, 0, W, H).data;
+
+        let minX = W, minY = H, maxX = -1, maxY = -1;
+        for (let y = 0; y < H; y++) {
+            const rowOff = y * W * 4;
+            for (let x = 0; x < W; x++) {
+                if (d[rowOff + x * 4 + 3] > 8) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+
+        if (maxX < minX || maxY < minY) {
+            showToast('No visible artwork pixels to trim');
+            return;
+        }
+
+        // Keep 2px safety bleed so anti-aliased edges never clip
+        const pad = 2;
+        minX = Math.max(0, minX - pad);
+        minY = Math.max(0, minY - pad);
+        maxX = Math.min(W - 1, maxX + pad);
+        maxY = Math.min(H - 1, maxY + pad);
+
+        const cropW = maxX - minX + 1;
+        const cropH = maxY - minY + 1;
+
+        if (minX <= 2 && minY <= 2 && maxX >= W - 3 && maxY >= H - 3) {
+            showToast('Artwork edges are already tight');
+            return;
+        }
+
+        const u0 = minX / W;
+        const v0 = minY / H;
+        const u1 = (maxX + 1) / W;
+        const v1 = (maxY + 1) / H;
+
+        // Crop active image & keep restore/before source 1:1 aligned at the exact same UV window
+        const trimmedImg = cropImageToNormalizedBox(state.img, u0, v0, u1, v1);
+        const srcForRestore = state.restoreSourceImg || state.originalUploadedImg;
+        if (srcForRestore) {
+            state.restoreSourceImg = cropImageToNormalizedBox(srcForRestore, u0, v0, u1, v1);
+        }
+
+        // Adjust Free Transform box so artwork stays in the EXACT visual place while box hugs tightly!
+        const localShiftX = ((u0 + u1) * 0.5 - 0.5) * state.art.wIn * (state.art.flipX ? -1 : 1);
+        const localShiftY = ((v0 + v1) * 0.5 - 0.5) * state.art.hIn;
+        const rad = state.art.rotDeg * Math.PI / 180;
+        const cosR = Math.cos(rad);
+        const sinR = Math.sin(rad);
+
+        state.art.cxIn += localShiftX * cosR - localShiftY * sinR;
+        state.art.cyIn += localShiftX * sinR + localShiftY * cosR;
+        state.art.wIn = Math.max(0.25, state.art.wIn * (cropW / W));
+        state.art.hIn = Math.max(0.25, state.art.hIn * (cropH / H));
+
+        if (state.koSeedArtUV) {
+            const nu = (state.koSeedArtUV[0] - u0) / Math.max(0.001, u1 - u0);
+            const nv = (state.koSeedArtUV[1] - v0) / Math.max(0.001, v1 - v0);
+            state.koSeedArtUV = (nu >= 0 && nu <= 1 && nv >= 0 && nv <= 1) ? [nu, nv] : null;
+        }
+
+        state.img = trimmedImg;
+        rebuildPreviewCache(false);
+        updateMetaLabels();
+        requestRender(true);
+        pushHistory('Trim Transparent');
+        showToast(`Trimmed to ${cropW} × ${cropH} px`);
     }
 
     function centerArtworkOnCanvas() {
@@ -4466,8 +4758,10 @@
 
         const dimText = formatUnitDim(state.art.wIn, state.art.hIn);
         const rotLabel = Math.abs(state.art.rotDeg) >= 0.5 ? ` • ${Math.round(state.art.rotDeg)}°` : '';
-        el.tfHud.textContent = dimText + rotLabel;
-        el.artSizeReadout.textContent = dimText + rotLabel;
+        const flipLabel = state.art.flipX ? ' • Mirror' : '';
+        el.tfHud.textContent = dimText + rotLabel + flipLabel;
+        el.artSizeReadout.textContent = dimText + rotLabel + flipLabel;
+        el.btnArtFlip.classList.toggle('active', !!state.art.flipX);
         el.canvasDimTag.textContent = `${formatUnitDim(state.targetWIn, state.targetHIn)}  •  ${Math.round(state.targetWIn * 300)} × ${Math.round(state.targetHIn * 300)} px`;
         updateStatusBar();
     }
@@ -4489,6 +4783,9 @@
         if (state.art.rotDeg !== 0) {
             ctx.rotate(state.art.rotDeg * Math.PI / 180);
         }
+        if (state.art.flipX) {
+            ctx.scale(-1, 1);
+        }
         ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
         ctx.restore();
     }
@@ -4509,6 +4806,7 @@
         state.img = img;
         state.aiCutoutApplied = false;
         state.detailEnhanced = false;
+        state.koSeedArtUV = null;
         el.btnUndoAi.style.display = 'none';
         el.btnUndoEnhance.style.display = 'none';
 
@@ -4557,7 +4855,7 @@
         }
 
         // Render pristine original at current transform for Split Compare / Original view
-        drawTransformedImage(beforeCtx, state.originalUploadedImg || state.img, w, h);
+        drawTransformedImage(beforeCtx, state.restoreSourceImg || state.originalUploadedImg || state.img, w, h);
 
         if (fastDragOnly) {
             // Ultra-smooth 60 FPS preview while dragging/resizing handles
@@ -4695,25 +4993,99 @@
             }
         }
 
-        // 2. MANUAL COLOR KNOCKOUT + SEPARABLE EDGE CHOKE
+        // 2. MANUAL COLOR KNOCKOUT (GLOBAL OR CONTIGUOUS MAGIC WAND FLOOD-FILL) + EDGE CHOKE
         if (state.koEnabled) {
             const [kr, kg, kb] = state.koColor;
             const tol = state.koTolerance * 2.55;
             const soft = Math.max(1, state.koSoftness * 2.55);
             const outerLimit = tol + soft;
 
-            for (let i = 0; i < len; i += 4) {
-                const a = out[i + 3];
-                if (a === 0) continue;
-                const dr = out[i] - kr;
-                const dg = out[i + 1] - kg;
-                const db = out[i + 2] - kb;
-                const dist = Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) * 1.732;
-                if (dist <= tol) {
-                    out[i + 3] = 0;
-                } else if (dist < outerLimit) {
-                    const factor = (dist - tol) / soft;
-                    out[i + 3] = Math.round(a * factor);
+            if (!state.koContiguous) {
+                for (let i = 0; i < len; i += 4) {
+                    const a = out[i + 3];
+                    if (a === 0) continue;
+                    const dr = out[i] - kr;
+                    const dg = out[i + 1] - kg;
+                    const db = out[i + 2] - kb;
+                    const dist = Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) * 1.732;
+                    if (dist <= tol) {
+                        out[i + 3] = 0;
+                    } else if (dist < outerLimit) {
+                        const factor = (dist - tol) / soft;
+                        out[i + 3] = Math.round(a * factor);
+                    }
+                }
+            } else {
+                const totalPx = width * height;
+                const visited = new Uint8Array(totalPx);
+                const stack = new Int32Array(totalPx);
+                let sp = 0;
+                let seededFromClick = false;
+
+                if (state.koSeedArtUV) {
+                    // Map clicked artwork UV through current transform to exact canvas pixel (preview & 300 DPI identical!)
+                    let lx = (state.koSeedArtUV[0] - 0.5) * state.art.wIn;
+                    const ly = (state.koSeedArtUV[1] - 0.5) * state.art.hIn;
+                    if (state.art.flipX) lx = -lx;
+                    const radS = state.art.rotDeg * Math.PI / 180;
+                    const cosS = Math.cos(radS);
+                    const sinS = Math.sin(radS);
+                    const cxIn = state.art.cxIn + (lx * cosS - ly * sinS);
+                    const cyIn = state.art.cyIn + (lx * sinS + ly * cosS);
+                    const sx = Math.round((cxIn / state.targetWIn) * (width - 1));
+                    const sy = Math.round((cyIn / state.targetHIn) * (height - 1));
+                    if (sx >= 0 && sx < width && sy >= 0 && sy < height) {
+                        const seedIdx = sy * width + sx;
+                        visited[seedIdx] = 1;
+                        stack[sp++] = seedIdx;
+                        seededFromClick = true;
+                    }
+                }
+
+                if (!seededFromClick) {
+                    // Outer Background Flood-Fill: seed from all 4 canvas edges & traverse exterior transparent margin
+                    for (let x = 0; x < width; x++) {
+                        const topIdx = x;
+                        const botIdx = (height - 1) * width + x;
+                        if (!visited[topIdx]) { visited[topIdx] = 1; stack[sp++] = topIdx; }
+                        if (!visited[botIdx]) { visited[botIdx] = 1; stack[sp++] = botIdx; }
+                    }
+                    for (let y = 1; y < height - 1; y++) {
+                        const leftIdx = y * width;
+                        const rightIdx = y * width + (width - 1);
+                        if (!visited[leftIdx]) { visited[leftIdx] = 1; stack[sp++] = leftIdx; }
+                        if (!visited[rightIdx]) { visited[rightIdx] = 1; stack[sp++] = rightIdx; }
+                    }
+                }
+
+                while (sp > 0) {
+                    const p = stack[--sp];
+                    const i = p * 4;
+                    const a = out[i + 3];
+
+                    if (a === 0) {
+                        // In outer-border mode, bridge across transparent canvas margins to reach artwork perimeter
+                        if (seededFromClick) continue;
+                    } else {
+                        const dr = out[i] - kr;
+                        const dg = out[i + 1] - kg;
+                        const db = out[i + 2] - kb;
+                        const dist = Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) * 1.732;
+                        if (dist >= outerLimit) continue;
+                        if (dist <= tol) {
+                            out[i + 3] = 0;
+                        } else {
+                            const factor = (dist - tol) / soft;
+                            out[i + 3] = Math.round(a * factor);
+                        }
+                    }
+
+                    const x = p % width;
+                    const y = (p - x) / width;
+                    if (x > 0 && !visited[p - 1]) { visited[p - 1] = 1; stack[sp++] = p - 1; }
+                    if (x < width - 1 && !visited[p + 1]) { visited[p + 1] = 1; stack[sp++] = p + 1; }
+                    if (y > 0 && !visited[p - width]) { visited[p - width] = 1; stack[sp++] = p - width; }
+                    if (y < height - 1 && !visited[p + width]) { visited[p + width] = 1; stack[sp++] = p + width; }
                 }
             }
 
@@ -5101,6 +5473,9 @@
             if (state.art.rotDeg !== 0) {
                 hiCtx.rotate(state.art.rotDeg * Math.PI / 180);
             }
+            if (state.art.flipX) {
+                hiCtx.scale(-1, 1);
+            }
             hiCtx.drawImage(hiResArt, -artExportW * 0.5, -artExportH * 0.5, artExportW, artExportH);
             hiCtx.restore();
 
@@ -5389,19 +5764,45 @@
     /* ================= EVENT LISTENERS ================= */
     el.btnAiRemoveBg.addEventListener('click', runAiBackgroundRemoval);
 
-    // remove.bg Cloud AI UI Listeners
+    // remove.bg Cloud AI Vault Listeners
     el.rbgApiKeyInput.value = loadSavedRemoveBgKey();
     syncRemoveBgUi();
+    setRbgSizeMode(state.rbgSizeMode);
+
     el.rbgApiKeyInput.addEventListener('input', () => saveRemoveBgKey(el.rbgApiKeyInput.value));
+
+    el.btnRbgPaste.addEventListener('click', async () => {
+        try {
+            const clipText = (await navigator.clipboard.readText() || '').trim();
+            if (!clipText) {
+                showToast('Clipboard is empty — copy your key from remove.bg first');
+                return;
+            }
+            el.rbgApiKeyInput.value = clipText;
+            saveRemoveBgKey(clipText);
+            showToast('remove.bg API key pasted & saved');
+        } catch (_) {
+            el.rbgApiKeyInput.focus();
+            showToast('Press Ctrl+V to paste your API key');
+        }
+    });
+
     el.btnRbgToggleVis.addEventListener('click', () => {
         const isPwd = el.rbgApiKeyInput.type === 'password';
         el.rbgApiKeyInput.type = isPwd ? 'text' : 'password';
-        el.btnRbgToggleVis.textContent = isPwd ? 'Hide' : 'Show';
+        el.btnRbgToggleVis.innerHTML = isPwd
+            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+            : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     });
+
     el.btnRbgClearKey.addEventListener('click', () => {
         el.rbgApiKeyInput.value = '';
         saveRemoveBgKey('');
         showToast('remove.bg API key cleared from browser');
+    });
+
+    document.querySelectorAll('.rbg-seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => setRbgSizeMode(btn.dataset.rbgSize));
     });
     el.btnUndoAi.addEventListener('click', undoAiCutout);
     el.btnDetailUpscale.addEventListener('click', runDetailEnhanceAction);
@@ -5493,11 +5894,22 @@
     // Quick Artwork Transform Actions
     el.btnArtFit.addEventListener('click', () => {
         if (!state.img) return;
-        fitArtworkToCanvas(0.92);
+        fitArtworkToCanvas(0.92, false);
         rebuildPreviewCache();
         requestRender(true);
         pushHistory('Fit to Canvas');
     });
+
+    el.btnArtFlip.addEventListener('click', () => {
+        if (!state.img) return showToast('Upload an image first');
+        state.art.flipX = !state.art.flipX;
+        rebuildPreviewCache(false);
+        requestRender(true);
+        pushHistory(state.art.flipX ? 'Flip Mirror On' : 'Flip Mirror Off');
+        showToast(state.art.flipX ? 'Artwork mirrored horizontally' : 'Mirror removed');
+    });
+
+    el.btnArtTrim.addEventListener('click', trimArtworkTransparentPadding);
 
     el.btnArtCenter.addEventListener('click', () => {
         if (!state.img) return;
@@ -5911,8 +6323,9 @@
         const rad = -state.art.rotDeg * Math.PI / 180;
         const cosR = Math.cos(rad);
         const sinR = Math.sin(rad);
-        const localXIn = dx * cosR - dy * sinR;
+        let localXIn = dx * cosR - dy * sinR;
         const localYIn = dx * sinR + dy * cosR;
+        if (state.art.flipX) localXIn = -localXIn;
         const u = (localXIn / Math.max(0.01, state.art.wIn)) + 0.5;
         const v = (localYIn / Math.max(0.01, state.art.hIn)) + 0.5;
         return {
@@ -6140,8 +6553,15 @@
         pushHistory('Color Knockout');
     });
 
+    el.koContiguous.addEventListener('change', () => {
+        state.koContiguous = el.koContiguous.checked;
+        requestRender(true);
+        pushHistory(state.koContiguous ? 'Magic Wand Contiguous On' : 'Global Color Knockout');
+    });
+
     el.btnKoBlack.addEventListener('click', () => {
         state.koColor = [0, 0, 0];
+        state.koSeedArtUV = null;
         setKnockoutEnabled(true);
         setEyedropper(false);
         el.btnKoBlack.classList.add('active');
@@ -6152,6 +6572,7 @@
 
     el.btnKoWhite.addEventListener('click', () => {
         state.koColor = [255, 255, 255];
+        state.koSeedArtUV = null;
         setKnockoutEnabled(true);
         setEyedropper(false);
         el.btnKoWhite.classList.add('active');
@@ -6240,13 +6661,17 @@
             const rgb = [d[idx], d[idx + 1], d[idx + 2]];
             const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
 
+            const artPt = clientToArtPixels(e.clientX, e.clientY);
+            state.koSeedArtUV = (artPt.x >= 0 && artPt.x <= state.img.width && artPt.y >= 0 && artPt.y <= state.img.height)
+                ? [artPt.x / Math.max(1, state.img.width), artPt.y / Math.max(1, state.img.height)]
+                : null;
             state.koColor = rgb;
             el.btnKoBlack.classList.remove('active');
             el.btnKoWhite.classList.remove('active');
             setKnockoutEnabled(true);
             requestRender(true);
             pushHistory(`Knockout ${hex}`);
-            showToast(`Knocking out ${hex}`);
+            showToast(state.koContiguous ? `Magic Wand knocking out ${hex}` : `Knocking out ${hex}`);
             setEyedropper(false);
         }
     });
@@ -6568,6 +6993,9 @@
             rebuildPreviewCache();
             updateMetaLabels();
         }
+        state.koSeedArtUV = null;
+        state.koContiguous = true;
+        el.koContiguous.checked = true;
         setKnockoutEnabled(false);
         setEyedropper(false);
         el.btnKoBlack.classList.remove('active');
