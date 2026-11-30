@@ -67,6 +67,224 @@
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.34); }
 
+        
+        /* ================= VEX-O DIGITAL HALFTONE STARTUP SPLASH ================= */
+        .vex-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 1;
+            transform: scale(1);
+            transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.52s;
+        }
+
+        .vex-splash.is-exiting {
+            opacity: 0;
+            transform: scale(1.035);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        #splashDotCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Subtle radial vignette so the Vex-O mark pops cleanly over the halftone wave */
+        .vex-splash-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 50%,
+                rgba(0, 0, 0, 0.42) 0%,
+                rgba(0, 0, 0, 0.12) 42%,
+                rgba(0, 0, 0, 0.88) 100%
+            );
+        }
+
+        .vex-splash-core {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 28px 36px;
+            text-align: center;
+        }
+
+        .vex-splash-emblem-wrap {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Pulsing halftone ring around emblem */
+        .vex-splash-ring {
+            position: absolute;
+            inset: -12px;
+            border-radius: 24px;
+            border: 1.5px dashed rgba(255, 255, 255, 0.32);
+            opacity: 0;
+            transform: scale(0.75);
+            animation: splashRingPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+        }
+
+        .vex-splash-emblem {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            background: #ffffff;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25),
+                        0 16px 48px rgba(255, 255, 255, 0.16);
+            opacity: 0;
+            transform: scale(0.72);
+            animation: splashMarkIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+        }
+
+        .vex-splash-wordmark {
+            font-family: var(--font-logo);
+            font-weight: 900;
+            font-size: clamp(2.15rem, 6vw, 3.15rem);
+            letter-spacing: 0.14em;
+            line-height: 1;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            opacity: 0;
+            filter: blur(8px);
+            transform: translateY(8px);
+            animation: splashWordIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+        }
+
+        .vex-splash-wordmark .vex-dash {
+            display: inline-block;
+            width: 14px;
+            height: 4.5px;
+            border-radius: 99px;
+            background: #ffffff;
+            margin: 0 6px;
+            transform: translateY(2px);
+        }
+
+        .vex-splash-sub {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+            opacity: 0;
+            transform: translateY(6px);
+            animation: splashFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+        }
+
+        /* Digital Dot Matrix Loader Strip */
+        .vex-splash-dots {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 6px;
+            opacity: 0;
+            animation: splashFadeUp 0.4s ease 0.36s forwards;
+        }
+
+        .vex-splash-dots span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(0.7);
+            animation: splashDotPulse 0.82s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        .vex-splash-dots span:nth-child(1) { animation-delay: 0.00s; }
+        .vex-splash-dots span:nth-child(2) { animation-delay: 0.07s; }
+        .vex-splash-dots span:nth-child(3) { animation-delay: 0.14s; }
+        .vex-splash-dots span:nth-child(4) { animation-delay: 0.21s; }
+        .vex-splash-dots span:nth-child(5) { animation-delay: 0.28s; }
+        .vex-splash-dots span:nth-child(6) { animation-delay: 0.35s; }
+        .vex-splash-dots span:nth-child(7) { animation-delay: 0.42s; }
+        .vex-splash-dots span:nth-child(8) { animation-delay: 0.49s; }
+        .vex-splash-dots span:nth-child(9) { animation-delay: 0.56s; }
+
+        .vex-splash-bar {
+            width: 148px;
+            height: 2px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .vex-splash-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #ffffff;
+            border-radius: 99px;
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+            animation: splashBarSweep 1.18s cubic-bezier(0.4, 0, 0.2, 1) 0.08s forwards;
+        }
+
+        @keyframes splashMarkIn {
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes splashRingPop {
+            0% { opacity: 0; transform: scale(0.75) rotate(-12deg); }
+            60% { opacity: 0.75; }
+            100% { opacity: 0.28; transform: scale(1.06) rotate(0deg); }
+        }
+        @keyframes splashWordIn {
+            to { opacity: 1; letter-spacing: -0.03em; filter: blur(0); transform: translateY(0); }
+        }
+        @keyframes splashFadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes splashDotPulse {
+            0%, 100% { background: rgba(255, 255, 255, 0.18); transform: scale(0.72); }
+            40% { background: #ffffff; transform: scale(1.35); box-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
+        }
+        @keyframes splashBarSweep {
+            0% { width: 0%; }
+            55% { width: 72%; }
+            100% { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .vex-splash-emblem,
+            .vex-splash-ring,
+            .vex-splash-wordmark,
+            .vex-splash-sub,
+            .vex-splash-dots,
+            .vex-splash-bar-fill {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                filter: none !important;
+                letter-spacing: -0.03em !important;
+            }
+            .vex-splash-bar-fill { width: 100% !important; }
+        }
+
         /* ================= TOP HEADER ================= */
         header {
             height: 60px;
@@ -1893,6 +2111,31 @@
 </head>
 <body>
 
+    <!-- VEX-O DIGITAL HALFTONE STARTUP SPLASH SCREEN -->
+    <div class="vex-splash" id="vexSplash" role="status" aria-label="Loading Vex-O DTF Studio" title="Click to skip">
+        <canvas id="splashDotCanvas" aria-hidden="true"></canvas>
+        <div class="vex-splash-vignette" aria-hidden="true"></div>
+        <div class="vex-splash-core">
+            <div class="vex-splash-emblem-wrap">
+                <div class="vex-splash-ring"></div>
+                <div class="vex-splash-emblem">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                        <path d="M4.2 5.5L10.4 18.5H13.6L19.8 5.5H16.4L12 15.1L7.6 5.5H4.2Z" fill="#000000"/>
+                        <circle cx="12" cy="6.6" r="2.1" fill="#000000"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="vex-splash-wordmark">Vex<span class="vex-dash"></span>O</div>
+            <div class="vex-splash-sub">DTF Print Prep Studio • 300 DPI</div>
+            <div class="vex-splash-dots" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="vex-splash-bar" aria-hidden="true">
+                <div class="vex-splash-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- HEADER -->
     <header>
         <div class="brand-wrap">
@@ -2590,6 +2833,118 @@
 <script>
 (() => {
     "use strict";
+
+    /* ================= DIGITAL HALFTONE STARTUP SPLASH ENGINE ================= */
+    (() => {
+        const splash = document.getElementById('vexSplash');
+        const canvas = document.getElementById('splashDotCanvas');
+        if (!splash || !canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let rafId = 0;
+        let dismissed = false;
+        let w = 0, h = 0, dpr = 1;
+        const startTime = performance.now();
+
+        function resizeSplash() {
+            dpr = Math.min(2, window.devicePixelRatio || 1);
+            w = window.innerWidth;
+            h = window.innerHeight;
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawHalftoneFrame(now) {
+            if (dismissed) return;
+            const elapsed = (now - startTime) / 1000; // seconds
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Crisp AM Halftone Digital Dot Grid with expanding radial pulse wave
+            const spacing = w < 640 ? 20 : 24;
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            const maxDist = Math.hypot(cx, cy);
+            const waveRadius = elapsed * maxDist * 1.15;
+            const waveWidth = Math.max(120, maxDist * 0.28);
+
+            const cols = Math.ceil(w / spacing) + 1;
+            const rows = Math.ceil(h / spacing) + 1;
+            const offsetX = (w - (cols - 1) * spacing) * 0.5;
+            const offsetY = (h - (rows - 1) * spacing) * 0.5;
+
+            for (let r = 0; r < rows; r++) {
+                const y = offsetY + r * spacing;
+                const dy = y - cy;
+                for (let c = 0; c < cols; c++) {
+                    const x = offsetX + c * spacing;
+                    const dx = x - cx;
+                    const dist = Math.hypot(dx, dy);
+
+                    // Primary expanding halftone shockwave
+                    const deltaWave = Math.abs(dist - waveRadius);
+                    const wave = Math.max(0, 1 - deltaWave / waveWidth);
+                    const waveSmooth = wave * wave * (3 - 2 * wave);
+
+                    // Subtle secondary ambient halftone ripple around center
+                    const ripple = 0.5 + 0.5 * Math.sin(dist * 0.032 - elapsed * 6.5);
+                    const centerFalloff = Math.max(0, 1 - dist / (maxDist * 0.92));
+
+                    const radius = 0.85 + waveSmooth * 3.1 + ripple * centerFalloff * 1.15;
+                    const alpha = 0.06 + waveSmooth * 0.52 + ripple * centerFalloff * 0.14;
+
+                    ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.72, alpha).toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            rafId = requestAnimationFrame(drawHalftoneFrame);
+        }
+
+        function dismissSplash() {
+            if (dismissed) return;
+            dismissed = true;
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', resizeSplash);
+            splash.classList.add('is-exiting');
+            setTimeout(() => {
+                if (splash.parentNode) splash.parentNode.removeChild(splash);
+            }, 540);
+        }
+
+        resizeSplash();
+        window.addEventListener('resize', resizeSplash);
+
+        if (!reducedMotion) {
+            rafId = requestAnimationFrame(drawHalftoneFrame);
+        } else {
+            // Static crisp single halftone frame for reduced-motion preference
+            drawHalftoneFrame(startTime + 420);
+            cancelAnimationFrame(rafId);
+        }
+
+        // Instant skip on click/tap
+        splash.addEventListener('click', dismissSplash);
+
+        // Snappy auto-dismiss once page fonts/DOM are ready (max ~1.3s)
+        const minDisplayMs = reducedMotion ? 450 : 1280;
+        const scheduleDismiss = () => {
+            const remaining = Math.max(0, minDisplayMs - (performance.now() - startTime));
+            setTimeout(dismissSplash, remaining);
+        };
+
+        if (document.readyState === 'complete') {
+            scheduleDismiss();
+        } else {
+            window.addEventListener('load', scheduleDismiss, { once: true });
+            // Hard fallback so slow network fonts never trap the splash screen
+            setTimeout(dismissSplash, 2200);
+        }
+    })();
 
     /* ================= RUNTIME CAPABILITY CHECK ================= */
     const IS_HTTP_CONTEXT = window.location.protocol.startsWith('http');
