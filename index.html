@@ -640,6 +640,58 @@
             gap: 9px;
         }
 
+        
+        /* ================= REMOVE.BG CLOUD API SETTINGS ================= */
+        .rbg-panel {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 9px 10px;
+        }
+        .rbg-panel.open {
+            display: flex;
+        }
+        .rbg-key-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .rbg-key-row input {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.72rem;
+            padding: 6px 8px;
+            user-select: text;
+        }
+        .rbg-mini-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-family: var(--font-sans);
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s;
+        }
+        .rbg-mini-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+        .rbg-hint {
+            font-size: 0.65rem;
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+        .rbg-hint strong {
+            color: var(--text-secondary);
+        }
+
         .ai-note {
             font-size: 0.68rem;
             line-height: 1.45;
@@ -2284,13 +2336,51 @@
                 <div class="ai-box">
                     <div class="control-block">
                         <div class="control-label">
-                            <span>Browser AI Model (Free)</span>
+                            <span>AI Engine</span>
                         </div>
                         <select id="aiModelSelect">
-                            <option value="isnet_fp16" selected>ISNet Pro (Best for DTF • ~80MB)</option>
-                            <option value="isnet_quint8">ISNet Fast (Lighter • ~40MB)</option>
-                            <option value="rmbg14">BRIA RMBG-1.4 (Transformers.js)</option>
+                            <option value="isnet_fp16" selected>ISNet Pro (Free Browser AI • ~80MB)</option>
+                            <option value="isnet_quint8">ISNet Fast (Free Browser AI • ~40MB)</option>
+                            <option value="rmbg14">BRIA RMBG-1.4 (Free Transformers.js)</option>
+                            <option value="removebg_api">remove.bg Cloud AI (Canva Engine • API Key)</option>
                         </select>
+                    </div>
+
+                    <div class="rbg-panel" id="rbgPanel">
+                        <div class="control-block" style="gap:5px;">
+                            <div class="control-label">
+                                <span>remove.bg API Key</span>
+                                <span class="brush-status-tag" id="rbgKeyStatus">Not Set</span>
+                            </div>
+                            <div class="rbg-key-row">
+                                <input type="password" id="rbgApiKeyInput" placeholder="Paste your remove.bg API key" autocomplete="off" spellcheck="false">
+                                <button type="button" class="rbg-mini-btn" id="btnRbgToggleVis" title="Show or hide key">Show</button>
+                                <button type="button" class="rbg-mini-btn" id="btnRbgClearKey" title="Remove saved key">Clear</button>
+                            </div>
+                        </div>
+
+                        <div class="control-block" style="gap:5px;">
+                            <div class="control-label">
+                                <span>Cloud Output Mode</span>
+                            </div>
+                            <select id="rbgSizeSelect" style="font-size:0.72rem; padding:6px 8px;">
+                                <option value="preview" selected>Preview — Free Tier (50/mo • Fast)</option>
+                                <option value="auto">Auto — Best Available (Uses Credits)</option>
+                                <option value="full">Full HD — Max Print Res (Uses 1 Credit)</option>
+                            </select>
+                        </div>
+
+                        <div class="toggle-row" style="font-size:0.71rem;">
+                            <span title="Applies remove.bg's clean alpha mask onto your full-resolution source image so Free Tier previews stay crisp for DTF">Keep Full-Res Source Pixels</span>
+                            <label class="switch">
+                                <input type="checkbox" id="rbgSmartMask" checked>
+                                <span class="switch-track"></span>
+                            </label>
+                        </div>
+
+                        <div class="rbg-hint">
+                            Key is stored <strong>only in your browser</strong> (localStorage) — never uploaded to GitHub or visible to other visitors.
+                        </div>
                     </div>
 
                     <button class="btn btn-primary" id="btnAiRemoveBg" style="width:100%; padding:10px 14px;">
@@ -3086,6 +3176,13 @@
         aiStatusLabel: document.getElementById('aiStatusLabel'),
         aiProtocolNote: document.getElementById('aiProtocolNote'),
         aiModelSelect: document.getElementById('aiModelSelect'),
+        rbgPanel: document.getElementById('rbgPanel'),
+        rbgApiKeyInput: document.getElementById('rbgApiKeyInput'),
+        rbgKeyStatus: document.getElementById('rbgKeyStatus'),
+        btnRbgToggleVis: document.getElementById('btnRbgToggleVis'),
+        btnRbgClearKey: document.getElementById('btnRbgClearKey'),
+        rbgSizeSelect: document.getElementById('rbgSizeSelect'),
+        rbgSmartMask: document.getElementById('rbgSmartMask'),
         btnAiRemoveBg: document.getElementById('btnAiRemoveBg'),
         btnUndoAi: document.getElementById('btnUndoAi'),
 
@@ -3826,20 +3923,189 @@
         return await new Promise(resolve => c.toBlob(resolve, 'image/png'));
     }
 
+    /* ================= REMOVE.BG CLOUD AI ENGINE (CANVA ENGINE + SMART FULL-RES MASK) ================= */
+    const RBG_STORAGE_KEY = 'vexo_removebg_api_key';
+
+    function loadSavedRemoveBgKey() {
+        try {
+            return (localStorage.getItem(RBG_STORAGE_KEY) || '').trim();
+        } catch (_) {
+            return '';
+        }
+    }
+
+    function saveRemoveBgKey(val) {
+        const clean = (val || '').trim();
+        try {
+            if (clean) localStorage.setItem(RBG_STORAGE_KEY, clean);
+            else localStorage.removeItem(RBG_STORAGE_KEY);
+        } catch (_) {}
+        syncRemoveBgUi();
+    }
+
+    function syncRemoveBgUi() {
+        const isRbg = el.aiModelSelect.value === 'removebg_api';
+        el.rbgPanel.classList.toggle('open', isRbg);
+        const hasKey = (el.rbgApiKeyInput.value || '').trim().length >= 8;
+        el.rbgKeyStatus.textContent = hasKey ? 'Saved Locally' : 'Not Set';
+        el.rbgKeyStatus.classList.toggle('active', hasKey);
+    }
+
+    async function applyMaskToFullResSource(cutoutBlob, sourceImg) {
+        const maskImg = await blobToImage(cutoutBlob);
+        // If remove.bg already returned full resolution (>= 92% of source), return directly!
+        if (maskImg.width >= sourceImg.width * 0.92 && maskImg.height >= sourceImg.height * 0.92) {
+            return maskImg;
+        }
+
+        // Upscale remove.bg's clean alpha mask smoothly onto the full-resolution source artwork
+        const w = sourceImg.width;
+        const h = sourceImg.height;
+
+        const mCanvas = document.createElement('canvas');
+        mCanvas.width = w;
+        mCanvas.height = h;
+        const mCtx = mCanvas.getContext('2d', { willReadFrequently: true });
+        mCtx.imageSmoothingEnabled = true;
+        mCtx.imageSmoothingQuality = 'high';
+        mCtx.drawImage(maskImg, 0, 0, w, h);
+        const mData = mCtx.getImageData(0, 0, w, h).data;
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const oCtx = outCanvas.getContext('2d', { willReadFrequently: true });
+        oCtx.drawImage(sourceImg, 0, 0, w, h);
+        const outImgData = oCtx.getImageData(0, 0, w, h);
+        const d = outImgData.data;
+
+        for (let i = 3; i < d.length; i += 4) {
+            const srcA = d[i];
+            const maskA = mData[i];
+            d[i] = Math.round((srcA * maskA) / 255);
+        }
+        oCtx.putImageData(outImgData, 0, 0);
+
+        const mergedBlob = await new Promise(resolve => outCanvas.toBlob(resolve, 'image/png'));
+        return await blobToImage(mergedBlob);
+    }
+
+    async function runRemoveBgApiRemoval(sourceBlob, sourceImg) {
+        const apiKey = (el.rbgApiKeyInput.value || loadSavedRemoveBgKey()).trim();
+        const sizeMode = el.rbgSizeSelect.value || 'preview';
+
+        // Prepare upload blob (JPEG under ~3.5MB for fast cloud upload while preserving full source locally)
+        let uploadBlob = sourceBlob;
+        if (sourceBlob.size > 3.5 * 1024 * 1024) {
+            const c = document.createElement('canvas');
+            const scale = Math.min(1, 2400 / Math.max(sourceImg.width, sourceImg.height));
+            c.width = Math.round(sourceImg.width * scale);
+            c.height = Math.round(sourceImg.height * scale);
+            const ctx = c.getContext('2d');
+            ctx.drawImage(sourceImg, 0, 0, c.width, c.height);
+            uploadBlob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.92));
+        }
+
+        setModalProgress(28, 'Uploading to remove.bg Cloud');
+        let resp = null;
+        let usedProxy = false;
+
+        // 1. Try direct remove.bg API call if user provided a key locally
+        if (apiKey) {
+            try {
+                const fd = new FormData();
+                fd.append('image_file', uploadBlob, 'artwork.png');
+                fd.append('size', sizeMode);
+                fd.append('format', 'png');
+                resp = await fetch('https://api.remove.bg/v1.0/removebg', {
+                    method: 'POST',
+                    headers: { 'X-Api-Key': apiKey },
+                    body: fd
+                });
+            } catch (directErr) {
+                console.warn('[Vex-O remove.bg direct CORS/network fallback -> /api/removebg]', directErr);
+                resp = null;
+            }
+        }
+
+        // 2. Fallback to optional Vercel Serverless Proxy (/api/removebg) if CORS blocked or using Vercel Env Var
+        if (!resp) {
+            usedProxy = true;
+            setModalProgress(42, 'Connecting via Vercel API proxy');
+            const b64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const str = String(reader.result || '');
+                    resolve(str.includes(',') ? str.split(',')[1] : str);
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(uploadBlob);
+            });
+
+            resp = await fetch('/api/removebg', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    image_file_b64: b64,
+                    size: sizeMode,
+                    apiKey: apiKey || undefined
+                })
+            });
+        }
+
+        setModalProgress(78, 'Downloading crisp cutout');
+
+        if (!resp.ok) {
+            let errDetail = `HTTP ${resp.status}`;
+            try {
+                const errJson = await resp.json();
+                if (errJson?.errors?.[0]?.title) errDetail = errJson.errors[0].title;
+                else if (errJson?.error) errDetail = errJson.error;
+            } catch (_) {}
+
+            if (resp.status === 404 && usedProxy) {
+                throw new Error('Paste your remove.bg API key in the box above (or add api/removebg.js on Vercel).');
+            }
+            if (resp.status === 403) {
+                throw new Error(`Invalid remove.bg API Key (${errDetail}). Please check your key.`);
+            }
+            if (resp.status === 402) {
+                throw new Error(`Insufficient remove.bg credits (${errDetail}). Switch Cloud Output Mode to "Preview — Free Tier" or top up credits.`);
+            }
+            if (resp.status === 429) {
+                throw new Error(`remove.bg rate limit reached (${errDetail}). Please wait a moment and try again.`);
+            }
+            throw new Error(`remove.bg API error: ${errDetail}`);
+        }
+
+        const cutoutBlob = await resp.blob();
+        setModalProgress(92, 'Finalizing cutout');
+
+        if (el.rbgSmartMask.checked) {
+            return await applyMaskToFullResSource(cutoutBlob, sourceImg);
+        }
+        return await blobToImage(cutoutBlob);
+    }
+
     async function runBrowserAiBackgroundRemoval() {
         if (!state.img) {
             showToast('Upload an image first');
             return;
         }
-        if (!IS_HTTP_CONTEXT) {
+
+        const selected = el.aiModelSelect.value;
+        const isCloudRbg = selected === 'removebg_api';
+
+        if (!isCloudRbg && !IS_HTTP_CONTEXT) {
             alert('Browser AI requires HTTPS (Vercel) or localhost.\n\nDeploy this folder to Vercel for 100% free Browser AI background removal.');
             return;
         }
 
-        const selected = el.aiModelSelect.value;
         showModal(
-            'Browser AI Removing Background…',
-            'Runs privately on your device. First run caches the model in your browser; future cutouts are much faster.',
+            isCloudRbg ? 'remove.bg Cloud AI Cutting…' : 'Browser AI Removing Background…',
+            isCloudRbg
+                ? 'Processing via remove.bg Cloud API (Canva engine) with automatic full-resolution mask alignment.'
+                : 'Runs privately on your device. First run caches the model in your browser; future cutouts are much faster.',
             true
         );
         el.btnAiRemoveBg.disabled = true;
@@ -3848,15 +4114,19 @@
             const workingSource = state.img;
             const sourceBlob = await imageToBlob(workingSource);
 
-            let cutoutBlob;
-            if (selected === 'rmbg14') {
-                cutoutBlob = await runRmbg14Removal(sourceBlob, workingSource);
+            let cutoutImg;
+            if (isCloudRbg) {
+                cutoutImg = await runRemoveBgApiRemoval(sourceBlob, workingSource);
             } else {
-                cutoutBlob = await runImglyRemoval(sourceBlob, selected);
+                let cutoutBlob;
+                if (selected === 'rmbg14') {
+                    cutoutBlob = await runRmbg14Removal(sourceBlob, workingSource);
+                } else {
+                    cutoutBlob = await runImglyRemoval(sourceBlob, selected);
+                }
+                setModalProgress(99, 'Finalizing');
+                cutoutImg = await blobToImage(cutoutBlob);
             }
-
-            setModalProgress(99, 'Finalizing');
-            const cutoutImg = await blobToImage(cutoutBlob);
 
             if (!state.aiCutoutApplied) {
                 state.preAiBgImg = state.img;
@@ -3876,7 +4146,7 @@
             showToast('AI background removed cleanly');
         } catch (err) {
             console.error('[Vex-O Browser AI BG Error]', err);
-            alert('Browser AI Background Removal failed:\n' + (err?.message || err) + '\n\nTip: Try switching to ISNet Fast or BRIA RMBG-1.4 in the model dropdown.');
+            alert((isCloudRbg ? 'remove.bg Cloud AI failed:\n' : 'Browser AI Background Removal failed:\n') + (err?.message || err) + (isCloudRbg ? '' : '\n\nTip: Try switching to ISNet Fast, BRIA RMBG-1.4, or remove.bg Cloud AI in the dropdown.'));
         } finally {
             hideModal();
             el.btnAiRemoveBg.disabled = false;
@@ -5266,6 +5536,23 @@
 
     /* ================= EVENT LISTENERS ================= */
     el.btnAiRemoveBg.addEventListener('click', runBrowserAiBackgroundRemoval);
+
+    // remove.bg Cloud AI UI Listeners
+    el.rbgApiKeyInput.value = loadSavedRemoveBgKey();
+    syncRemoveBgUi();
+
+    el.aiModelSelect.addEventListener('change', syncRemoveBgUi);
+    el.rbgApiKeyInput.addEventListener('input', () => saveRemoveBgKey(el.rbgApiKeyInput.value));
+    el.btnRbgToggleVis.addEventListener('click', () => {
+        const isPwd = el.rbgApiKeyInput.type === 'password';
+        el.rbgApiKeyInput.type = isPwd ? 'text' : 'password';
+        el.btnRbgToggleVis.textContent = isPwd ? 'Hide' : 'Show';
+    });
+    el.btnRbgClearKey.addEventListener('click', () => {
+        el.rbgApiKeyInput.value = '';
+        saveRemoveBgKey('');
+        showToast('remove.bg API key cleared from browser');
+    });
     el.btnUndoAi.addEventListener('click', undoAiCutout);
     el.btnDetailUpscale.addEventListener('click', runDetailEnhanceAction);
     el.btnUndoEnhance.addEventListener('click', undoDetailEnhance);
@@ -6368,7 +6655,7 @@
         // Ignore shortcuts when typing inside text/number fields
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const activeType = document.activeElement ? document.activeElement.type : '';
-        const isTyping = (activeTag === 'INPUT' && (activeType === 'text' || activeType === 'number'))
+        const isTyping = (activeTag === 'INPUT' && (activeType === 'text' || activeType === 'number' || activeType === 'password'))
             || activeTag === 'TEXTAREA'
             || document.activeElement?.isContentEditable;
         if (isTyping) return;
