@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vex-O — DTF Print Prep Studio (300 DPI + remove.bg AI)</title>
+    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof + Cloudinary AI)</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <!-- Proxima Soft Bold style (Nunito Bold fallback) + Apple Serif Bold (Newsreader) + Clean Sans + Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -819,6 +819,51 @@
         .rbg-hint strong {
             color: var(--text-secondary);
         }
+
+        .cld-panel {
+            display: none;
+            flex-direction: column;
+            gap: 9px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.52) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .cld-panel.open {
+            display: flex;
+        }
+        .cld-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .cld-mini-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .cld-mini-field label {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .cld-mini-field input {
+            background: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 7px;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.71rem;
+            padding: 6px 8px;
+            outline: none;
+            user-select: text;
+        }
+        .cld-mini-field input:focus {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+        }
+
 
         .ai-note {
             font-size: 0.68rem;
@@ -2328,7 +2373,7 @@
             <div class="brand-wordmark">
                 <div class="vex-logo-text">Vex<span class="vex-dash"></span>O</div>
                 <span class="brand-divider"></span>
-                <span class="brand-sub">DTF Studio • remove.bg</span>
+                <span class="brand-sub">DTF Studio • Cloud AI</span>
             </div>
         </div>
 
@@ -2338,9 +2383,9 @@
         </div>
 
         <div class="header-actions">
-            <div class="ai-pill" id="aiStatusPill" title="Powered by remove.bg Cloud AI (Canva engine)">
+            <div class="ai-pill" id="aiStatusPill" title="Powered by Poof.bg Cloud AI (100 Free Full-Res/mo)">
                 <span class="ai-pill-dot"></span>
-                <span id="aiStatusLabel">remove.bg: Ready</span>
+                <span id="aiStatusLabel">poof.bg: Add Key</span>
             </div>
             <div class="history-group" role="group" aria-label="Undo and Redo">
                 <button type="button" class="btn-icon-hist" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
@@ -2466,21 +2511,21 @@
                 </div>
             </div>
 
-            <!-- 3. remove.bg Cloud AI Background Removal + Color Knockout Card -->
+            <!-- 3. Poof.bg Cloud AI Background Removal + Color Knockout Card -->
             <div class="card">
                 <div class="card-header">
                     <div class="card-title">3. Background Removal</div>
-                    <span class="brush-status-tag active">remove.bg</span>
+                    <span class="brush-status-tag active">poof.bg</span>
                 </div>
 
                 <div class="ai-box">
-                    <div class="rbg-panel" id="rbgPanel">
+                    <div class="rbg-panel" id="poofPanel">
                         <div class="rbg-top-bar">
-                            <span class="rbg-status-wrap" id="rbgStatusWrap">
+                            <span class="rbg-status-wrap" id="poofStatusWrap">
                                 <span class="rbg-status-dot"></span>
-                                <span id="rbgKeyStatus">Key Needed</span>
+                                <span id="poofKeyStatus">Key Needed</span>
                             </span>
-                            <a href="https://www.remove.bg/dashboard#api-key" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Open remove.bg dashboard to copy your free API key">
+                            <a href="https://poof.bg/background-removal-api" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Sign up free on poof.bg (100 full-res credits/mo, no card) & copy your API key">
                                 Get Free Key
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                             </a>
@@ -2490,45 +2535,45 @@
                             <span class="rbg-key-icon" aria-hidden="true">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
                             </span>
-                            <input type="password" id="rbgApiKeyInput" placeholder="Paste remove.bg API key…" autocomplete="off" spellcheck="false">
-                            <button type="button" class="rbg-icon-btn accent-paste" id="btnRbgPaste" title="Paste API key from clipboard">Paste</button>
-                            <button type="button" class="rbg-icon-btn" id="btnRbgToggleVis" title="Show / hide key" aria-label="Show or hide key">
+                            <input type="password" id="poofApiKeyInput" placeholder="Paste poof.bg API key…" autocomplete="off" spellcheck="false">
+                            <button type="button" class="rbg-icon-btn accent-paste" id="btnPoofPaste" title="Paste API key from clipboard">Paste</button>
+                            <button type="button" class="rbg-icon-btn" id="btnPoofToggleVis" title="Show / hide key" aria-label="Show or hide key">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                             </button>
-                            <button type="button" class="rbg-icon-btn" id="btnRbgClearKey" title="Clear saved key" aria-label="Clear saved key">
+                            <button type="button" class="rbg-icon-btn" id="btnPoofClearKey" title="Clear saved key" aria-label="Clear saved key">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                             </button>
                         </div>
 
                         <div class="control-block" style="gap:5px;">
                             <div class="control-label" style="font-size:0.71rem;">
-                                <span>Output Mode</span>
-                                <span id="rbgModeHint" style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted);">50/mo Free</span>
+                                <span>Output Quality</span>
+                                <span id="poofModeHint" style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted);">100/mo Free • Full</span>
                             </div>
-                            <div class="rbg-seg" role="group" aria-label="remove.bg Output Mode">
-                                <button type="button" class="rbg-seg-btn active" data-rbg-size="preview">Free</button>
-                                <button type="button" class="rbg-seg-btn" data-rbg-size="auto">Auto</button>
-                                <button type="button" class="rbg-seg-btn" data-rbg-size="full">Full HD</button>
+                            <div class="rbg-seg" role="group" aria-label="Poof.bg Output Size">
+                                <button type="button" class="rbg-seg-btn active" data-poof-size="full">Full Res</button>
+                                <button type="button" class="rbg-seg-btn" data-poof-size="medium">Medium</button>
+                                <button type="button" class="rbg-seg-btn" data-poof-size="preview">Fast</button>
                             </div>
                         </div>
 
                         <div class="toggle-row" style="font-size:0.71rem;">
-                            <span title="Applies remove.bg's clean alpha mask onto your full-resolution source image so Free Tier previews stay crisp for DTF">Keep Full-Res Source Pixels</span>
+                            <span title="Preserves 100% of your original full-resolution pixels using Poof's crisp alpha cutout mask">Keep Full-Res Source Pixels</span>
                             <label class="switch">
-                                <input type="checkbox" id="rbgSmartMask" checked>
+                                <input type="checkbox" id="poofSmartMask" checked>
                                 <span class="switch-track"></span>
                             </label>
                         </div>
 
                         <div class="rbg-hint">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; opacity:0.65;"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                            <span>Saved <strong>locally in your browser</strong> — never shared with anyone.</span>
+                            <span><strong>100 free full-res/mo</strong> • Key saved locally in your browser.</span>
                         </div>
                     </div>
 
                     <button class="btn btn-primary" id="btnAiRemoveBg" style="width:100%; padding:10px 14px;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
-                        Remove Background (remove.bg)
+                        Remove Background (Poof AI)
                     </button>
 
                     <button class="btn btn-ghost" id="btnUndoAi" style="width:100%; display:none; font-size:0.74rem; padding:7px 10px;">
@@ -2651,7 +2696,7 @@
                     </svg>
                 </div>
                 <h3>Ready for DTF Production</h3>
-                <p>Drop a photo or design onto the stage for 1-click remove.bg AI cutouts, pixel detail enhancement, pro DTF halftones, and true 300 DPI export.</p>
+                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, Cloudinary AI upscaling, pro DTF halftones, and true 300 DPI export.</p>
                 <div style="display:flex; gap:10px; margin-top:4px;">
                     <button class="btn btn-primary" id="btnEmptyUpload">Select Artwork</button>
                     <button class="btn btn-ghost" id="btnEmptyDemo">Try Demo Graphic</button>
@@ -2936,25 +2981,67 @@
                 </div>
                 <p class="card-hint">Reconstructs crisp edges, cleans JPEG blur, and enhances fine print details while preserving transparency.</p>
 
-                <!-- 1-Click 2x Detail Enhancement Box -->
+                <!-- 1-Click Cloud AI Upscaler & Detail Enhancer Box -->
                 <div class="ai-box">
                     <div class="control-block">
                         <div class="control-label">
-                            <span>Detail Enhance Engine</span>
+                            <span>Upscale Engine</span>
                         </div>
                         <select id="upscaleEngineSelect">
-                            <option value="pro_detail" selected>Pro Detail 2× (Instant • Edge Reconstruct)</option>
-                            <option value="neural_esrgan">Neural AI 2× (ESRGAN-Slim • Deep Texture)</option>
+                            <option value="cloudinary_ai" selected>Cloudinary Cloud AI (e_upscale • Free Tier)</option>
+                            <option value="pro_detail">Pro Detail 2× (Free Instant Offline)</option>
+                            <option value="neural_esrgan">Neural AI 2× (Browser ESRGAN-Slim)</option>
                         </select>
+                    </div>
+
+                    <div class="cld-panel open" id="cldPanel">
+                        <div class="rbg-top-bar">
+                            <span class="rbg-status-wrap" id="cldStatusWrap">
+                                <span class="rbg-status-dot"></span>
+                                <span id="cldKeyStatus">Setup Needed</span>
+                            </span>
+                            <a href="https://cloudinary.com/users/register_free" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Create a free Cloudinary account (25 monthly credits, no credit card)">
+                                Get Free Account
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                            </a>
+                        </div>
+
+                        <div class="cld-grid">
+                            <div class="cld-mini-field">
+                                <label for="cldCloudName">Cloud Name</label>
+                                <input type="text" id="cldCloudName" placeholder="e.g. dxyz123" autocomplete="off" spellcheck="false">
+                            </div>
+                            <div class="cld-mini-field">
+                                <label for="cldUploadPreset">Unsigned Preset</label>
+                                <input type="text" id="cldUploadPreset" placeholder="e.g. vexo_free" autocomplete="off" spellcheck="false">
+                            </div>
+                        </div>
+
+                        <div class="control-block" style="gap:5px;">
+                            <div class="control-label" style="font-size:0.71rem;">
+                                <span>Cloudinary AI Mode</span>
+                                <span id="cldModeHint" style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted);">AI Super-Res</span>
+                            </div>
+                            <div class="rbg-seg" role="group" aria-label="Cloudinary Upscale Mode">
+                                <button type="button" class="rbg-seg-btn cld-seg-btn active" data-cld-mode="upscale">AI Upscale</button>
+                                <button type="button" class="rbg-seg-btn cld-seg-btn" data-cld-mode="crisp">Upscale+</button>
+                                <button type="button" class="rbg-seg-btn cld-seg-btn" data-cld-mode="restore">AI Restore</button>
+                            </div>
+                        </div>
+
+                        <div class="rbg-hint">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; opacity:0.65;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span>Cloudinary Settings → Upload → Add <strong>Unsigned</strong> preset. Saved locally.</span>
+                        </div>
                     </div>
 
                     <button class="btn btn-primary" id="btnDetailUpscale" style="width:100%; padding:9px 14px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-                        Enhance Pixel Detail (2×)
+                        <span id="btnUpscaleLabel">AI Upscale (Cloudinary)</span>
                     </button>
 
                     <button class="btn btn-ghost" id="btnUndoEnhance" style="width:100%; display:none; font-size:0.74rem; padding:7px 10px;">
-                        ↩ Undo 2× Detail Enhance
+                        ↩ Undo Upscale / Enhance
                     </button>
                 </div>
 
@@ -3259,7 +3346,8 @@
         koTolerance: 32,
         koSoftness: 12,
         edgeChoke: 0,
-        rbgSizeMode: 'preview',
+        poofSizeMode: 'full',
+        cldMode: 'upscale',
 
         // Advanced Halftone v2 (AM + FM Organic + Breather + Vibrancy + Solid Lock)
         halftoneMode: 'off',
@@ -3319,15 +3407,15 @@
         statusText: document.getElementById('statusText'),
         aiStatusPill: document.getElementById('aiStatusPill'),
         aiStatusLabel: document.getElementById('aiStatusLabel'),
-        rbgPanel: document.getElementById('rbgPanel'),
-        rbgStatusWrap: document.getElementById('rbgStatusWrap'),
-        rbgApiKeyInput: document.getElementById('rbgApiKeyInput'),
-        rbgKeyStatus: document.getElementById('rbgKeyStatus'),
-        rbgModeHint: document.getElementById('rbgModeHint'),
-        btnRbgPaste: document.getElementById('btnRbgPaste'),
-        btnRbgToggleVis: document.getElementById('btnRbgToggleVis'),
-        btnRbgClearKey: document.getElementById('btnRbgClearKey'),
-        rbgSmartMask: document.getElementById('rbgSmartMask'),
+        poofPanel: document.getElementById('poofPanel'),
+        poofStatusWrap: document.getElementById('poofStatusWrap'),
+        poofApiKeyInput: document.getElementById('poofApiKeyInput'),
+        poofKeyStatus: document.getElementById('poofKeyStatus'),
+        poofModeHint: document.getElementById('poofModeHint'),
+        btnPoofPaste: document.getElementById('btnPoofPaste'),
+        btnPoofToggleVis: document.getElementById('btnPoofToggleVis'),
+        btnPoofClearKey: document.getElementById('btnPoofClearKey'),
+        poofSmartMask: document.getElementById('poofSmartMask'),
         btnAiRemoveBg: document.getElementById('btnAiRemoveBg'),
         btnUndoAi: document.getElementById('btnUndoAi'),
 
@@ -3423,7 +3511,14 @@
         alphaThreshold: document.getElementById('alphaThreshold'),
         haloInspector: document.getElementById('haloInspector'),
         upscaleEngineSelect: document.getElementById('upscaleEngineSelect'),
+        cldPanel: document.getElementById('cldPanel'),
+        cldStatusWrap: document.getElementById('cldStatusWrap'),
+        cldKeyStatus: document.getElementById('cldKeyStatus'),
+        cldCloudName: document.getElementById('cldCloudName'),
+        cldUploadPreset: document.getElementById('cldUploadPreset'),
+        cldModeHint: document.getElementById('cldModeHint'),
         btnDetailUpscale: document.getElementById('btnDetailUpscale'),
+        btnUpscaleLabel: document.getElementById('btnUpscaleLabel'),
         btnUndoEnhance: document.getElementById('btnUndoEnhance'),
         denoiseVal: document.getElementById('denoiseVal'),
         clarityVal: document.getElementById('clarityVal'),
@@ -3980,52 +4075,52 @@
         }
     }
 
-    /* ================= REMOVE.BG CLOUD AI ENGINE (CANVA ENGINE + SMART FULL-RES MASK) ================= */
-    const RBG_STORAGE_KEY = 'vexo_removebg_api_key';
+    /* ================= POOF.BG CLOUD AI ENGINE (100 FREE FULL-RES/MO + SMART MASK) ================= */
+    const POOF_STORAGE_KEY = 'vexo_poof_api_key';
 
-    function loadSavedRemoveBgKey() {
+    function loadSavedPoofKey() {
         try {
-            return (localStorage.getItem(RBG_STORAGE_KEY) || '').trim();
+            return (localStorage.getItem(POOF_STORAGE_KEY) || '').trim();
         } catch (_) {
             return '';
         }
     }
 
-    function saveRemoveBgKey(val) {
+    function savePoofKey(val) {
         const clean = (val || '').trim();
         try {
-            if (clean) localStorage.setItem(RBG_STORAGE_KEY, clean);
-            else localStorage.removeItem(RBG_STORAGE_KEY);
+            if (clean) localStorage.setItem(POOF_STORAGE_KEY, clean);
+            else localStorage.removeItem(POOF_STORAGE_KEY);
         } catch (_) {}
-        syncRemoveBgUi();
+        syncPoofUi();
     }
 
-    function syncRemoveBgUi() {
-        const hasKey = (el.rbgApiKeyInput.value || '').trim().length >= 8;
-        el.rbgStatusWrap.classList.toggle('connected', hasKey);
-        el.rbgKeyStatus.textContent = hasKey ? 'Connected' : 'Key Needed';
+    function syncPoofUi() {
+        const hasKey = (el.poofApiKeyInput.value || '').trim().length >= 8;
+        el.poofStatusWrap.classList.toggle('connected', hasKey);
+        el.poofKeyStatus.textContent = hasKey ? 'Connected' : 'Key Needed';
         el.aiStatusPill.classList.toggle('warn', !hasKey);
-        el.aiStatusLabel.textContent = hasKey ? 'remove.bg: Ready' : 'remove.bg: Add Key';
-        el.btnRbgClearKey.style.display = hasKey ? 'inline-flex' : 'none';
+        el.aiStatusLabel.textContent = hasKey ? 'poof.bg: Ready' : 'poof.bg: Add Key';
+        el.btnPoofClearKey.style.display = hasKey ? 'inline-flex' : 'none';
     }
 
-    function setRbgSizeMode(mode) {
-        state.rbgSizeMode = mode;
-        document.querySelectorAll('.rbg-seg-btn').forEach(b => {
-            b.classList.toggle('active', b.dataset.rbgSize === mode);
+    function setPoofSizeMode(mode) {
+        state.poofSizeMode = mode;
+        document.querySelectorAll('[data-poof-size]').forEach(b => {
+            b.classList.toggle('active', b.dataset.poofSize === mode);
         });
-        const hints = { preview: '50/mo Free', auto: 'Best Auto', full: '1 Credit • HD' };
-        el.rbgModeHint.textContent = hints[mode] || '50/mo Free';
+        const hints = { full: '100/mo Free • Full', medium: 'Balanced • Fast', preview: 'Fast Preview' };
+        el.poofModeHint.textContent = hints[mode] || '100/mo Free • Full';
     }
 
     async function applyMaskToFullResSource(cutoutBlob, sourceImg) {
         const maskImg = await blobToImage(cutoutBlob);
-        // If remove.bg already returned full resolution (>= 92% of source), return directly!
+        // If Poof already returned full resolution (>= 92% of source), return directly!
         if (maskImg.width >= sourceImg.width * 0.92 && maskImg.height >= sourceImg.height * 0.92) {
             return maskImg;
         }
 
-        // Upscale remove.bg's clean alpha mask smoothly onto the full-resolution source artwork
+        // Align Poof's clean alpha mask smoothly onto the full-resolution original source artwork
         const w = sourceImg.width;
         const h = sourceImg.height;
 
@@ -4057,48 +4152,52 @@
         return await blobToImage(mergedBlob);
     }
 
-    async function runRemoveBgApiRemoval(sourceBlob, sourceImg) {
-        const apiKey = (el.rbgApiKeyInput.value || loadSavedRemoveBgKey()).trim();
-        const sizeMode = state.rbgSizeMode || 'preview';
+    async function runPoofApiRemoval(sourceBlob, sourceImg) {
+        const apiKey = (el.poofApiKeyInput.value || loadSavedPoofKey()).trim();
+        const sizeMode = state.poofSizeMode || 'full';
 
-        // Prepare upload blob (JPEG under ~3.5MB for fast cloud upload while preserving full source locally)
+        // Keep upload safely under ~2.8MB (prevents Vercel 4.5MB base64 proxy cap while full source stays local!)
         let uploadBlob = sourceBlob;
-        if (sourceBlob.size > 3.5 * 1024 * 1024) {
+        let uploadMime = 'image/png';
+        let uploadName = 'artwork.png';
+        if (sourceBlob.size > 2.8 * 1024 * 1024) {
             const c = document.createElement('canvas');
-            const scale = Math.min(1, 2400 / Math.max(sourceImg.width, sourceImg.height));
+            const scale = Math.min(1, 2200 / Math.max(sourceImg.width, sourceImg.height));
             c.width = Math.round(sourceImg.width * scale);
             c.height = Math.round(sourceImg.height * scale);
             const ctx = c.getContext('2d');
             ctx.drawImage(sourceImg, 0, 0, c.width, c.height);
-            uploadBlob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.92));
+            uploadBlob = await new Promise(resolve => c.toBlob(resolve, 'image/jpeg', 0.9));
+            uploadMime = 'image/jpeg';
+            uploadName = 'artwork.jpg';
         }
 
-        setModalProgress(28, 'Uploading to remove.bg Cloud');
+        setModalProgress(26, 'Uploading to Poof.bg Cloud');
         let resp = null;
         let usedProxy = false;
 
-        // 1. Try direct remove.bg API call if user provided a key locally
+        // 1. Try direct Poof.bg API call if user provided a key locally
         if (apiKey) {
             try {
                 const fd = new FormData();
-                fd.append('image_file', uploadBlob, 'artwork.png');
+                fd.append('file', uploadBlob, uploadName);
                 fd.append('size', sizeMode);
                 fd.append('format', 'png');
-                resp = await fetch('https://api.remove.bg/v1.0/removebg', {
+                resp = await fetch('https://api.poof.bg/v1/remove', {
                     method: 'POST',
-                    headers: { 'X-Api-Key': apiKey },
+                    headers: { 'x-api-key': apiKey },
                     body: fd
                 });
             } catch (directErr) {
-                console.warn('[Vex-O remove.bg direct CORS/network fallback -> /api/removebg]', directErr);
+                console.warn('[Vex-O Poof.bg direct CORS fallback -> /api/poof]', directErr);
                 resp = null;
             }
         }
 
-        // 2. Fallback to optional Vercel Serverless Proxy (/api/removebg) if CORS blocked or using Vercel Env Var
+        // 2. Automatic Vercel Serverless Proxy (/api/poof) fallback for CORS or server POOF_API_KEY env var
         if (!resp) {
             usedProxy = true;
-            setModalProgress(42, 'Connecting via Vercel API proxy');
+            setModalProgress(44, 'Connecting via Vercel API proxy');
             const b64 = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = () => {
@@ -4109,11 +4208,12 @@
                 reader.readAsDataURL(uploadBlob);
             });
 
-            resp = await fetch('/api/removebg', {
+            resp = await fetch('/api/poof', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    image_file_b64: b64,
+                    image_b64: b64,
+                    mime: uploadMime,
                     size: sizeMode,
                     apiKey: apiKey || undefined
                 })
@@ -4126,29 +4226,30 @@
             let errDetail = `HTTP ${resp.status}`;
             try {
                 const errJson = await resp.json();
-                if (errJson?.errors?.[0]?.title) errDetail = errJson.errors[0].title;
-                else if (errJson?.error) errDetail = errJson.error;
+                if (errJson?.message) errDetail = errJson.message;
+                else if (errJson?.detail) errDetail = errJson.detail;
+                else if (errJson?.error) errDetail = typeof errJson.error === 'string' ? errJson.error : (errJson.error.message || errDetail);
             } catch (_) {}
 
             if (resp.status === 404 && usedProxy) {
-                throw new Error('Paste your remove.bg API key in the box above (or add api/removebg.js on Vercel).');
+                throw new Error('Add api/poof.js to your GitHub repo (CORS proxy) and paste your Poof.bg API key above.');
             }
-            if (resp.status === 403) {
-                throw new Error(`Invalid remove.bg API Key (${errDetail}). Please check your key.`);
+            if (resp.status === 401 || resp.status === 403) {
+                throw new Error(`Invalid Poof.bg API Key (${errDetail}). Click "Get Free Key" to copy a valid key.`);
             }
             if (resp.status === 402) {
-                throw new Error(`Insufficient remove.bg credits (${errDetail}). Switch Cloud Output Mode to "Preview — Free Tier" or top up credits.`);
+                throw new Error(`Monthly Poof.bg credits used (${errDetail}).`);
             }
             if (resp.status === 429) {
-                throw new Error(`remove.bg rate limit reached (${errDetail}). Please wait a moment and try again.`);
+                throw new Error(`Poof.bg free rate limit (4 req/min) reached (${errDetail}). Wait a few seconds and retry.`);
             }
-            throw new Error(`remove.bg API error: ${errDetail}`);
+            throw new Error(`Poof.bg API error: ${errDetail}`);
         }
 
         const cutoutBlob = await resp.blob();
         setModalProgress(92, 'Finalizing cutout');
 
-        if (el.rbgSmartMask.checked) {
+        if (el.poofSmartMask.checked) {
             return await applyMaskToFullResSource(cutoutBlob, sourceImg);
         }
         return await blobToImage(cutoutBlob);
@@ -4161,8 +4262,8 @@
         }
 
         showModal(
-            'remove.bg Cloud AI Cutting…',
-            'Processing via remove.bg Cloud API (Canva engine) with automatic full-resolution mask alignment.',
+            'Poof.bg Cloud AI Cutting…',
+            'Removing background at full resolution via Poof.bg GPU Cloud (100 free/month).',
             true
         );
         el.btnAiRemoveBg.disabled = true;
@@ -4170,7 +4271,7 @@
         try {
             const workingSource = state.img;
             const sourceBlob = await imageToBlob(workingSource);
-            const cutoutImg = await runRemoveBgApiRemoval(sourceBlob, workingSource);
+            const cutoutImg = await runPoofApiRemoval(sourceBlob, workingSource);
 
             if (!state.aiCutoutApplied) {
                 state.preAiBgImg = state.img;
@@ -4186,11 +4287,11 @@
             rebuildPreviewCache();
             updateMetaLabels();
             requestRender(true);
-            pushHistory('remove.bg Cutout');
-            showToast('Background removed cleanly via remove.bg');
+            pushHistory('Poof AI Cutout');
+            showToast('Background removed cleanly via Poof.bg');
         } catch (err) {
-            console.error('[Vex-O remove.bg Error]', err);
-            alert('remove.bg Cloud AI failed:\n' + (err?.message || err));
+            console.error('[Vex-O Poof.bg Error]', err);
+            alert('Poof.bg Cloud AI failed:\n' + (err?.message || err));
         } finally {
             hideModal();
             el.btnAiRemoveBg.disabled = false;
@@ -4461,6 +4562,127 @@
         return await blobToImage(blob);
     }
 
+    /* ================= CLOUDINARY FREE CLOUD AI UPSCALER (e_upscale) ================= */
+    const CLD_NAME_KEY = 'vexo_cloudinary_cloud_name';
+    const CLD_PRESET_KEY = 'vexo_cloudinary_upload_preset';
+
+    function loadCloudinaryConfig() {
+        try {
+            return {
+                cloudName: (localStorage.getItem(CLD_NAME_KEY) || '').trim(),
+                uploadPreset: (localStorage.getItem(CLD_PRESET_KEY) || '').trim()
+            };
+        } catch (_) {
+            return { cloudName: '', uploadPreset: '' };
+        }
+    }
+
+    function saveCloudinaryConfig() {
+        const cn = (el.cldCloudName.value || '').trim();
+        const up = (el.cldUploadPreset.value || '').trim();
+        try {
+            if (cn) localStorage.setItem(CLD_NAME_KEY, cn); else localStorage.removeItem(CLD_NAME_KEY);
+            if (up) localStorage.setItem(CLD_PRESET_KEY, up); else localStorage.removeItem(CLD_PRESET_KEY);
+        } catch (_) {}
+        syncCloudinaryUi();
+    }
+
+    function setCldMode(mode) {
+        state.cldMode = mode;
+        document.querySelectorAll('[data-cld-mode]').forEach(b => {
+            b.classList.toggle('active', b.dataset.cldMode === mode);
+        });
+        const hints = {
+            upscale: 'AI Super-Res',
+            crisp: 'AI Upscale + Crisp',
+            restore: 'Gen Restore + Upscale'
+        };
+        el.cldModeHint.textContent = hints[mode] || 'AI Super-Res';
+    }
+
+    function syncCloudinaryUi() {
+        const isCld = el.upscaleEngineSelect.value === 'cloudinary_ai';
+        el.cldPanel.classList.toggle('open', isCld);
+
+        const cn = (el.cldCloudName.value || '').trim();
+        const up = (el.cldUploadPreset.value || '').trim();
+        const ready = cn.length >= 2 && up.length >= 2;
+        el.cldStatusWrap.classList.toggle('connected', ready);
+        el.cldKeyStatus.textContent = ready ? 'Connected' : 'Setup Needed';
+
+        const btnLabels = {
+            cloudinary_ai: 'AI Upscale (Cloudinary)',
+            pro_detail: 'Enhance Pixel Detail (2×)',
+            neural_esrgan: 'Neural AI Upscale (2×)'
+        };
+        el.btnUpscaleLabel.textContent = btnLabels[el.upscaleEngineSelect.value] || 'AI Upscale';
+    }
+
+    async function runCloudinaryAiUpscale(srcImg) {
+        const cloudName = (el.cldCloudName.value || '').trim();
+        const uploadPreset = (el.cldUploadPreset.value || '').trim();
+        if (!cloudName || !uploadPreset) {
+            throw new Error('Enter your Cloudinary Cloud Name and Unsigned Upload Preset first (free account — click "Get Free Account").');
+        }
+
+        // Cloudinary e_upscale works best on inputs <= 1600px (and rejects giant inputs over megapixel limit)
+        let sendCanvas = document.createElement('canvas');
+        const maxIn = 1500;
+        let inW = srcImg.width;
+        let inH = srcImg.height;
+        if (Math.max(inW, inH) > maxIn) {
+            const s = maxIn / Math.max(inW, inH);
+            inW = Math.round(inW * s);
+            inH = Math.round(inH * s);
+        }
+        sendCanvas.width = inW;
+        sendCanvas.height = inH;
+        const sCtx = sendCanvas.getContext('2d');
+        sCtx.imageSmoothingEnabled = true;
+        sCtx.imageSmoothingQuality = 'high';
+        sCtx.drawImage(srcImg, 0, 0, inW, inH);
+
+        setModalProgress(18, 'Preparing transparent PNG');
+        const uploadBlob = await new Promise(resolve => sendCanvas.toBlob(resolve, 'image/png'));
+
+        setModalProgress(35, 'Uploading to Cloudinary');
+        const fd = new FormData();
+        fd.append('file', uploadBlob, 'vexo_artwork.png');
+        fd.append('upload_preset', uploadPreset);
+
+        const upResp = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
+            method: 'POST',
+            body: fd
+        });
+
+        const upJson = await upResp.json().catch(() => ({}));
+        if (!upResp.ok || !upJson.public_id) {
+            const msg = upJson?.error?.message || `HTTP ${upResp.status}`;
+            throw new Error(`Cloudinary upload failed: ${msg}.\n\nTip: Check your Cloud Name and make sure your Upload Preset Signing Mode is set to "Unsigned".`);
+        }
+
+        const transformMap = {
+            upscale: 'e_upscale',
+            crisp: 'e_upscale/e_sharpen:80',
+            restore: 'e_gen_restore/e_upscale'
+        };
+        const tx = transformMap[state.cldMode] || 'e_upscale';
+        const verSeg = upJson.version ? `v${upJson.version}/` : '';
+        const encodedId = String(upJson.public_id).split('/').map(encodeURIComponent).join('/');
+        const deliveryUrl = `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/image/upload/${tx}/f_png/${verSeg}${encodedId}.png`;
+
+        setModalProgress(68, 'Running Cloudinary AI Super-Resolution');
+        const resResp = await fetch(deliveryUrl, { mode: 'cors' });
+        if (!resResp.ok) {
+            const cldErr = resResp.headers.get('x-cld-error') || `HTTP ${resResp.status}`;
+            throw new Error(`Cloudinary AI upscale failed: ${cldErr}`);
+        }
+
+        setModalProgress(92, 'Loading upscaled artwork');
+        const outBlob = await resResp.blob();
+        return await blobToImage(outBlob);
+    }
+
     async function runDetailEnhanceAction() {
         if (!state.img) {
             showToast('Upload an image first');
@@ -4468,16 +4690,24 @@
         }
 
         const engine = el.upscaleEngineSelect.value;
-        showModal(
-            engine === 'neural_esrgan' ? 'Neural AI 2× Detail Enhance…' : 'Pro Studio 2× Detail Enhance…',
-            'Reconstructing sharp edges, textures, and pixel clarity while keeping full transparency.',
-            true
-        );
+        const modalTitles = {
+            cloudinary_ai: 'Cloudinary Cloud AI Upscaling…',
+            neural_esrgan: 'Neural AI 2× Detail Enhance…',
+            pro_detail: 'Pro Studio 2× Detail Enhance…'
+        };
+        const modalSubs = {
+            cloudinary_ai: 'Running Cloudinary e_upscale AI super-resolution on transparent PNG.',
+            neural_esrgan: 'Reconstructing deep texture tiles via browser neural model.',
+            pro_detail: 'Reconstructing sharp edges, textures, and pixel clarity while keeping full transparency.'
+        };
+        showModal(modalTitles[engine] || 'Upscaling…', modalSubs[engine] || '', true);
         el.btnDetailUpscale.disabled = true;
 
         try {
             let enhancedImg;
-            if (engine === 'neural_esrgan') {
+            if (engine === 'cloudinary_ai') {
+                enhancedImg = await runCloudinaryAiUpscale(state.img);
+            } else if (engine === 'neural_esrgan') {
                 try {
                     enhancedImg = await runNeuralDetailUpscale(state.img);
                 } catch (neuralErr) {
@@ -5764,45 +5994,59 @@
     /* ================= EVENT LISTENERS ================= */
     el.btnAiRemoveBg.addEventListener('click', runAiBackgroundRemoval);
 
-    // remove.bg Cloud AI Vault Listeners
-    el.rbgApiKeyInput.value = loadSavedRemoveBgKey();
-    syncRemoveBgUi();
-    setRbgSizeMode(state.rbgSizeMode);
+    // Poof.bg Cloud AI Vault Listeners
+    el.poofApiKeyInput.value = loadSavedPoofKey();
+    syncPoofUi();
+    setPoofSizeMode(state.poofSizeMode);
 
-    el.rbgApiKeyInput.addEventListener('input', () => saveRemoveBgKey(el.rbgApiKeyInput.value));
+    el.poofApiKeyInput.addEventListener('input', () => savePoofKey(el.poofApiKeyInput.value));
 
-    el.btnRbgPaste.addEventListener('click', async () => {
+    el.btnPoofPaste.addEventListener('click', async () => {
         try {
             const clipText = (await navigator.clipboard.readText() || '').trim();
             if (!clipText) {
-                showToast('Clipboard is empty — copy your key from remove.bg first');
+                showToast('Clipboard is empty — copy your key from poof.bg first');
                 return;
             }
-            el.rbgApiKeyInput.value = clipText;
-            saveRemoveBgKey(clipText);
-            showToast('remove.bg API key pasted & saved');
+            el.poofApiKeyInput.value = clipText;
+            savePoofKey(clipText);
+            showToast('Poof.bg API key pasted & saved');
         } catch (_) {
-            el.rbgApiKeyInput.focus();
-            showToast('Press Ctrl+V to paste your API key');
+            el.poofApiKeyInput.focus();
+            showToast('Press Ctrl+V to paste your Poof.bg API key');
         }
     });
 
-    el.btnRbgToggleVis.addEventListener('click', () => {
-        const isPwd = el.rbgApiKeyInput.type === 'password';
-        el.rbgApiKeyInput.type = isPwd ? 'text' : 'password';
-        el.btnRbgToggleVis.innerHTML = isPwd
+    el.btnPoofToggleVis.addEventListener('click', () => {
+        const isPwd = el.poofApiKeyInput.type === 'password';
+        el.poofApiKeyInput.type = isPwd ? 'text' : 'password';
+        el.btnPoofToggleVis.innerHTML = isPwd
             ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
             : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     });
 
-    el.btnRbgClearKey.addEventListener('click', () => {
-        el.rbgApiKeyInput.value = '';
-        saveRemoveBgKey('');
-        showToast('remove.bg API key cleared from browser');
+    el.btnPoofClearKey.addEventListener('click', () => {
+        el.poofApiKeyInput.value = '';
+        savePoofKey('');
+        showToast('Poof.bg API key cleared from browser');
     });
 
-    document.querySelectorAll('.rbg-seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => setRbgSizeMode(btn.dataset.rbgSize));
+    document.querySelectorAll('[data-poof-size]').forEach(btn => {
+        btn.addEventListener('click', () => setPoofSizeMode(btn.dataset.poofSize));
+    });
+
+    // Cloudinary Free AI Upscaler Vault Listeners
+    const savedCld = loadCloudinaryConfig();
+    el.cldCloudName.value = savedCld.cloudName;
+    el.cldUploadPreset.value = savedCld.uploadPreset;
+    setCldMode(state.cldMode);
+    syncCloudinaryUi();
+
+    el.upscaleEngineSelect.addEventListener('change', syncCloudinaryUi);
+    el.cldCloudName.addEventListener('input', saveCloudinaryConfig);
+    el.cldUploadPreset.addEventListener('input', saveCloudinaryConfig);
+    document.querySelectorAll('[data-cld-mode]').forEach(btn => {
+        btn.addEventListener('click', () => setCldMode(btn.dataset.cldMode));
     });
     el.btnUndoAi.addEventListener('click', undoAiCutout);
     el.btnDetailUpscale.addEventListener('click', runDetailEnhanceAction);
