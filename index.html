@@ -2845,6 +2845,31 @@
             }
         }
 
+        /* ================= INTERACTIVE VIEWPORT HALFTONE DOT GRID ================= */
+        /* Canvas layer sits at the very bottom of #viewport. Hidden until the JS
+           engine opts in (desktop fine pointer, motion allowed); otherwise the
+           static radial-gradient CSS dot grid on .viewport stays as the fallback. */
+        #viewportDotCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            display: none;
+        }
+
+        /* Keep every viewport overlay cleanly above the dot layer (z-index >= 2).
+           .empty-state (10), .viewport-badge (25), .viewport-dock (25) and
+           .brush-badge (26) already qualify. */
+        #stage { z-index: 2; }
+        .shortcut-hint { z-index: 2; }
+
+        @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+            .viewport.has-dot-engine { background-image: none; }
+            .viewport.has-dot-engine #viewportDotCanvas { display: block; }
+        }
+
     </style>
 </head>
 <body>
@@ -3185,6 +3210,7 @@
 
         <!-- CENTER VIEWPORT: 60 FPS GPU PAN/ZOOM CANVAS -->
         <main class="viewport" id="viewport">
+            <canvas id="viewportDotCanvas" aria-hidden="true"></canvas>
             <div class="shortcut-hint">Drag: Transform &amp; Snap • Ctrl+Z / Ctrl+Shift+Z: Undo/Redo • Scroll: Zoom</div>
 
             <div class="viewport-badge" id="eyedropperBadge">
@@ -5630,71 +5656,34 @@
         img.src = url;
     }
 
+    // Real DTF streetwear demo artwork, cycled in order on each click (1 -> 2 -> 3 -> 1)
+    const DEMO_GRAPHICS = [
+        { src: './demos/Demo-1.png', label: 'Crucial Liberty (Fire & Smoke)' },
+        { src: './demos/Demo-2.png', label: 'The Past (Dark Shading)' },
+        { src: './demos/Demo-3.png', label: 'God Inspires (Furnace Glow)' }
+    ];
+    let demoIndex = 0;
+    let demoLoading = false;
+
     function loadDemoGraphic() {
-        const c = document.createElement('canvas');
-        c.width = 1200;
-        c.height = 1200;
-        const ctx = c.getContext('2d');
-
-        const aura = ctx.createRadialGradient(600, 555, 105, 600, 555, 525);
-        aura.addColorStop(0, '#4a1942');
-        aura.addColorStop(0.5, '#1d1128');
-        aura.addColorStop(0.84, '#0c0910');
-        aura.addColorStop(1, 'rgba(12,9,16,0)');
-        ctx.fillStyle = aura;
-        ctx.fillRect(0, 0, 1200, 1200);
-
-        const sphereGrad = ctx.createLinearGradient(315, 195, 885, 810);
-        sphereGrad.addColorStop(0, '#ffd166');
-        sphereGrad.addColorStop(0.38, '#ef476f');
-        sphereGrad.addColorStop(0.75, '#5e2ca5');
-        sphereGrad.addColorStop(1, '#100818');
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(600, 488, 292, 0, Math.PI * 2);
-        ctx.fillStyle = sphereGrad;
-        ctx.shadowColor = 'rgba(239, 71, 111, 0.45)';
-        ctx.shadowBlur = 48;
-        ctx.fill();
-        ctx.restore();
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(368, 345);
-        ctx.lineTo(555, 720);
-        ctx.lineTo(645, 720);
-        ctx.lineTo(832, 345);
-        ctx.lineTo(720, 345);
-        ctx.lineTo(600, 596);
-        ctx.lineTo(480, 345);
-        ctx.closePath();
-        ctx.fillStyle = '#0c0910';
-        ctx.fill();
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(600, 378, 44, 0, Math.PI * 2);
-        ctx.fillStyle = '#0c0910';
-        ctx.fill();
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 128px "Proxima Soft", "Nunito", sans-serif';
-        ctx.fillText('Vex-O', 600, 926);
-
-        ctx.fillStyle = '#ffd166';
-        ctx.font = '600 28px "JetBrains Mono", monospace';
-        ctx.fillText('PRO DTF STUDIO • WEB AI TEST', 600, 990);
+        if (demoLoading) return;               // ignore rapid double-clicks while a demo is loading
+        const slot = demoIndex;
+        const demo = DEMO_GRAPHICS[slot];
+        demoIndex = (demoIndex + 1) % DEMO_GRAPHICS.length;
+        demoLoading = true;
 
         const img = new Image();
-        img.onload = () => loadImageObject(img);
-        img.src = c.toDataURL('image/png');
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+            demoLoading = false;
+            loadImageObject(img);
+            showToast(`Loaded Demo ${slot + 1}/${DEMO_GRAPHICS.length}: ${demo.label}`);
+        };
+        img.onerror = () => {
+            demoLoading = false;
+            showToast(`Demo ${slot + 1}/${DEMO_GRAPHICS.length} not found (${demo.src}). Check the demos folder.`);
+        };
+        img.src = demo.src;
     }
 
     /* ================= CORE DTF PIXEL PIPELINE ================= */
@@ -7901,6 +7890,245 @@
     }
 
     refreshAllSliders();
+
+    /* ================= INTERACTIVE VIEWPORT HALFTONE DOT GRID ENGINE ================= */
+    // Additive only: attaches its own passive pointer listeners to #viewport and
+    // never calls preventDefault / stopPropagation or touches existing handlers.
+    // Desktop fine-pointer only; disabled on touch / <=900px / reduced motion.
+    (() => {
+        const viewport = el.viewport;
+        const canvas = document.getElementById('viewportDotCanvas');
+        if (!viewport || !canvas || !window.matchMedia || typeof ResizeObserver === 'undefined') return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const SPACING = 24;              // matches the CSS background-size grid
+        const HALF = SPACING / 2;        // CSS radial-gradient dots sit at tile centres
+        const BASE_R = 1;
+        const BASE_A = 0.11;
+        const PEAK_R = 2.4;
+        const PEAK_A = 0.55;
+        const RADIUS = 170;
+        const RADIUS_SQ = RADIUS * RADIUS;
+        const PUSH = 5;                  // max repel (px); dot always stays inside its own 24px cell
+        const EASE = 0.15;               // lerp factor per 60fps frame (damped spring feel)
+        const EPS_POS = 0.02, EPS_R = 0.004, EPS_A = 0.0015;
+        const BUSY_FRAME_MS = 50;        // ~20fps ease-out while canvas tools are active
+        const TAU = Math.PI * 2;
+
+        const enableQuery = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 901px)');
+        const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const ro = new ResizeObserver(() => resize());
+
+        let enabled = false;
+        let cssW = 0, cssH = 0, dpr = 1, cols = 0, rows = 0;
+        let offX = null, offY = null, rad = null, alp = null, flag = null;
+        let active = [];
+        let rafId = 0, lastTime = 0, lastDraw = 0;
+        let pointerIn = false, mx = -1e5, my = -1e5;
+        let rect = null;
+
+        const toolsBusy = () => !!(state.isBrushing || state.isTransforming || state.isPanning || state.isDraggingSplit);
+        const requestFrame = () => { if (!rafId) rafId = requestAnimationFrame(frame); };
+
+        function resize() {
+            if (!enabled) return;
+            rect = viewport.getBoundingClientRect();
+            const w = viewport.clientWidth;
+            const h = viewport.clientHeight;
+            const nextDpr = Math.min(2, window.devicePixelRatio || 1);
+            if (w === cssW && h === cssH && nextDpr === dpr && offX) return;
+
+            cssW = w; cssH = h; dpr = nextDpr;
+            canvas.width = Math.max(1, Math.round(w * dpr));
+            canvas.height = Math.max(1, Math.round(h * dpr));
+            cols = Math.ceil(w / SPACING);
+            rows = Math.ceil(h / SPACING);
+            const n = cols * rows;
+            offX = new Float64Array(n);
+            offY = new Float64Array(n);
+            rad = new Float64Array(n).fill(BASE_R);
+            alp = new Float64Array(n).fill(BASE_A);
+            flag = new Uint8Array(n);
+            active = [];
+            drawRestGrid();
+            if (pointerIn) requestFrame();
+        }
+
+        // One batched path for the whole resting grid (only on enable / resize).
+        function drawRestGrid() {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = BASE_A;
+            ctx.beginPath();
+            for (let r = 0; r < rows; r++) {
+                const y = r * SPACING + HALF;
+                for (let c = 0; c < cols; c++) {
+                    const x = c * SPACING + HALF;
+                    ctx.moveTo(x + BASE_R, y);
+                    ctx.arc(x, y, BASE_R, 0, TAU);
+                }
+            }
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        // Dirty-cell repaint: each dot never leaves its own 24px cell, so only the
+        // cells of animating dots are cleared and redrawn each frame.
+        function paintCell(i) {
+            const c = i % cols;
+            const r = (i - c) / cols;
+            const x = c * SPACING, y = r * SPACING;
+            ctx.clearRect(x, y, SPACING, SPACING);
+            ctx.globalAlpha = alp[i];
+            ctx.beginPath();
+            ctx.arc(x + HALF + offX[i], y + HALF + offY[i], rad[i], 0, TAU);
+            ctx.fill();
+        }
+
+        function frame(now) {
+            rafId = 0;
+            if (!enabled || !cols) return;
+
+            const busy = toolsBusy();
+            if (busy && now - lastDraw < BUSY_FRAME_MS) { requestFrame(); return; }
+            const dt = lastTime ? Math.min(64, Math.max(1, now - lastTime)) : 16.667;
+            lastTime = now;
+            lastDraw = now;
+            const k = 1 - Math.pow(1 - EASE, dt / 16.667);
+            const tracking = pointerIn && !busy;
+
+            // Wake dots inside the cursor radius
+            if (tracking) {
+                const c0 = Math.max(0, Math.floor((mx - RADIUS) / SPACING));
+                const c1 = Math.min(cols - 1, Math.floor((mx + RADIUS) / SPACING));
+                const r0 = Math.max(0, Math.floor((my - RADIUS) / SPACING));
+                const r1 = Math.min(rows - 1, Math.floor((my + RADIUS) / SPACING));
+                for (let r = r0; r <= r1; r++) {
+                    const dy = r * SPACING + HALF - my;
+                    for (let c = c0; c <= c1; c++) {
+                        const i = r * cols + c;
+                        if (flag[i]) continue;
+                        const dx = c * SPACING + HALF - mx;
+                        if (dx * dx + dy * dy < RADIUS_SQ) { flag[i] = 1; active.push(i); }
+                    }
+                }
+            }
+
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.fillStyle = '#ffffff';
+            let settling = false;
+            let keep = 0;
+
+            for (let n = 0; n < active.length; n++) {
+                const i = active[n];
+                let tx = 0, ty = 0, tr = BASE_R, ta = BASE_A;
+
+                if (tracking) {
+                    const c = i % cols;
+                    const r = (i - c) / cols;
+                    const dx = c * SPACING + HALF - mx;
+                    const dy = r * SPACING + HALF - my;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < RADIUS_SQ) {
+                        const d = Math.sqrt(d2);
+                        const t = 1 - d / RADIUS;
+                        const f = t * t * (3 - 2 * t);           // smoothstep falloff
+                        tr = BASE_R + (PEAK_R - BASE_R) * f;
+                        ta = BASE_A + (PEAK_A - BASE_A) * f;
+                        if (d > 0.5) {
+                            const p = (PUSH * f) / d;             // repel away from cursor
+                            tx = dx * p;
+                            ty = dy * p;
+                        }
+                    }
+                }
+
+                const ox = offX[i], oy = offY[i], cr = rad[i], ca = alp[i];
+                if (Math.abs(tx - ox) < EPS_POS && Math.abs(ty - oy) < EPS_POS &&
+                    Math.abs(tr - cr) < EPS_R && Math.abs(ta - ca) < EPS_A) {
+                    if (ox !== tx || oy !== ty || cr !== tr || ca !== ta) {
+                        offX[i] = tx; offY[i] = ty; rad[i] = tr; alp[i] = ta;
+                        paintCell(i);
+                    }
+                } else {
+                    offX[i] = ox + (tx - ox) * k;
+                    offY[i] = oy + (ty - oy) * k;
+                    rad[i] = cr + (tr - cr) * k;
+                    alp[i] = ca + (ta - ca) * k;
+                    paintCell(i);
+                    settling = true;
+                }
+
+                const atRest = offX[i] === 0 && offY[i] === 0 && rad[i] === BASE_R && alp[i] === BASE_A;
+                if (atRest) flag[i] = 0;
+                else active[keep++] = i;
+            }
+            active.length = keep;
+            ctx.globalAlpha = 1;
+
+            // On-demand loop: sleeps once the cursor is idle and every dot has settled.
+            if (settling) requestFrame();
+            else lastTime = 0;
+        }
+
+        function onPointerEnter(e) {
+            if (!enabled || e.pointerType !== 'mouse') return;
+            if (Math.min(2, window.devicePixelRatio || 1) !== dpr) resize();
+            rect = viewport.getBoundingClientRect();
+        }
+
+        function onPointerMove(e) {
+            if (!enabled || e.pointerType !== 'mouse') return;
+            if (!rect) rect = viewport.getBoundingClientRect();
+            mx = e.clientX - rect.left;
+            my = e.clientY - rect.top;
+            pointerIn = true;
+            if (toolsBusy() && active.length === 0) return;   // stay asleep while tools run
+            requestFrame();
+        }
+
+        function onPointerLeave() {
+            if (!enabled) return;
+            pointerIn = false;
+            if (active.length) requestFrame();               // ease back to the resting grid
+        }
+
+        viewport.addEventListener('pointerenter', onPointerEnter, { passive: true });
+        viewport.addEventListener('pointermove', onPointerMove, { passive: true });
+        viewport.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+        function setEnabled(on) {
+            if (on === enabled) return;
+            enabled = on;
+            viewport.classList.toggle('has-dot-engine', on);
+            if (on) {
+                cssW = cssH = 0;
+                resize();
+                ro.observe(viewport);
+            } else {
+                ro.disconnect();
+                if (rafId) cancelAnimationFrame(rafId);
+                rafId = 0;
+                lastTime = 0;
+                pointerIn = false;
+                active = [];
+                offX = offY = rad = alp = flag = null;
+                cols = rows = cssW = cssH = 0;
+                canvas.width = 0;                               // release the backing store
+                canvas.height = 0;
+            }
+        }
+
+        const evaluate = () => setEnabled(enableQuery.matches && !reduceQuery.matches);
+        [enableQuery, reduceQuery].forEach(mq => {
+            if (mq.addEventListener) mq.addEventListener('change', evaluate);
+            else if (mq.addListener) mq.addListener(evaluate);
+        });
+        evaluate();
+    })();
 })();
 </script>
 </body>
