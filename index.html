@@ -136,18 +136,6 @@
             justify-content: center;
         }
 
-        /* Soft circular liquid-glass halo behind the mark (translucent, no box) */
-        .vex-splash-ring {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(255, 255, 255, 0) 70%);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-            opacity: 0;
-            transform: scale(0.86);
-            animation: splashHaloIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
-        }
-
         .vex-splash-emblem {
             position: relative;
             width: 104px;
@@ -220,35 +208,6 @@
             animation: splashFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
         }
 
-        /* Digital Dot Matrix Loader Strip */
-        .vex-splash-dots {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            margin-top: 6px;
-            opacity: 0;
-            animation: splashFadeUp 0.4s ease 0.36s forwards;
-        }
-
-        .vex-splash-dots span {
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.18);
-            transform: scale(0.7);
-            animation: splashDotPulse 0.82s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-        }
-
-        .vex-splash-dots span:nth-child(1) { animation-delay: 0.00s; }
-        .vex-splash-dots span:nth-child(2) { animation-delay: 0.07s; }
-        .vex-splash-dots span:nth-child(3) { animation-delay: 0.14s; }
-        .vex-splash-dots span:nth-child(4) { animation-delay: 0.21s; }
-        .vex-splash-dots span:nth-child(5) { animation-delay: 0.28s; }
-        .vex-splash-dots span:nth-child(6) { animation-delay: 0.35s; }
-        .vex-splash-dots span:nth-child(7) { animation-delay: 0.42s; }
-        .vex-splash-dots span:nth-child(8) { animation-delay: 0.49s; }
-        .vex-splash-dots span:nth-child(9) { animation-delay: 0.56s; }
-
         /* Minimal glass progress line: translucent track, no box */
         .vex-splash-bar {
             width: 148px;
@@ -257,7 +216,7 @@
             background: rgba(255, 255, 255, 0.07);
             box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
             overflow: hidden;
-            margin-top: 2px;
+            margin-top: 10px;
         }
 
         .vex-splash-bar-fill {
@@ -274,9 +233,6 @@
             60%  { opacity: 1; filter: blur(0); }
             100% { opacity: 1; transform: scale(1); filter: blur(0); }
         }
-        @keyframes splashHaloIn {
-            to { opacity: 1; transform: scale(1); }
-        }
         @keyframes splashSheen {
             from { background-position: 120% 0; }
             to   { background-position: -40% 0; }
@@ -287,10 +243,6 @@
         @keyframes splashFadeUp {
             to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes splashDotPulse {
-            0%, 100% { background: rgba(255, 255, 255, 0.18); transform: scale(0.72); }
-            40% { background: #ffffff; transform: scale(1.35); box-shadow: 0 0 10px rgba(255, 255, 255, 0.85); }
-        }
         @keyframes splashBarSweep {
             0% { width: 0%; }
             55% { width: 72%; }
@@ -299,11 +251,9 @@
 
         @media (prefers-reduced-motion: reduce) {
             .vex-splash-emblem,
-            .vex-splash-ring,
             .vex-splash-sheen,
             .vex-splash-wordmark,
             .vex-splash-sub,
-            .vex-splash-dots,
             .vex-splash-bar-fill {
                 animation: none !important;
                 opacity: 1 !important;
@@ -335,6 +285,51 @@
             display: flex;
             align-items: center;
             gap: 11px;
+        }
+
+        /* Clickable brand (reloads the studio): subtle liquid-glass hover / press */
+        .brand-home {
+            position: relative;
+            margin: -5px -10px;
+            padding: 5px 10px;
+            border-radius: 12px;
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .brand-home .brand-mark img {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .brand-home:hover {
+                background-color: rgba(255, 255, 255, 0.045);
+                border-color: rgba(255, 255, 255, 0.1);
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 18px -10px rgba(0, 0, 0, 0.9);
+            }
+            .brand-home:hover .brand-mark img {
+                transform: scale(1.06) rotate(-3deg);
+                filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 10px rgba(255, 255, 255, 0.26));
+            }
+        }
+        .brand-home:active {
+            transform: scale(0.96);
+            transition-duration: 0.12s;
+        }
+        .brand-home:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, 0.85);
+            outline-offset: 2px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .brand-home,
+            .brand-home .brand-mark img { transition-duration: 0.01ms; }
+            .brand-home:active,
+            .brand-home:hover .brand-mark img { transform: none; }
         }
 
         .brand-mark {
@@ -3294,7 +3289,6 @@
         <div class="vex-splash-vignette" aria-hidden="true"></div>
         <div class="vex-splash-core">
             <div class="vex-splash-emblem-wrap">
-                <div class="vex-splash-ring"></div>
                 <div class="vex-splash-emblem">
                     <img src="./fevicon.png" alt="Vex-O" width="1199" height="1025" decoding="async" fetchpriority="high" draggable="false">
                     <span class="vex-splash-sheen" aria-hidden="true"></span>
@@ -3302,9 +3296,6 @@
             </div>
             <div class="vex-splash-wordmark">Vex<span class="vex-dash"></span>O</div>
             <div class="vex-splash-sub">DTF Print Prep Studio • 300 DPI</div>
-            <div class="vex-splash-dots" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-            </div>
             <div class="vex-splash-bar" aria-hidden="true">
                 <div class="vex-splash-bar-fill"></div>
             </div>
@@ -3313,16 +3304,16 @@
 
     <!-- HEADER -->
     <header>
-        <div class="brand-wrap">
+        <a class="brand-wrap brand-home" id="brandHome" href="./" title="Reload Vex-O Studio" aria-label="Vex-O DTF Studio, reload page">
             <div class="brand-mark">
-                <img src="./fevicon.png" alt="Vex-O" width="1199" height="1025" decoding="async" draggable="false">
+                <img src="./fevicon.png" alt="" width="1199" height="1025" decoding="async" draggable="false">
             </div>
             <div class="brand-wordmark">
                 <div class="vex-logo-text">Vex<span class="vex-dash"></span>O</div>
                 <span class="brand-divider"></span>
                 <span class="brand-sub">DTF Studio • Cloud AI</span>
             </div>
-        </div>
+        </a>
 
         <div class="status-pill" id="statusPill">
             <span class="status-dot" id="statusDot"></span>
@@ -4015,6 +4006,17 @@
 <script>
 (() => {
     "use strict";
+
+    /* ================= HEADER BRAND: CLICK TO RELOAD ================= */
+    (() => {
+        const brand = document.getElementById('brandHome');
+        if (!brand) return;
+        brand.addEventListener('click', e => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // keep open-in-new-tab
+            e.preventDefault();
+            window.location.reload();
+        });
+    })();
 
     /* ================= DIGITAL HALFTONE STARTUP SPLASH ENGINE ================= */
     (() => {
