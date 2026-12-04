@@ -3,9 +3,9 @@
 100% Free, Zero-Backend DTF Print Preparation Web App designed for instant deployment on **Vercel**.
 
 ## Included Files
-- `index.html` — Full Vex-O Monochrome Studio (Browser AI BG Removal, AI 2x Pixel Detail Enhancer, Pro DTF Halftone Engine, Anti-Halo Cleanup, Custom Studio Color Picker, True 300 DPI PNG Export)
+- `index.html` — Full Vex-O Monochrome Studio (Poof.bg AI BG Removal, Interactive Crop, Color Knockout, Pro DTF Halftone Engine, Custom Studio Color Picker, True 300 DPI PNG Export)
 - `vercel.json` — Performance headers for fast multi-threaded WebAssembly / WebGPU AI in the browser
-- `favicon.svg` — Monochrome Vex-O brand icon
+- `fevicon.png` — Vex-O liquid-glass brand icon (favicon, header and splash logo)
 
 ## Deploy to Vercel (Free Forever)
 1. Upload this folder to a new GitHub repository (or run `npx vercel` inside this folder).
