@@ -135,8 +135,8 @@
 
         .vex-splash-emblem {
             position: relative;
-            width: 104px;
-            height: 89px;                      /* fevicon.png aspect 500 × 427 */
+            width: 100px;
+            height: 100px;                     /* fevicon.png is square (352 × 352) */
             background: transparent;
         }
         .vex-splash-emblem img {
@@ -236,6 +236,23 @@
             100% { width: 100%; }
         }
 
+        /* Splash logo clone that glides into the header brand slot on exit (GPU transform only) */
+        .vex-logo-flyer {
+            position: fixed;
+            z-index: 10000;                    /* above #vexSplash (9999) while it fades */
+            margin: 0;
+            pointer-events: none;
+            transform-origin: 0 0;
+            transform: translate3d(0, 0, 0) scale(1);
+            will-change: transform;
+            object-fit: contain;
+            filter: drop-shadow(0 0 0.8px rgba(255, 255, 255, 0.8)) drop-shadow(0 10px 28px rgba(255, 255, 255, 0.12));
+            transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .vex-logo-flyer.is-landing {
+            filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.75)) drop-shadow(0 2px 8px rgba(255, 255, 255, 0.14));
+        }
+
         /* Header + side panels settle in as the splash clears (animation leaves no lasting transform) */
         body.vex-settling header,
         body.vex-settling .panel-left,
@@ -265,6 +282,7 @@
             }
             .vex-splash-bar-fill { width: 100% !important; }
             .vex-splash-sheen { display: none; }
+            .vex-logo-flyer { display: none; }
         }
 
         /* ================= TOP HEADER ================= */
@@ -335,8 +353,8 @@
         }
 
         .brand-mark {
-            width: 38px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             background: transparent;
             display: flex;
             align-items: center;
@@ -354,8 +372,8 @@
             -webkit-user-drag: none;
         }
         .brand-mark-lg {
-            width: 64px;
-            height: 55px;
+            width: 60px;
+            height: 60px;
         }
 
         .brand-wordmark {
@@ -2301,8 +2319,8 @@
             }
 
             .brand-mark {
-                width: 32px;
-                height: 28px;
+                width: 30px;
+                height: 30px;
             }
 
             .vex-logo-text {
@@ -2384,8 +2402,8 @@
                 gap: 8px;
             }
             .empty-state .brand-mark-lg {
-                width: 46px;
-                height: 40px;
+                width: 44px;
+                height: 44px;
             }
             .empty-state h3 {
                 font-size: 1.12rem;
@@ -3292,7 +3310,7 @@
         <div class="vex-splash-core">
             <div class="vex-splash-emblem-wrap">
                 <div class="vex-splash-emblem">
-                    <img src="./fevicon.png" alt="Vex-O" width="500" height="427" decoding="async" fetchpriority="high" draggable="false">
+                    <img src="./fevicon.png" alt="Vex-O" width="352" height="352" decoding="async" fetchpriority="high" draggable="false">
                     <span class="vex-splash-sheen" aria-hidden="true"></span>
                 </div>
             </div>
@@ -3308,7 +3326,7 @@
     <header>
         <a class="brand-wrap brand-home" id="brandHome" href="./" title="Reload Vex-O Studio" aria-label="Vex-O DTF Studio, reload page">
             <div class="brand-mark">
-                <img src="./fevicon.png" alt="" width="500" height="427" decoding="async" draggable="false">
+                <img src="./fevicon.png" alt="" width="352" height="352" decoding="async" draggable="false">
             </div>
             <div class="brand-wordmark">
                 <div class="vex-logo-text">Vex<span class="vex-dash"></span>O</div>
@@ -3640,7 +3658,7 @@
 
             <div class="empty-state" id="emptyState">
                 <div class="brand-mark brand-mark-lg">
-                    <img src="./fevicon.png" alt="" width="500" height="427" decoding="async" draggable="false">
+                    <img src="./fevicon.png" alt="" width="352" height="352" decoding="async" draggable="false">
                 </div>
                 <h3>Direct &amp; Production-Focused</h3>
                 <p>The only web engine built for pro DTF halftones and true 300 DPI print-ready exports.</p>
@@ -4097,11 +4115,62 @@
             rafId = requestAnimationFrame(drawHalftoneFrame);
         }
 
+        // Visible (object-fit: contain) box of an <img>, in viewport pixels
+        function logoContentRect(img) {
+            const r = img.getBoundingClientRect();
+            const ar = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1;
+            let cw = r.width, ch = r.width / ar;
+            if (ch > r.height) { ch = r.height; cw = ch * ar; }
+            return { left: r.left + (r.width - cw) / 2, top: r.top + (r.height - ch) / 2, width: cw, height: ch };
+        }
+
+        // Glide the centre splash logo into the top-left header logo (translate3d + scale only).
+        // Must run before the header gets its settle animation so the target rect is final.
+        function flyLogoToHeader() {
+            if (reducedMotion) return;
+            const srcImg = splash.querySelector('.vex-splash-emblem img');
+            const dstImg = document.querySelector('#brandHome .brand-mark img');
+            if (!srcImg || !dstImg || !srcImg.complete || !srcImg.naturalWidth) return;
+            const src = logoContentRect(srcImg);
+            const dst = logoContentRect(dstImg);
+            if (!src.width || !dst.width || dst.top + dst.height <= 0) return;   // header logo hidden
+
+            const flyer = srcImg.cloneNode(false);
+            flyer.className = 'vex-logo-flyer';
+            flyer.removeAttribute('fetchpriority');
+            flyer.alt = '';
+            flyer.setAttribute('aria-hidden', 'true');
+            Object.assign(flyer.style, {
+                left: `${src.left}px`, top: `${src.top}px`,
+                width: `${src.width}px`, height: `${src.height}px`
+            });
+            document.body.appendChild(flyer);
+            splash.querySelector('.vex-splash-emblem').style.visibility = 'hidden';   // clone takes over (sheen included)
+            dstImg.style.opacity = '0';
+
+            let landed = false;
+            const land = () => {
+                if (landed) return;
+                landed = true;
+                dstImg.style.opacity = '';     // real, clickable header logo takes over
+                flyer.remove();
+            };
+            flyer.getBoundingClientRect();     // commit the start position before transitioning
+            requestAnimationFrame(() => {
+                const sc = dst.width / src.width;
+                flyer.classList.add('is-landing');
+                flyer.style.transform = `translate3d(${dst.left - src.left}px, ${dst.top - src.top}px, 0) scale(${sc})`;
+            });
+            flyer.addEventListener('transitionend', e => { if (e.propertyName === 'transform') land(); });
+            setTimeout(land, 900);             // fallback if transitionend never fires
+        }
+
         function dismissSplash() {
             if (dismissed) return;
             dismissed = true;
             cancelAnimationFrame(rafId);
             window.removeEventListener('resize', resizeSplash);
+            flyLogoToHeader();
             if (!reducedMotion) {
                 document.body.classList.add('vex-settling');
                 setTimeout(() => document.body.classList.remove('vex-settling'), 600);
