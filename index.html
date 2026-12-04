@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof AI + Free Neural Upscaler)</title>
+    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof AI)</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <!-- Proxima Soft Bold style (Nunito Bold fallback) + Apple Serif Bold (Newsreader) + Clean Sans + Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1425,37 +1425,60 @@
             height: 100%;
         }
 
+        /* Split Compare divider lives in #viewport (screen space), so stage zoom never blurs it.
+           JS positions it from #stageClip's live screen rect. 18px hit area, 2px visible line. */
         #splitLine {
             position: absolute;
+            left: 0;
             top: 0;
-            bottom: 0;
-            left: 50%;
-            width: calc(2px * var(--inv-zoom));
-            background: #ffffff;
-            box-shadow: 0 0 calc(10px * var(--inv-zoom)) rgba(0, 0, 0, 0.95);
-            z-index: 6;
+            width: 18px;
+            height: 0;
+            margin-left: -9px;
+            z-index: 20;                 /* above #stage (2), below .viewport-dock (25) */
             display: none;
             cursor: ew-resize;
             pointer-events: auto;
-            transform: translateX(-50%);
+            touch-action: none;
+        }
+        #splitLine::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 8px;
+            width: 2px;
+            background: #ffffff;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28), 0 0 10px rgba(0, 0, 0, 0.9);
         }
 
         #splitHandle {
             position: absolute;
-            top: 50%;
             left: 50%;
-            transform: translate(-50%, -50%);
-            width: calc(34px * var(--inv-zoom));
-            height: calc(34px * var(--inv-zoom));
+            top: 50%;
+            width: 36px;
+            height: 36px;
+            margin: -18px 0 0 -18px;
             border-radius: 50%;
-            background: #000000;
-            border: calc(2px * var(--inv-zoom)) solid #ffffff;
+            box-sizing: border-box;
+            background: linear-gradient(180deg, rgba(38, 38, 42, 0.78) 0%, rgba(6, 6, 8, 0.86) 100%);
+            backdrop-filter: blur(14px) saturate(160%);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            border: 1.5px solid #ffffff;
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: calc(13px * var(--inv-zoom));
-            box-shadow: 0 calc(4px * var(--inv-zoom)) calc(16px * var(--inv-zoom)) rgba(0, 0, 0, 0.85);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                        0 0 0 1px rgba(0, 0, 0, 0.4),
+                        0 6px 16px rgba(0, 0, 0, 0.75);
+            transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #splitHandle svg { display: block; }
+        #splitLine:hover #splitHandle {
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                        0 0 0 1px rgba(0, 0, 0, 0.4),
+                        0 6px 16px rgba(0, 0, 0, 0.75),
+                        0 0 14px rgba(255, 255, 255, 0.22);
         }
 
         .empty-state {
@@ -2206,9 +2229,9 @@
             }
 
             #splitHandle {
-                width: calc(40px * var(--inv-zoom));
-                height: calc(40px * var(--inv-zoom));
-                font-size: calc(15px * var(--inv-zoom));
+                width: 42px;
+                height: 42px;
+                margin: -21px 0 0 -21px;
             }
 
             /* Mobile Segmented Tab Switcher */
@@ -3023,12 +3046,6 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 12px -4px rgba(74, 222, 128, 0.5);
         }
         .rbg-status-dot { position: relative; }
-        .upscale-free-badge {
-            font-size: 0.6rem;
-            letter-spacing: 0.06em;
-            padding: 1px 7px 1px 5px;
-            cursor: default;
-        }
         .rbg-status-wrap.connected .rbg-status-dot {
             background: var(--vex-green-hi);
             box-shadow: var(--vex-green-aura);
@@ -3141,10 +3158,6 @@
                 <div class="ai-pill warn" id="aiStatusPill" title="Background removal: Poof.bg Cloud AI (100 Free Full-Res/mo)">
                     <span class="ai-pill-dot"></span>
                     <span id="aiStatusLabel">poof.bg: Add Key</span>
-                </div>
-                <div class="ai-pill" id="upscaleStatusPill" title="Upscaler: free in-browser Neural AI 2× (no API key) with Pro Detail 2× offline fallback">
-                    <span class="ai-pill-dot"></span>
-                    <span id="upscaleStatusLabel">Upscaler: Free Neural 2×</span>
                 </div>
             </div>
             <div class="history-group" role="group" aria-label="Undo and Redo">
@@ -3464,7 +3477,7 @@
                     </svg>
                 </div>
                 <h3>Ready for DTF Production</h3>
-                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, free in-browser neural upscaling, pro DTF halftones, and true 300 DPI export.</p>
+                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, pro DTF halftones, and true 300 DPI export.</p>
                 <div style="display:flex; gap:10px; margin-top:4px;">
                     <button class="btn btn-primary" id="btnEmptyUpload">Select Artwork</button>
                     <button class="btn btn-ghost" id="btnEmptyDemo">Try Demo Graphic</button>
@@ -3478,9 +3491,6 @@
                     <canvas id="mainCanvas" class="art-layer"></canvas>
                     <div id="beforeWrap">
                         <canvas id="beforeCanvas" class="art-layer"></canvas>
-                    </div>
-                    <div id="splitLine">
-                        <div id="splitHandle">⇄</div>
                     </div>
                     <div class="snap-guide snap-guide-x" id="snapGuideX"></div>
                     <div class="snap-guide snap-guide-y" id="snapGuideY"></div>
@@ -3505,6 +3515,15 @@
                         <div class="tf-handle tf-edge tf-e" data-handle="e" title="Adjust width"></div>
                         <div class="tf-hud" id="tfHud">11.0" × 11.0"</div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Split Compare divider: crisp screen-space overlay (above #stage, below the dock) -->
+            <div id="splitLine" role="separator" aria-orientation="vertical" aria-label="Drag to compare original and processed">
+                <div id="splitHandle">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" shape-rendering="geometricPrecision">
+                        <path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/><path d="M3 12h18"/>
+                    </svg>
                 </div>
             </div>
 
@@ -3711,104 +3730,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- 5. DTF Anti-Halo Edge Cleanup Card -->
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">5. Anti-Halo Edge Cleanup</div>
-                    <label class="switch">
-                        <input type="checkbox" id="alphaCleanupOn" checked>
-                        <span class="switch-track"></span>
-                    </label>
-                </div>
-                <p class="card-hint">Eliminates semi-transparent pixels that cause unwanted white underbase outlines in DTF printing.</p>
-
-                <div id="alphaControls" style="display:flex; flex-direction:column; gap:10px;">
-                    <div class="control-block">
-                        <div class="control-label">
-                            <span>Hard Edge Cutoff</span>
-                            <span class="val-pill" id="valAlpha">128</span>
-                        </div>
-                        <input type="range" id="alphaThreshold" min="1" max="254" value="128">
-                    </div>
-
-                    <div class="toggle-row">
-                        <span>Inspect Semi-Transparent Edges</span>
-                        <label class="switch">
-                            <input type="checkbox" id="haloInspector">
-                            <span class="switch-track"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 6. PIXEL DETAIL ENHANCER & AI UPSCALER CARD -->
-            <div class="card">
-                <div class="card-header">
-                    <div class="card-title">6. Pixel Detail & Upscaler</div>
-                </div>
-                <p class="card-hint">Reconstructs crisp edges, cleans JPEG blur, and enhances fine print details while preserving transparency.</p>
-
-                <!-- 1-Click Free Browser AI Upscaler & Detail Enhancer Box (no API key) -->
-                <div class="ai-box">
-                    <div class="control-block">
-                        <div class="control-label">
-                            <span>Upscale Engine</span>
-                            <span class="rbg-status-wrap connected upscale-free-badge" id="upscaleFreeBadge" title="Runs entirely in your browser. No account or API key needed.">
-                                <span class="rbg-status-dot"></span>
-                                <span>Free • Browser AI</span>
-                            </span>
-                        </div>
-                        <select id="upscaleEngineSelect">
-                            <option value="neural_esrgan" selected>Neural AI 2× (Free • No API Key)</option>
-                            <option value="pro_detail">Pro Detail 2× (Instant Offline)</option>
-                        </select>
-                    </div>
-
-                    <button class="btn btn-primary" id="btnDetailUpscale" style="width:100%; padding:9px 14px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-                        <span id="btnUpscaleLabel">AI Upscale 2× (Free Neural)</span>
-                    </button>
-
-                    <button class="btn btn-ghost" id="btnUndoEnhance" style="width:100%; display:none; font-size:0.74rem; padding:7px 10px;">
-                        ↩ Undo Upscale / Enhance
-                    </button>
-                </div>
-
-                <!-- Live Real-Time Detail Sliders -->
-                <div class="control-block">
-                    <div class="control-label">
-                        <span title="Smooths blocky WhatsApp/JPEG noise without blurring sharp outlines">Clean JPEG Noise</span>
-                        <span class="val-pill" id="valDenoise">0%</span>
-                    </div>
-                    <input type="range" id="denoiseVal" min="0" max="100" value="0">
-                </div>
-
-                <div class="control-block">
-                    <div class="control-label">
-                        <span title="Multi-scale local contrast boost for crisp textures & graphics">Micro-Detail / Clarity</span>
-                        <span class="val-pill" id="valClarity">0%</span>
-                    </div>
-                    <input type="range" id="clarityVal" min="0" max="100" value="0">
-                </div>
-
-                <div class="control-block">
-                    <div class="control-label">
-                        <span>Edge Crispness (Unsharp)</span>
-                        <span class="val-pill" id="valSharpen">15%</span>
-                    </div>
-                    <input type="range" id="sharpenVal" min="0" max="100" value="15">
-                </div>
-
-                <div class="control-block">
-                    <div class="control-label"><span>Preview Resolution</span></div>
-                    <select id="previewResSelect">
-                        <option value="1600" selected>High Detail (1600px — Recommended)</option>
-                        <option value="1100">Fast Smooth (1100px — Low-End PC)</option>
-                        <option value="2200">Ultra Sharp (2200px — Slower Sliders)</option>
-                    </select>
-                </div>
-            </div>
         </aside>
     </div>
 
@@ -4000,18 +3921,13 @@
         }
     })();
 
-    /* ================= RUNTIME MODULE CACHE ================= */
-    let neuralUpscalerInstance = null;
-
     /* ================= APPLICATION STATE ================= */
     const state = {
         originalUploadedImg: null, // Pristine uploaded image (for Split Compare & full Reset)
-        restoreSourceImg: null,    // Crisp un-cut source for Restore Brush (keeps 2x detail if enhanced before BG cut)
+        restoreSourceImg: null,    // Crisp un-cut source for Restore Brush
         preAiBgImg: null,          // Snapshot before AI BG Remove (for Undo AI Cutout)
-        preEnhanceImg: null,       // Snapshot before 2x Detail Enhance (for Undo Enhance)
         img: null,                 // Active working image
         aiCutoutApplied: false,
-        detailEnhanced: false,
 
         aspect: 1,
         previewW: 0,
@@ -4093,13 +4009,7 @@
         halftoneShape: 'circle',
         halftoneInvert: false,
 
-        // Anti-halo & Detail Engine
-        alphaCleanupOn: true,
-        alphaThreshold: 128,
-        haloInspector: false,
-        denoise: 0,
-        clarity: 0,
-        sharpen: 15,
+        // Preview working resolution (export always renders at full 300 DPI)
         maxPreviewDim: 1600
     };
 
@@ -4123,6 +4033,7 @@
         beforeCanvas: document.getElementById('beforeCanvas'),
         beforeWrap: document.getElementById('beforeWrap'),
         splitLine: document.getElementById('splitLine'),
+        splitHandle: document.getElementById('splitHandle'),
         emptyState: document.getElementById('emptyState'),
 
         dropZone: document.getElementById('dropZone'),
@@ -4234,21 +4145,6 @@
         halftoneDotGain: document.getElementById('halftoneDotGain'),
         halftoneInvert: document.getElementById('halftoneInvert'),
 
-        // Anti-Halo & Detail Engine
-        alphaCleanupOn: document.getElementById('alphaCleanupOn'),
-        alphaControls: document.getElementById('alphaControls'),
-        alphaThreshold: document.getElementById('alphaThreshold'),
-        haloInspector: document.getElementById('haloInspector'),
-        upscaleEngineSelect: document.getElementById('upscaleEngineSelect'),
-        upscaleStatusPill: document.getElementById('upscaleStatusPill'),
-        upscaleStatusLabel: document.getElementById('upscaleStatusLabel'),
-        btnDetailUpscale: document.getElementById('btnDetailUpscale'),
-        btnUpscaleLabel: document.getElementById('btnUpscaleLabel'),
-        btnUndoEnhance: document.getElementById('btnUndoEnhance'),
-        denoiseVal: document.getElementById('denoiseVal'),
-        clarityVal: document.getElementById('clarityVal'),
-        sharpenVal: document.getElementById('sharpenVal'),
-        previewResSelect: document.getElementById('previewResSelect'),
 
         exportModal: document.getElementById('exportModal'),
         modalTitle: document.getElementById('modalTitle'),
@@ -4323,9 +4219,7 @@
             img: state.img,
             restoreSourceImg: state.restoreSourceImg,
             preAiBgImg: state.preAiBgImg,
-            preEnhanceImg: state.preEnhanceImg,
             aiCutoutApplied: state.aiCutoutApplied,
-            detailEnhanced: state.detailEnhanced,
             targetWIn: state.targetWIn,
             targetHIn: state.targetHIn,
             art: { ...state.art },
@@ -4353,13 +4247,7 @@
             halftoneMinDot: state.halftoneMinDot,
             halftoneDotGain: state.halftoneDotGain,
             halftoneShape: state.halftoneShape,
-            halftoneInvert: state.halftoneInvert,
-            alphaCleanupOn: state.alphaCleanupOn,
-            alphaThreshold: state.alphaThreshold,
-            haloInspector: state.haloInspector,
-            denoise: state.denoise,
-            clarity: state.clarity,
-            sharpen: state.sharpen
+            halftoneInvert: state.halftoneInvert
         };
     }
 
@@ -4368,7 +4256,6 @@
         const eq = (x, y) => Math.abs(x - y) < 0.0005;
         return a.img === b.img
             && a.aiCutoutApplied === b.aiCutoutApplied
-            && a.detailEnhanced === b.detailEnhanced
             && eq(a.targetWIn, b.targetWIn)
             && eq(a.targetHIn, b.targetHIn)
             && eq(a.art.cxIn, b.art.cxIn)
@@ -4399,13 +4286,7 @@
             && a.halftoneMinDot === b.halftoneMinDot
             && a.halftoneDotGain === b.halftoneDotGain
             && a.halftoneShape === b.halftoneShape
-            && a.halftoneInvert === b.halftoneInvert
-            && a.alphaCleanupOn === b.alphaCleanupOn
-            && a.alphaThreshold === b.alphaThreshold
-            && a.haloInspector === b.haloInspector
-            && a.denoise === b.denoise
-            && a.clarity === b.clarity
-            && a.sharpen === b.sharpen;
+            && a.halftoneInvert === b.halftoneInvert;
     }
 
     function updateHistoryButtons() {
@@ -4455,11 +4336,8 @@
             state.img = snap.img;
             state.restoreSourceImg = snap.restoreSourceImg || state.originalUploadedImg;
             state.preAiBgImg = snap.preAiBgImg;
-            state.preEnhanceImg = snap.preEnhanceImg;
             state.aiCutoutApplied = snap.aiCutoutApplied;
-            state.detailEnhanced = snap.detailEnhanced;
             el.btnUndoAi.style.display = state.aiCutoutApplied ? 'inline-flex' : 'none';
-            el.btnUndoEnhance.style.display = state.detailEnhanced ? 'inline-flex' : 'none';
 
             state.targetWIn = snap.targetWIn;
             state.targetHIn = snap.targetHIn;
@@ -4526,26 +4404,6 @@
             state.halftoneInvert = !!snap.halftoneInvert;
             document.querySelectorAll('.ht-preset').forEach(b => b.classList.remove('active'));
             syncHalftoneUI();
-
-            // Sync Anti-Halo & Detail Sliders
-            state.alphaCleanupOn = snap.alphaCleanupOn;
-            state.alphaThreshold = snap.alphaThreshold;
-            state.haloInspector = snap.haloInspector;
-            el.alphaCleanupOn.checked = state.alphaCleanupOn;
-            el.alphaControls.classList.toggle('disabled-section', !state.alphaCleanupOn);
-            el.alphaThreshold.value = state.alphaThreshold;
-            document.getElementById('valAlpha').textContent = state.alphaThreshold;
-            el.haloInspector.checked = state.haloInspector;
-
-            state.denoise = snap.denoise;
-            state.clarity = snap.clarity;
-            state.sharpen = snap.sharpen;
-            el.denoiseVal.value = state.denoise;
-            document.getElementById('valDenoise').textContent = `${state.denoise}%`;
-            el.clarityVal.value = state.clarity;
-            document.getElementById('valClarity').textContent = `${state.clarity}%`;
-            el.sharpenVal.value = state.sharpen;
-            document.getElementById('valSharpen').textContent = `${state.sharpen}%`;
 
             refreshAllSliders();
             syncDimensionInputs();
@@ -5036,341 +4894,6 @@
         showToast('Restored image before AI cutout');
     }
 
-    /* ================= PIXEL DETAIL ENHANCER & 2× AI UPSCALER ================= */
-    /**
-     * Separable 2D Edge-Preserving Bilateral-Style Denoise + Multi-Scale Detail Reconstruction.
-     * Cleans JPEG compression blocks and reconstructs crisp print details while keeping alpha intact!
-     */
-    function applyEdgePreservingDenoise(data, width, height, strengthNorm) {
-        if (strengthNorm <= 0) return;
-        const copy = new Uint8ClampedArray(data);
-        const sigmaColor = 14 + strengthNorm * 38;
-        const invSigma2 = 1 / (2 * sigmaColor * sigmaColor);
-        const blend = Math.min(0.88, strengthNorm * 0.85);
-        const stride = width * 4;
-
-        for (let y = 1; y < height - 1; y++) {
-            const yOff = y * stride;
-            for (let x = 1; x < width - 1; x++) {
-                const i = yOff + x * 4;
-                if (copy[i + 3] === 0) continue;
-
-                const cr = copy[i], cg = copy[i + 1], cb = copy[i + 2];
-                let sr = cr, sg = cg, sb = cb, wSum = 1.0;
-
-                // 4-neighbor + 4-diagonal bilateral weighted filter
-                const neighbors = [
-                    i - stride, i + stride, i - 4, i + 4,
-                    i - stride - 4, i - stride + 4, i + stride - 4, i + stride + 4
-                ];
-
-                for (let n = 0; n < 8; n++) {
-                    const ni = neighbors[n];
-                    if (copy[ni + 3] === 0) continue;
-                    const dr = copy[ni] - cr;
-                    const dg = copy[ni + 1] - cg;
-                    const db = copy[ni + 2] - cb;
-                    const d2 = dr * dr + dg * dg + db * db;
-                    const spatial = n < 4 ? 0.7 : 0.45;
-                    const w = spatial * Math.exp(-d2 * invSigma2);
-                    sr += copy[ni] * w;
-                    sg += copy[ni + 1] * w;
-                    sb += copy[ni + 2] * w;
-                    wSum += w;
-                }
-
-                const invW = 1 / wSum;
-                data[i]     = cr + (sr * invW - cr) * blend;
-                data[i + 1] = cg + (sg * invW - cg) * blend;
-                data[i + 2] = cb + (sb * invW - cb) * blend;
-            }
-        }
-    }
-
-    /**
-     * Multi-scale Micro-Detail / Clarity Pop (Local High-Pass Contrast)
-     */
-    function applyMicroDetailClarity(data, width, height, strengthNorm) {
-        if (strengthNorm <= 0) return;
-        const copy = new Uint8ClampedArray(data);
-        const stride = width * 4;
-        const amount = strengthNorm * 0.95;
-        const r = 2; // Wider 2px detail radius for true graphic clarity
-
-        for (let y = r; y < height - r; y++) {
-            const yOff = y * stride;
-            for (let x = r; x < width - r; x++) {
-                const i = yOff + x * 4;
-                if (copy[i + 3] === 0) continue;
-
-                const up = i - r * stride;
-                const dn = i + r * stride;
-                const lt = i - r * 4;
-                const rt = i + r * 4;
-                const u1 = i - stride;
-                const d1 = i + stride;
-                const l1 = i - 4;
-                const r1 = i + 4;
-
-                for (let c = 0; c < 3; c++) {
-                    const center = copy[i + c];
-                    const wideBlur = (
-                        copy[up + c] + copy[dn + c] + copy[lt + c] + copy[rt + c] +
-                        copy[u1 + c] + copy[d1 + c] + copy[l1 + c] + copy[r1 + c]
-                    ) * 0.125;
-                    const diff = center - wideBlur;
-                    // Soft-clip extreme haloing while boosting fine mid-frequency detail
-                    const damp = 1 / (1 + Math.abs(diff) * 0.012);
-                    data[i + c] = center + diff * amount * damp;
-                }
-            }
-        }
-    }
-
-    /**
-     * Pro Studio 2x Detail Reconstruction (Instant, Zero-Download, Alpha-Safe)
-     */
-    async function runProStudioDetailEnhance(srcImg) {
-        setModalProgress(15, 'Cleaning compression artifacts');
-        await new Promise(r => setTimeout(r, 30));
-
-        // Cap max output to 4200px on longest side to keep browser fast & stable
-        const maxOut = 4200;
-        let outW = srcImg.width * 2;
-        let outH = srcImg.height * 2;
-        if (Math.max(outW, outH) > maxOut) {
-            const s = maxOut / Math.max(outW, outH);
-            outW = Math.round(outW * s);
-            outH = Math.round(outH * s);
-        }
-
-        // Step 1: Pre-clean source JPEG artifacts
-        const srcC = document.createElement('canvas');
-        srcC.width = srcImg.width;
-        srcC.height = srcImg.height;
-        const sCtx = srcC.getContext('2d', { willReadFrequently: true });
-        sCtx.drawImage(srcImg, 0, 0);
-        const srcData = sCtx.getImageData(0, 0, srcC.width, srcC.height);
-        applyEdgePreservingDenoise(srcData.data, srcC.width, srcC.height, 0.45);
-        sCtx.putImageData(srcData, 0, 0);
-
-        setModalProgress(48, 'Progressive 2× super-sampling');
-        await new Promise(r => setTimeout(r, 30));
-
-        // Step 2: Progressive high-quality 2-step resize
-        const midW = Math.round((srcImg.width + outW) * 0.5);
-        const midH = Math.round((srcImg.height + outH) * 0.5);
-        const midC = document.createElement('canvas');
-        midC.width = midW;
-        midC.height = midH;
-        const mCtx = midC.getContext('2d');
-        mCtx.imageSmoothingEnabled = true;
-        mCtx.imageSmoothingQuality = 'high';
-        mCtx.drawImage(srcC, 0, 0, midW, midH);
-
-        const outC = document.createElement('canvas');
-        outC.width = outW;
-        outC.height = outH;
-        const oCtx = outC.getContext('2d', { willReadFrequently: true });
-        oCtx.imageSmoothingEnabled = true;
-        oCtx.imageSmoothingQuality = 'high';
-        oCtx.drawImage(midC, 0, 0, outW, outH);
-
-        setModalProgress(74, 'Reconstructing crisp pixel details');
-        await new Promise(r => setTimeout(r, 30));
-
-        // Step 3: Multi-scale clarity + crisp edge reconstruction
-        const outData = oCtx.getImageData(0, 0, outW, outH);
-        applyMicroDetailClarity(outData.data, outW, outH, 0.55);
-
-        // Fine 3x3 detail unsharp pass
-        const d = outData.data;
-        const copy = new Uint8ClampedArray(d);
-        const stride = outW * 4;
-        const sharpAmt = 0.65;
-        for (let y = 1; y < outH - 1; y++) {
-            const yOff = y * stride;
-            for (let x = 1; x < outW - 1; x++) {
-                const i = yOff + x * 4;
-                if (copy[i + 3] === 0) continue;
-                const up = i - stride, dn = i + stride, lt = i - 4, rt = i + 4;
-                for (let c = 0; c < 3; c++) {
-                    const center = copy[i + c];
-                    const blur = (copy[up + c] + copy[dn + c] + copy[lt + c] + copy[rt + c]) * 0.25;
-                    d[i + c] = center + (center - blur) * sharpAmt;
-                }
-            }
-        }
-        oCtx.putImageData(outData, 0, 0);
-        setModalProgress(96, 'Finalizing');
-
-        const blob = await new Promise(resolve => outC.toBlob(resolve, 'image/png'));
-        return await blobToImage(blob);
-    }
-
-    /**
-     * Neural AI 2x ESRGAN-Slim Super-Resolution (Alpha-Safe + Automatic Pro Fallback)
-     */
-    async function runNeuralDetailUpscale(srcImg) {
-        // Keep neural input <= 1200px to avoid WebGL OOM on user laptops
-        const maxNeuralIn = 1200;
-        let inW = srcImg.width;
-        let inH = srcImg.height;
-        if (Math.max(inW, inH) > maxNeuralIn) {
-            // For already high-res images, Pro Studio 2x Detail is cleaner and prevents browser OOM
-            showToast('Image is already high-res — using Pro Studio 2× Detail Engine');
-            return await runProStudioDetailEnhance(srcImg);
-        }
-
-        // Preserve original alpha mask so ESRGAN never loses transparency!
-        const alphaCanvas = document.createElement('canvas');
-        alphaCanvas.width = inW * 2;
-        alphaCanvas.height = inH * 2;
-        const aCtx = alphaCanvas.getContext('2d', { willReadFrequently: true });
-        aCtx.imageSmoothingEnabled = true;
-        aCtx.imageSmoothingQuality = 'high';
-        aCtx.drawImage(srcImg, 0, 0, inW * 2, inH * 2);
-        const upscaledAlphaData = aCtx.getImageData(0, 0, inW * 2, inH * 2).data;
-
-        setModalProgress(12, 'Loading ESRGAN-Slim neural model');
-        if (!neuralUpscalerInstance) {
-            const [{ default: Upscaler }, { default: esrganModel }] = await Promise.all([
-                import('https://esm.sh/upscaler@1.0.0-beta.19'),
-                import('https://esm.sh/@upscalerjs/esrgan-slim@1.0.0-beta.12/2x')
-            ]);
-            neuralUpscalerInstance = new Upscaler({ model: esrganModel });
-        }
-
-        // Prepare clean opaque input canvas for neural net (dark matte behind transparent pixels)
-        const inCanvas = document.createElement('canvas');
-        inCanvas.width = inW;
-        inCanvas.height = inH;
-        const inCtx = inCanvas.getContext('2d');
-        inCtx.fillStyle = '#000000';
-        inCtx.fillRect(0, 0, inW, inH);
-        inCtx.drawImage(srcImg, 0, 0);
-
-        setModalProgress(22, 'Running neural detail tiles');
-        const upscaledDataUrl = await neuralUpscalerInstance.upscale(inCanvas, {
-            patchSize: 64,
-            padding: 4,
-            progress: (pct) => {
-                setModalProgress(22 + pct * 70, 'Reconstructing neural detail');
-            }
-        });
-
-        setModalProgress(94, 'Re-applying clean transparency');
-        const rgbImg = await new Promise((resolve, reject) => {
-            const im = new Image();
-            im.onload = () => resolve(im);
-            im.onerror = reject;
-            im.src = upscaledDataUrl;
-        });
-
-        const finalC = document.createElement('canvas');
-        finalC.width = rgbImg.width;
-        finalC.height = rgbImg.height;
-        const fCtx = finalC.getContext('2d', { willReadFrequently: true });
-        fCtx.drawImage(rgbImg, 0, 0);
-
-        // Restore upscaled alpha channel cleanly
-        if (rgbImg.width === inW * 2 && rgbImg.height === inH * 2) {
-            const fData = fCtx.getImageData(0, 0, finalC.width, finalC.height);
-            const fd = fData.data;
-            for (let i = 3; i < fd.length; i += 4) {
-                fd[i] = upscaledAlphaData[i];
-            }
-            fCtx.putImageData(fData, 0, 0);
-        }
-
-        const blob = await new Promise(resolve => finalC.toBlob(resolve, 'image/png'));
-        return await blobToImage(blob);
-    }
-
-    /* ================= FREE ZERO-KEY UPSCALER (Browser Neural AI 2× / Pro Detail 2×) ================= */
-    const UPSCALE_ENGINES = {
-        neural_esrgan: { button: 'AI Upscale 2× (Free Neural)', header: 'Upscaler: Free Neural 2×' },
-        pro_detail: { button: 'Enhance Detail 2× (Instant)', header: 'Upscaler: Pro 2× Instant' }
-    };
-
-    function syncUpscaleEngineUi() {
-        const cfg = UPSCALE_ENGINES[el.upscaleEngineSelect.value] || UPSCALE_ENGINES.neural_esrgan;
-        el.btnUpscaleLabel.textContent = cfg.button;
-        el.upscaleStatusLabel.textContent = cfg.header;
-        el.upscaleStatusPill.classList.remove('warn');     // zero-key engines are always ready
-    }
-
-    async function runDetailEnhanceAction() {
-        if (!state.img) {
-            showToast('Upload an image first');
-            return;
-        }
-
-        const engine = el.upscaleEngineSelect.value;
-        const modalTitles = {
-            neural_esrgan: 'Neural AI 2× Detail Enhance…',
-            pro_detail: 'Pro Studio 2× Detail Enhance…'
-        };
-        const modalSubs = {
-            neural_esrgan: 'Reconstructing deep texture tiles via browser neural model.',
-            pro_detail: 'Reconstructing sharp edges, textures, and pixel clarity while keeping full transparency.'
-        };
-        showModal(modalTitles[engine] || 'Upscaling…', modalSubs[engine] || '', true);
-        el.btnDetailUpscale.disabled = true;
-
-        try {
-            let enhancedImg;
-            if (engine === 'neural_esrgan') {
-                try {
-                    enhancedImg = await runNeuralDetailUpscale(state.img);
-                } catch (neuralErr) {
-                    console.warn('[Vex-O Neural Fallback]', neuralErr);
-                    showToast('Neural WebGL unavailable — completed with Pro Detail 2×');
-                    enhancedImg = await runProStudioDetailEnhance(state.img);
-                }
-            } else {
-                enhancedImg = await runProStudioDetailEnhance(state.img);
-            }
-
-            if (!state.detailEnhanced) {
-                state.preEnhanceImg = state.img;
-            }
-            state.img = enhancedImg;
-            if (!state.aiCutoutApplied) {
-                state.restoreSourceImg = enhancedImg;
-            }
-            state.detailEnhanced = true;
-            el.btnUndoEnhance.style.display = 'inline-flex';
-
-            rebuildPreviewCache();
-            updateMetaLabels();
-            fitToViewport();
-            requestRender(true);
-            pushHistory('2× Detail Enhance');
-            showToast(`Pixel detail enhanced to ${enhancedImg.width} × ${enhancedImg.height} px`);
-        } catch (err) {
-            console.error(err);
-            alert('Detail Enhance error: ' + (err?.message || err));
-        } finally {
-            hideModal();
-            el.btnDetailUpscale.disabled = false;
-        }
-    }
-
-    function undoDetailEnhance() {
-        if (!state.preEnhanceImg) return;
-        state.img = state.preEnhanceImg;
-        state.preEnhanceImg = null;
-        state.detailEnhanced = false;
-        el.btnUndoEnhance.style.display = 'none';
-        rebuildPreviewCache();
-        updateMetaLabels();
-        fitToViewport();
-        requestRender(true);
-        pushHistory('Undo 2× Enhance');
-        showToast('Restored resolution before 2× enhance');
-    }
-
     /* ================= MONOCHROME SLIDER PROGRESS FILL ================= */
     function updateSliderFill(slider) {
         const min = parseFloat(slider.min) || 0;
@@ -5413,6 +4936,7 @@
         el.stage.style.setProperty('--inv-zoom', (1 / Math.max(0.08, state.zoom)).toFixed(4));
         el.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
         updateBrushCursorSize();
+        if (state.viewMode === 'split') updateSplitDivider();
 
         if (state.zoom >= 2.4) {
             el.mainCanvas.classList.add('crisp-dots');
@@ -5645,13 +5169,10 @@
         state.originalUploadedImg = img;
         state.restoreSourceImg = img;
         state.preAiBgImg = null;
-        state.preEnhanceImg = null;
         state.img = img;
         state.aiCutoutApplied = false;
-        state.detailEnhanced = false;
         state.koSeedArtUV = null;
         el.btnUndoAi.style.display = 'none';
-        el.btnUndoEnhance.style.display = 'none';
 
         state.aspect = img.width / img.height;
         syncDimensionInputs();
@@ -5781,43 +5302,11 @@
     }
 
     /* ================= CORE DTF PIXEL PIPELINE ================= */
+    const DTF_ALPHA_CUTOFF = 128;   // semi-transparent pixels snap to solid or clear (no white-underbase halos)
     function processDtfPixels(srcImageData, width, height, printWidthInches, isExport = false) {
         const src = srcImageData.data;
         const len = src.length;
         const out = new Uint8ClampedArray(src);
-
-        // 1A. EDGE-PRESERVING JPEG DENOISE
-        if (state.denoise > 0) {
-            applyEdgePreservingDenoise(out, width, height, state.denoise / 100);
-        }
-
-        // 1B. MICRO-DETAIL / CLARITY POP
-        if (state.clarity > 0) {
-            applyMicroDetailClarity(out, width, height, state.clarity / 100);
-        }
-
-        // 1C. 2D UNSHARP MASK / 3x3 SHARPENING
-        if (state.sharpen > 0) {
-            const amount = (state.sharpen / 100) * 1.45;
-            const copy = new Uint8ClampedArray(out);
-            const rowStride = width * 4;
-            for (let y = 1; y < height - 1; y++) {
-                const yOff = y * rowStride;
-                for (let x = 1; x < width - 1; x++) {
-                    const i = yOff + x * 4;
-                    if (copy[i + 3] === 0) continue;
-                    const up = i - rowStride;
-                    const dn = i + rowStride;
-                    const lt = i - 4;
-                    const rt = i + 4;
-                    for (let c = 0; c < 3; c++) {
-                        const center = copy[i + c];
-                        const blur = (copy[up + c] + copy[dn + c] + copy[lt + c] + copy[rt + c]) * 0.25;
-                        out[i + c] = center + (center - blur) * amount;
-                    }
-                }
-            }
-        }
 
         // 2. MANUAL COLOR KNOCKOUT (GLOBAL OR CONTIGUOUS MAGIC WAND FLOOD-FILL) + EDGE CHOKE
         if (state.koEnabled) {
@@ -6155,31 +5644,10 @@
             el.htTelemetry.style.display = 'none';
         }
 
-        // 4. DTF ANTI-HALO EDGE CLEANUP
-        if (!isExport && state.haloInspector) {
-            for (let y = 0; y < height; y++) {
-                const yRow = y * width;
-                for (let x = 0; x < width; x++) {
-                    const i = (yRow + x) * 4;
-                    const a = out[i + 3];
-                    if (a > 0 && a < 250) {
-                        const stripe = ((x + y) >> 2) & 1;
-                        const v = stripe ? 255 : 20;
-                        out[i] = v;
-                        out[i + 1] = v;
-                        out[i + 2] = v;
-                        out[i + 3] = 255;
-                    }
-                }
-            }
-        } else if (state.alphaCleanupOn) {
-            const thresh = state.alphaThreshold;
-            for (let i = 0; i < len; i += 4) {
-                const a = out[i + 3];
-                if (a > 0 && a < 255) {
-                    out[i + 3] = a >= thresh ? 255 : 0;
-                }
-            }
+        // 4. CLEAN DTF ALPHA: fixed hard edge (no semi-transparent halo pixels) for preview + 300 DPI export
+        for (let i = 3; i < len; i += 4) {
+            const a = out[i];
+            if (a > 0 && a < 255) out[i] = a >= DTF_ALPHA_CUTOFF ? 255 : 0;
         }
 
         return new ImageData(out, width, height);
@@ -6388,7 +5856,7 @@
             el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-good">● Artwork Crisp (${effectiveDpi} DPI effective)</span>`;
         } else {
             el.statusDot.className = 'status-dot warn';
-            el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-warn">▲ Artwork ${effectiveDpi} DPI — Try 2× Detail Enhance</span>`;
+            el.qualityBadgeWrap.innerHTML = `<span class="quality-tag q-warn">▲ Artwork ${effectiveDpi} DPI — Use a higher-res source</span>`;
         }
     }
 
@@ -6606,10 +6074,33 @@
     }
 
     function updateSplitDivider() {
-        const pct = Math.max(0.02, Math.min(0.98, state.splitPos)) * 100;
+        const pos = Math.max(0.02, Math.min(0.98, state.splitPos));
+        const pct = pos * 100;
         el.beforeWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
         el.mainCanvas.style.clipPath = `inset(0 0 0 ${pct}%)`;
-        el.splitLine.style.left = `${pct}%`;
+        if (state.viewMode !== 'split') return;
+
+        // Screen-space placement from #stageClip's live rect (zoom / pan / resize aware)
+        const vr = el.viewport.getBoundingClientRect();
+        const cr = el.stageClip.getBoundingClientRect();
+        const line = el.splitLine;
+        if (!cr.width || !cr.height || !vr.width) { line.style.visibility = 'hidden'; return; }
+        const dpr = window.devicePixelRatio || 1;
+        const snap = v => Math.round(v * dpr) / dpr;               // device-pixel aligned = razor sharp
+        const x = snap(cr.left + cr.width * pos - vr.left - el.viewport.clientLeft);
+        const top = Math.max(0, cr.top - vr.top - el.viewport.clientTop);
+        const bottom = Math.min(el.viewport.clientHeight, cr.bottom - vr.top - el.viewport.clientTop);
+        if (bottom <= top || x < 0 || x > el.viewport.clientWidth) { line.style.visibility = 'hidden'; return; }
+        line.style.visibility = '';
+        line.style.left = `${x}px`;
+        line.style.top = `${snap(top)}px`;
+        line.style.height = `${snap(bottom - top)}px`;
+
+        // Keep the knob centred on the visible part of the line, never outside the viewport
+        const h = bottom - top;
+        const pad = 26;
+        const mid = h <= pad * 2 ? h / 2 : Math.min(h - pad, Math.max(pad, h / 2));
+        el.splitHandle.style.top = `${snap(mid)}px`;
     }
 
     function setEyedropper(active) {
@@ -6672,16 +6163,12 @@
         btn.addEventListener('click', () => setPoofSizeMode(btn.dataset.poofSize));
     });
 
-    // Free zero-key upscaler: label sync + one-time cleanup of retired cloud upscaler keys
+    // One-time cleanup of retired cloud upscaler keys
     try {
         ['vexo_upscale_api_key', 'vexo_cloudinary_cloud_name', 'vexo_cloudinary_upload_preset']
             .forEach(k => localStorage.removeItem(k));
     } catch (_) {}
-    syncUpscaleEngineUi();
-    el.upscaleEngineSelect.addEventListener('change', syncUpscaleEngineUi);
     el.btnUndoAi.addEventListener('click', undoAiCutout);
-    el.btnDetailUpscale.addEventListener('click', runDetailEnhanceAction);
-    el.btnUndoEnhance.addEventListener('click', undoDetailEnhance);
 
     el.dropZone.addEventListener('click', () => el.fileInput.click());
     document.getElementById('btnEmptyUpload').addEventListener('click', () => el.fileInput.click());
@@ -7660,56 +7147,6 @@
         });
     });
 
-    // Anti-Halo & Detail Sliders
-    el.alphaCleanupOn.addEventListener('change', () => {
-        state.alphaCleanupOn = el.alphaCleanupOn.checked;
-        el.alphaControls.classList.toggle('disabled-section', !state.alphaCleanupOn);
-        requestRender(true);
-        pushHistory('Anti-Halo Toggle');
-    });
-
-    el.alphaThreshold.addEventListener('input', () => {
-        state.alphaThreshold = parseInt(el.alphaThreshold.value);
-        document.getElementById('valAlpha').textContent = state.alphaThreshold;
-        updateSliderFill(el.alphaThreshold);
-        requestRender();
-    });
-
-    el.haloInspector.addEventListener('change', () => {
-        state.haloInspector = el.haloInspector.checked;
-        requestRender(true);
-    });
-
-    el.denoiseVal.addEventListener('input', () => {
-        state.denoise = parseInt(el.denoiseVal.value);
-        document.getElementById('valDenoise').textContent = `${state.denoise}%`;
-        updateSliderFill(el.denoiseVal);
-        requestRender();
-    });
-
-    el.clarityVal.addEventListener('input', () => {
-        state.clarity = parseInt(el.clarityVal.value);
-        document.getElementById('valClarity').textContent = `${state.clarity}%`;
-        updateSliderFill(el.clarityVal);
-        requestRender();
-    });
-
-    el.sharpenVal.addEventListener('input', () => {
-        state.sharpen = parseInt(el.sharpenVal.value);
-        document.getElementById('valSharpen').textContent = `${state.sharpen}%`;
-        updateSliderFill(el.sharpenVal);
-        requestRender();
-    });
-
-    el.previewResSelect.addEventListener('change', () => {
-        state.maxPreviewDim = parseInt(el.previewResSelect.value);
-        if (state.img) {
-            rebuildPreviewCache();
-            fitToViewport();
-            requestRender(true);
-        }
-    });
-
     // Viewport Dock Controls (prevent rapid clicks from bubbling to viewport dblclick!)
     const viewportDockEl = document.querySelector('.viewport-dock');
     viewportDockEl.addEventListener('dblclick', e => e.stopPropagation());
@@ -7865,11 +7302,8 @@
             state.img = state.originalUploadedImg;
             state.restoreSourceImg = state.originalUploadedImg;
             state.preAiBgImg = null;
-            state.preEnhanceImg = null;
             state.aiCutoutApplied = false;
-            state.detailEnhanced = false;
             el.btnUndoAi.style.display = 'none';
-            el.btnUndoEnhance.style.display = 'none';
             fitArtworkToCanvas(0.86);
             rebuildPreviewCache();
             updateMetaLabels();
@@ -7901,13 +7335,6 @@
         state.halftoneInvert = false;
         syncHalftoneUI();
 
-        state.alphaCleanupOn = true; el.alphaCleanupOn.checked = true; el.alphaControls.classList.remove('disabled-section');
-        state.alphaThreshold = 128; el.alphaThreshold.value = 128; document.getElementById('valAlpha').textContent = '128';
-        state.haloInspector = false; el.haloInspector.checked = false;
-
-        state.denoise = 0; el.denoiseVal.value = 0; document.getElementById('valDenoise').textContent = '0%';
-        state.clarity = 0; el.clarityVal.value = 0; document.getElementById('valClarity').textContent = '0%';
-        state.sharpen = 15; el.sharpenVal.value = 15; document.getElementById('valSharpen').textContent = '15%';
         refreshAllSliders();
         setViewMode('processed');
         fitToViewport();
@@ -8010,6 +7437,14 @@
         state.isDraggingSplit = false;
     });
 
+    // Split divider follows layout size changes of the viewport / artboard
+    if (typeof ResizeObserver !== 'undefined') {
+        const splitRo = new ResizeObserver(() => { if (state.viewMode === 'split') updateSplitDivider(); });
+        splitRo.observe(el.viewport);
+        splitRo.observe(el.stageClip);
+    }
+    window.addEventListener('resize', () => { if (state.viewMode === 'split') updateSplitDivider(); });
+
     // Re-fit smoothly on screen rotation / resize
     let resizeTimer = null;
     window.addEventListener('resize', () => {
@@ -8021,7 +7456,6 @@
     // Smart Mobile Defaults (1100px fast preview on phones; full 300 DPI on export!)
     if (window.innerWidth <= 900) {
         state.maxPreviewDim = 1100;
-        el.previewResSelect.value = '1100';
     }
 
     refreshAllSliders();
