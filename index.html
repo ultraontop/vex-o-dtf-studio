@@ -5224,6 +5224,40 @@
         syncTransformBoxUI();
     }
 
+    /**
+     * "Fit Canvas": proportional dominant-axis fit of the artwork to the full print canvas.
+     * imgAspect >= canvasAspect -> artwork spans the full canvas width, else the full height
+     * (same as scale = min(canvasW / natW, canvasH / natH)), so nothing is clipped and the
+     * aspect ratio is exact. Sizes are snapped to whole 300 DPI pixels so the box, the readout
+     * and the exported PNG agree. Rotation resets to 0 (a rotated box cannot fill the canvas);
+     * mirror is kept.
+     */
+    function fitArtworkToCanvasFull() {
+        if (!state.img) return;
+        const natW = state.img.width;
+        const natH = state.img.height;
+        if (!natW || !natH) return;
+        const DPI = 300;
+        const canvasPxW = Math.round(state.targetWIn * DPI);
+        const canvasPxH = Math.round(state.targetHIn * DPI);
+        const imgAspect = natW / natH;
+        const canvasAspect = canvasPxW / canvasPxH;
+        let wPx, hPx;
+        if (imgAspect >= canvasAspect) {
+            wPx = canvasPxW;                                           // width dominates: full width
+            hPx = Math.min(canvasPxH, Math.max(1, Math.round(wPx / imgAspect)));
+        } else {
+            hPx = canvasPxH;                                           // height dominates: full height
+            wPx = Math.min(canvasPxW, Math.max(1, Math.round(hPx * imgAspect)));
+        }
+        state.art.wIn = wPx / DPI;
+        state.art.hIn = hPx / DPI;
+        state.art.cxIn = state.targetWIn * 0.5;
+        state.art.cyIn = state.targetHIn * 0.5;
+        state.art.rotDeg = 0;
+        syncTransformBoxUI();
+    }
+
     function cropImageToNormalizedBox(srcImg, u0, v0, u1, v1) {
         const sx = Math.max(0, Math.floor(u0 * srcImg.width));
         const sy = Math.max(0, Math.floor(v0 * srcImg.height));
@@ -6640,8 +6674,8 @@
 
     // Quick Artwork Transform Actions
     el.btnArtFit.addEventListener('click', () => {
-        if (!state.img) return;
-        fitArtworkToCanvas(0.92, false);
+        if (!state.img) return showToast('Upload an image first');
+        fitArtworkToCanvasFull();
         rebuildPreviewCache();
         requestRender(true);
         pushHistory('Fit to Canvas');
