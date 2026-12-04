@@ -1408,6 +1408,8 @@
         .viewport {
             position: relative;
             background-color: var(--bg-canvas);
+            background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+            background-size: 24px 24px;
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -3296,37 +3298,10 @@
         #stage { z-index: 2; }
         .shortcut-hint { z-index: 2; }
 
-        /* Static CSS dot grid (fallback when the canvas dot engine is off). It lives on a
-           pseudo-layer so it stays ABOVE the liquid blob backdrop, exactly like the canvas dots. */
-        .viewport::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            pointer-events: none;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-            background-size: 24px 24px;
-        }
-        #viewportDotCanvas { z-index: 1; }
-
         @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
-            .viewport.has-dot-engine::before { display: none; }
+            .viewport.has-dot-engine { background-image: none; }
             .viewport.has-dot-engine #viewportDotCanvas { display: block; }
         }
-
-        /* 3D liquid blob backdrop: lowest viewport layer (below dots, #stage and every overlay).
-           Rendered at reduced resolution and upscaled, which also gives a soft depth-of-field. */
-        #viewportBlobCanvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        #viewportBlobCanvas.is-ready { opacity: 0.8; }   /* subtle: never competes with artwork */
 
     </style>
 </head>
@@ -3668,7 +3643,6 @@
 
         <!-- CENTER VIEWPORT: 60 FPS GPU PAN/ZOOM CANVAS -->
         <main class="viewport" id="viewport">
-            <canvas id="viewportBlobCanvas" aria-hidden="true"></canvas>
             <canvas id="viewportDotCanvas" aria-hidden="true"></canvas>
             <div class="shortcut-hint">Drag: Transform &amp; Snap • Ctrl+Z / Ctrl+Shift+Z: Undo/Redo • Scroll: Zoom</div>
 
@@ -6337,7 +6311,6 @@
             showToast('Upload an artwork first');
             return;
         }
-        state.heavyRender = true;              // pauses decorative background animation
 
         const exportW = Math.max(100, Math.round(state.targetWIn * 300));
         const exportH = Math.max(100, Math.round(state.targetHIn * 300));
@@ -6402,7 +6375,6 @@
             console.error(err);
             alert('Export error: ' + err.message);
         } finally {
-            state.heavyRender = false;
             hideModal();
         }
     }
@@ -8360,206 +8332,6 @@
             else if (mq.addListener) mq.addListener(evaluate);
         });
         evaluate();
-    })();
-
-    /* ================= 3D LIQUID BLOB BACKDROP (behind the dot grid) =================
-       Purely decorative: its own canvas at the bottom of #viewport, never touches the
-       artwork, preview or 300 DPI export canvases. Glossy obsidian blobs with silver
-       specular and emerald rim light, slow morph/drift, spring-damped cursor parallax +
-       depth-weighted repulsion. ~30fps, reduced-resolution backing store, pauses when the
-       tab is hidden, during the 300 DPI export, and while canvas tools are dragging.
-       prefers-reduced-motion: a single static frame, no motion or cursor reaction. */
-    (() => {
-        const viewport = el.viewport;
-        const canvas = document.getElementById('viewportBlobCanvas');
-        if (!viewport || !canvas || typeof ResizeObserver === 'undefined') return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        const reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-        const RES = 0.5;                  // backing store scale (soft, cheap; upscaled by CSS)
-        const FRAME_MS = 1000 / 30;
-        const POINTS = 8;                 // outline control points per blob
-        const TAU = Math.PI * 2;
-        const rand = (a, b) => a + Math.random() * (b - a);
-
-        let W = 0, H = 0;                 // CSS px size of the viewport
-        let rafId = 0, lastDraw = 0, t0 = performance.now();
-        let mouseX = 0.5, mouseY = 0.5, mouseIn = false;   // normalised 0..1
-        let blobs = [];
-
-        function makeBlobs() {
-            const n = 6;
-            blobs = Array.from({ length: n }, (_, i) => {
-                const depth = rand(0.35, 1);                  // 1 = nearest (bigger, sharper, moves more)
-                return {
-                    depth,
-                    bx: (i + rand(0.15, 0.85)) / n,           // spread across the width
-                    by: rand(0.12, 0.88),
-                    r: rand(0.09, 0.17) * (0.65 + depth * 0.55),   // fraction of min(W, H)
-                    ax: rand(0.03, 0.07), ay: rand(0.03, 0.07),     // drift amplitude
-                    sx: rand(0.035, 0.07), sy: rand(0.03, 0.06),    // drift speed (rad/s)
-                    ph: rand(0, TAU),
-                    morph: Array.from({ length: POINTS }, () => [rand(0, TAU), rand(0.35, 0.8), rand(0.05, 0.11)]),
-                    ox: 0, oy: 0, vx: 0, vy: 0               // spring offset from cursor reaction (px)
-                };
-            });
-            blobs.sort((a, b) => a.depth - b.depth);          // paint far -> near
-        }
-
-        function resize() {
-            W = viewport.clientWidth;
-            H = viewport.clientHeight;
-            const bw = Math.max(1, Math.round(W * RES));
-            const bh = Math.max(1, Math.round(H * RES));
-            if (canvas.width !== bw || canvas.height !== bh) {
-                canvas.width = bw;
-                canvas.height = bh;
-            }
-            draw(performance.now(), true);
-        }
-
-        // Smooth closed outline through morphing radii (quadratic curves via midpoints)
-        function tracePath(cx, cy, R, b, t) {
-            const pts = b.morph.map(([p, sp, amp], k) => {
-                const a = (k / POINTS) * TAU + b.ph * 0.3;
-                const rr = R * (1 + amp * Math.sin(t * sp + p) + 0.04 * Math.sin(t * 0.9 + k * 2.1 + b.ph));
-                return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
-            });
-            ctx.beginPath();
-            const mid = (i) => { const a = pts[i], c = pts[(i + 1) % POINTS]; return [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; };
-            let m = mid(POINTS - 1);
-            ctx.moveTo(m[0], m[1]);
-            for (let i = 0; i < POINTS; i++) {
-                m = mid(i);
-                ctx.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]);
-            }
-            ctx.closePath();
-        }
-
-        function draw(now, force) {
-            if (!W || !H) return;
-            const t = reduceQuery.matches ? 12 : (now - t0) / 1000;
-            const dt = force ? 0 : Math.min(0.1, (now - lastDraw) / 1000 || 0);
-            const S = Math.min(W, H);
-            ctx.setTransform(RES, 0, 0, RES, 0, 0);
-            ctx.clearRect(0, 0, W, H);
-
-            const mxPx = mouseX * W, myPx = mouseY * H;
-            for (const b of blobs) {
-                let cx = (b.bx + Math.sin(t * b.sx + b.ph) * b.ax) * W;
-                let cy = (b.by + Math.cos(t * b.sy + b.ph * 1.7) * b.ay) * H;
-                const R = b.r * S;
-
-                // Cursor reaction: parallax toward/away by depth + soft magnetic repulsion (spring-damped)
-                let tx = 0, ty = 0;
-                if (mouseIn && !reduceQuery.matches) {
-                    tx = (mouseX - 0.5) * -26 * b.depth;
-                    ty = (mouseY - 0.5) * -18 * b.depth;
-                    const dx = cx - mxPx, dy = cy - myPx;
-                    const d = Math.hypot(dx, dy) || 1;
-                    const reach = R * 2.2;
-                    if (d < reach) {
-                        const f = (1 - d / reach) * 34 * b.depth;
-                        tx += (dx / d) * f;
-                        ty += (dy / d) * f;
-                    }
-                }
-                if (dt > 0) {                                     // critically-damped-ish spring
-                    const k = 18, damp = 7.5;
-                    b.vx += ((tx - b.ox) * k - b.vx * damp) * dt;
-                    b.vy += ((ty - b.oy) * k - b.vy * damp) * dt;
-                    b.ox += b.vx * dt;
-                    b.oy += b.vy * dt;
-                }
-                cx += b.ox; cy += b.oy;
-
-                const fade = 0.45 + b.depth * 0.55;              // far blobs recede into the dark
-                ctx.filter = b.depth < 0.6 ? `blur(${((0.6 - b.depth) * 14).toFixed(1)}px)` : 'none';
-
-                // 1. Glossy obsidian body: light from the upper-left, multi-stop 3D shading
-                tracePath(cx, cy, R, b, t);
-                const lx = cx - R * 0.38, ly = cy - R * 0.42;
-                const body = ctx.createRadialGradient(lx, ly, R * 0.05, cx + R * 0.1, cy + R * 0.12, R * 1.12);
-                body.addColorStop(0, `rgba(196, 206, 203, ${0.34 * fade})`);
-                body.addColorStop(0.16, `rgba(88, 98, 95, ${0.42 * fade})`);
-                body.addColorStop(0.5, `rgba(22, 26, 25, ${0.82 * fade})`);
-                body.addColorStop(0.84, `rgba(8, 10, 10, ${0.9 * fade})`);
-                body.addColorStop(1, `rgba(34, 197, 94, ${0.26 * fade})`);   // emerald edge bounce
-                ctx.fillStyle = body;
-                ctx.fill();
-
-                // 2. Rim light: emerald-silver along the lower-right edge
-                const rim = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-                rim.addColorStop(0, 'rgba(255, 255, 255, 0)');
-                rim.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
-                rim.addColorStop(0.82, `rgba(74, 222, 128, ${0.32 * fade})`);
-                rim.addColorStop(1, `rgba(220, 255, 235, ${0.4 * fade})`);
-                ctx.strokeStyle = rim;
-                ctx.lineWidth = Math.max(1.2, R * 0.035);
-                ctx.stroke();
-
-                // 3. Specular highlight: soft white glint on the upper-left shoulder
-                const spec = ctx.createRadialGradient(lx, ly, 0, lx, ly, R * 0.34);
-                spec.addColorStop(0, `rgba(255, 255, 255, ${0.42 * fade})`);
-                spec.addColorStop(0.45, `rgba(235, 245, 240, ${0.12 * fade})`);
-                spec.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                ctx.fillStyle = spec;
-                ctx.beginPath();
-                ctx.ellipse(lx, ly, R * 0.34, R * 0.22, -0.6, 0, TAU);
-                ctx.fill();
-            }
-            ctx.filter = 'none';
-            lastDraw = now;
-        }
-
-        const busy = () => !!(state.heavyRender || state.isBrushing || state.isTransforming || state.isDraggingSplit);
-
-        function frame(now) {
-            rafId = 0;
-            if (document.hidden || reduceQuery.matches) return;     // resumes via visibilitychange / media change
-            if (busy()) {                                            // export or tool drag: check back shortly
-                lastDraw = now;
-                setTimeout(start, 250);
-                return;
-            }
-            if (now - lastDraw >= FRAME_MS) draw(now, false);
-            rafId = requestAnimationFrame(frame);
-        }
-
-        function start() {
-            if (rafId || document.hidden || reduceQuery.matches) return;
-            lastDraw = performance.now();
-            rafId = requestAnimationFrame(frame);
-        }
-        function stop() {
-            if (rafId) cancelAnimationFrame(rafId);
-            rafId = 0;
-        }
-
-        viewport.addEventListener('pointermove', e => {
-            if (e.pointerType !== 'mouse') return;
-            const r = viewport.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            mouseX = (e.clientX - r.left) / r.width;
-            mouseY = (e.clientY - r.top) / r.height;
-            mouseIn = true;
-        }, { passive: true });
-        viewport.addEventListener('pointerleave', () => { mouseIn = false; }, { passive: true });
-
-        document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-        const onMotionPref = () => {
-            if (reduceQuery.matches) { stop(); blobs.forEach(b => { b.ox = b.oy = b.vx = b.vy = 0; }); draw(performance.now(), true); }
-            else start();
-        };
-        if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', onMotionPref);
-        else if (reduceQuery.addListener) reduceQuery.addListener(onMotionPref);
-
-        makeBlobs();
-        new ResizeObserver(resize).observe(viewport);
-        resize();
-        requestAnimationFrame(() => canvas.classList.add('is-ready'));   // gentle fade-in
-        start();
     })();
 })();
 
