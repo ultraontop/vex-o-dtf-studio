@@ -82,15 +82,12 @@
             overflow: hidden;
             cursor: pointer;
             opacity: 1;
-            transform: scale(1);
-            transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                        visibility 0.34s;
+            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.38s;
         }
 
         .vex-splash.is-exiting {
             opacity: 0;
-            transform: scale(1.02);
             pointer-events: none;
             visibility: hidden;
         }
@@ -141,11 +138,6 @@
             width: 104px;
             height: 89px;                      /* fevicon.png aspect 1199 × 1025 */
             background: transparent;
-            opacity: 0;
-            transform: scale(0.92);
-            filter: blur(6px);
-            animation: splashLiquidIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
-            will-change: transform, opacity, filter;
         }
         .vex-splash-emblem img {
             display: block;
@@ -168,7 +160,7 @@
                     mask: url(./fevicon.png) center / contain no-repeat;
             mix-blend-mode: screen;
             opacity: 0.9;
-            animation: splashSheen 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+            animation: splashSheen 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
         }
 
         .vex-splash-wordmark {
@@ -183,7 +175,7 @@
             opacity: 0;
             filter: blur(8px);
             transform: translateY(8px);
-            animation: splashWordIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards;
+            animation: splashWordIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
         }
 
         .vex-splash-wordmark .vex-dash {
@@ -205,7 +197,7 @@
             color: rgba(255, 255, 255, 0.6);
             opacity: 0;
             transform: translateY(6px);
-            animation: splashFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+            animation: splashFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
         }
 
         /* Minimal glass progress line: translucent track, no box */
@@ -225,14 +217,9 @@
             background: linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.9) 85%, #ffffff 100%);
             border-radius: 99px;
             box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
-            animation: splashBarSweep 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
+            animation: splashBarSweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
         }
 
-        @keyframes splashLiquidIn {
-            0%   { opacity: 0; transform: scale(0.92); filter: blur(4px); }
-            55%  { opacity: 1; filter: blur(0); }
-            100% { opacity: 1; transform: scale(1); filter: blur(0); }
-        }
         @keyframes splashSheen {
             from { background-position: 120% 0; }
             to   { background-position: -40% 0; }
@@ -249,18 +236,6 @@
             100% { width: 100%; }
         }
 
-        /* Splash logo that flies into the header brand slot on exit (GPU transform only) */
-        .vex-logo-flyer {
-            position: fixed;
-            z-index: 10000;
-            margin: 0;
-            pointer-events: none;
-            transform-origin: 0 0;
-            will-change: transform, opacity;
-            object-fit: contain;
-            filter: drop-shadow(0 0 0.8px rgba(255, 255, 255, 0.8)) drop-shadow(0 10px 28px rgba(255, 255, 255, 0.12));
-            transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease 0.3s;
-        }
         /* Header + side panels settle in as the splash clears (animation leaves no lasting transform) */
         body.vex-settling header,
         body.vex-settling .panel-left,
@@ -278,7 +253,6 @@
             body.vex-settling header,
             body.vex-settling .panel-left,
             body.vex-settling .panel-right { animation: none; }
-            .vex-splash-emblem,
             .vex-splash-sheen,
             .vex-splash-wordmark,
             .vex-splash-sub,
@@ -4079,8 +4053,8 @@
             const cx = w * 0.5;
             const cy = h * 0.5;
             const maxDist = Math.hypot(cx, cy);
-            const waveRadius = elapsed * maxDist * 1.6;          // reaches the corners in ~0.6s
-            const sheenPos = -0.25 + elapsed * 1.9;               // diagonal sheen crosses in ~0.8s
+            const waveRadius = elapsed * maxDist * 1.0;          // reaches the corners in ~1s
+            const sheenPos = -0.25 + elapsed * 1.3;               // diagonal sheen crosses in ~1.2s
             const waveWidth = Math.max(120, maxDist * 0.28);
 
             const cols = Math.ceil(w / spacing) + 1;
@@ -4123,57 +4097,11 @@
             rafId = requestAnimationFrame(drawHalftoneFrame);
         }
 
-        // Visible (object-fit: contain) box of an <img>, in viewport pixels
-        function logoContentRect(img) {
-            const r = img.getBoundingClientRect();
-            const ar = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1199 / 1025;
-            let cw = r.width, ch = r.width / ar;
-            if (ch > r.height) { ch = r.height; cw = ch * ar; }
-            return { left: r.left + (r.width - cw) / 2, top: r.top + (r.height - ch) / 2, width: cw, height: ch };
-        }
-
-        // Fly the splash logo into the header brand slot (translate3d + scale only)
-        function flyLogoToHeader() {
-            const srcImg = splash.querySelector('.vex-splash-emblem img');
-            const dstImg = document.querySelector('header .brand-mark img');
-            if (reducedMotion || !srcImg || !dstImg) return;
-            const src = logoContentRect(srcImg);
-            const dst = logoContentRect(dstImg);
-            if (!src.width || !dst.width || dst.top + dst.height <= 0) return;   // header logo hidden (e.g. layout change)
-
-            const flyer = srcImg.cloneNode(false);
-            flyer.className = 'vex-logo-flyer';
-            flyer.removeAttribute('fetchpriority');
-            flyer.alt = '';
-            Object.assign(flyer.style, {
-                left: `${src.left}px`, top: `${src.top}px`,
-                width: `${src.width}px`, height: `${src.height}px`,
-                transform: 'translate3d(0, 0, 0) scale(1)'
-            });
-            document.body.appendChild(flyer);
-            srcImg.style.visibility = 'hidden';
-            dstImg.style.opacity = '0';
-
-            const land = () => {
-                if (!flyer.isConnected) return;
-                dstImg.style.opacity = '';
-                flyer.remove();
-            };
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                const sc = dst.width / src.width;
-                flyer.style.transform = `translate3d(${dst.left - src.left}px, ${dst.top - src.top}px, 0) scale(${sc})`;
-                flyer.style.opacity = '0.001';   // cross-fades into the real header logo at the end
-            }));
-            flyer.addEventListener('transitionend', e => { if (e.propertyName === 'transform') land(); });
-            setTimeout(land, 700);              // fallback if transitionend never fires
-        }
-
         function dismissSplash() {
             if (dismissed) return;
             dismissed = true;
             cancelAnimationFrame(rafId);
             window.removeEventListener('resize', resizeSplash);
-            flyLogoToHeader();
             if (!reducedMotion) {
                 document.body.classList.add('vex-settling');
                 setTimeout(() => document.body.classList.remove('vex-settling'), 600);
@@ -4181,7 +4109,7 @@
             splash.classList.add('is-exiting');
             setTimeout(() => {
                 if (splash.parentNode) splash.parentNode.removeChild(splash);
-            }, 360);
+            }, 420);
         }
 
         resizeSplash();
@@ -4198,10 +4126,15 @@
         // Instant skip on click/tap
         splash.addEventListener('click', dismissSplash);
 
-        // Short, punchy splash: exit starts at ~560ms (+ ~340ms fade/fly) = ~0.9s total.
-        // The DOM is already parsed here, so the studio is ready behind it; heavy assets keep loading.
-        const displayMs = reducedMotion ? 300 : 560;
-        setTimeout(dismissSplash, Math.max(0, displayMs - (performance.now() - startTime)));
+        // Unhurried splash: hold at least ~0.9s, leave as soon as the page has loaded,
+        // and never wait past ~1.1s; the ~0.38s fade then gives ~1.3-1.5s in total.
+        const minMs = reducedMotion ? 250 : 900;
+        const maxMs = reducedMotion ? 450 : 1100;
+        const sinceStart = () => performance.now() - startTime;
+        const dismissWhenReady = () => setTimeout(dismissSplash, Math.max(0, minMs - sinceStart()));
+        if (document.readyState === 'complete') dismissWhenReady();
+        else window.addEventListener('load', dismissWhenReady, { once: true });
+        setTimeout(dismissSplash, Math.max(0, maxMs - sinceStart()));   // cap: slow assets never hold the studio
     })();
 
     /* ================= APPLICATION STATE ================= */
