@@ -5610,10 +5610,10 @@
         let w, h;
         if (canvasAspect >= 1) {
             w = maxD;
-            h = Math.max(80, Math.round(maxD / canvasAspect));
+            h = Math.max(16, Math.round(maxD / canvasAspect));   // low floor keeps the true aspect up to 48:1
         } else {
             h = maxD;
-            w = Math.max(80, Math.round(maxD * canvasAspect));
+            w = Math.max(16, Math.round(maxD * canvasAspect));
         }
 
         const sizeChanged = (state.previewW !== w || state.previewH !== h);
@@ -6665,8 +6665,22 @@
         const hIn = state.unit === 'cm' ? hVal / 2.54 : hVal;
         clearTimeout(canvasInputTimer);
         canvasInputTimer = setTimeout(() => {
+            canvasInputTimer = null;
             applyCanvasResize(wIn, hIn, false);
         }, 120);
+    }
+
+    // Apply a typed canvas size right away if its 120ms debounce is still pending
+    function flushPendingCanvasInput() {
+        if (!canvasInputTimer) return;
+        clearTimeout(canvasInputTimer);
+        canvasInputTimer = null;
+        const wVal = parseFloat(el.targetW.value);
+        const hVal = parseFloat(el.targetH.value);
+        if (!wVal || wVal <= 0 || !hVal || hVal <= 0) return;
+        const wIn = state.unit === 'cm' ? wVal / 2.54 : wVal;
+        const hIn = state.unit === 'cm' ? hVal / 2.54 : hVal;
+        applyCanvasResize(wIn, hIn, false);
     }
 
     el.targetW.addEventListener('input', handleCanvasInputChange);
@@ -6675,6 +6689,7 @@
     // Quick Artwork Transform Actions
     el.btnArtFit.addEventListener('click', () => {
         if (!state.img) return showToast('Upload an image first');
+        flushPendingCanvasInput();          // fit to the size just typed, not the previous canvas
         fitArtworkToCanvasFull();
         rebuildPreviewCache();
         requestRender(true);
