@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof + Cloudinary AI)</title>
+    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof + Clipdrop AI)</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <!-- Proxima Soft Bold style (Nunito Bold fallback) + Apple Serif Bold (Newsreader) + Clean Sans + Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -394,6 +394,12 @@
             background: transparent;
             border: 1.8px solid #ffffff;
             box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+        }
+
+        .ai-model-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .header-actions {
@@ -2144,7 +2150,8 @@
             .brand-divider,
             .brand-sub,
             .status-pill,
-            .ai-pill {
+            .ai-pill,
+            .ai-model-group {
                 display: none !important;
             }
 
@@ -3178,9 +3185,15 @@
         </div>
 
         <div class="header-actions">
-            <div class="ai-pill" id="aiStatusPill" title="Powered by Poof.bg Cloud AI (100 Free Full-Res/mo)">
-                <span class="ai-pill-dot"></span>
-                <span id="aiStatusLabel">poof.bg: Add Key</span>
+            <div class="ai-model-group" role="group" aria-label="AI model status">
+                <div class="ai-pill warn" id="aiStatusPill" title="Background removal: Poof.bg Cloud AI (100 Free Full-Res/mo)">
+                    <span class="ai-pill-dot"></span>
+                    <span id="aiStatusLabel">poof.bg: Add Key</span>
+                </div>
+                <div class="ai-pill warn" id="upscaleStatusPill" title="Upscaler: Clipdrop AI (with offline Pro Detail / Neural fallbacks)">
+                    <span class="ai-pill-dot"></span>
+                    <span id="upscaleStatusLabel">Upscaler: Add Key</span>
+                </div>
             </div>
             <div class="history-group" role="group" aria-label="Undo and Redo">
                 <button type="button" class="btn-icon-hist" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
@@ -3327,7 +3340,7 @@
                                 <span class="rbg-status-dot"></span>
                                 <span id="poofKeyStatus">Key Needed</span>
                             </span>
-                            <a href="https://poof.bg/background-removal-api" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Sign up free on poof.bg (100 full-res credits/mo, no card) & copy your API key">
+                            <a href="https://poof.bg/dashboard" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Sign up free on poof.bg (100 full-res credits/mo, no card) & copy your API key">
                                 Get Free Key
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                             </a>
@@ -3499,7 +3512,7 @@
                     </svg>
                 </div>
                 <h3>Ready for DTF Production</h3>
-                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, Cloudinary AI upscaling, pro DTF halftones, and true 300 DPI export.</p>
+                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, Clipdrop AI upscaling, pro DTF halftones, and true 300 DPI export.</p>
                 <div style="display:flex; gap:10px; margin-top:4px;">
                     <button class="btn btn-primary" id="btnEmptyUpload">Select Artwork</button>
                     <button class="btn btn-ghost" id="btnEmptyDemo">Try Demo Graphic</button>
@@ -3791,8 +3804,8 @@
                             <span>Upscale Engine</span>
                         </div>
                         <select id="upscaleEngineSelect">
-                            <option value="cloudinary_ai" selected>Cloudinary Cloud AI (e_upscale • Free Tier)</option>
-                            <option value="pro_detail">Pro Detail 2× (Free Instant Offline)</option>
+                            <option value="clipdrop_ai" selected>Clipdrop AI Upscale (API Key)</option>
+                            <option value="pro_detail">Pro Detail 2× (Offline)</option>
                             <option value="neural_esrgan">Neural AI 2× (Browser ESRGAN-Slim)</option>
                         </select>
                     </div>
@@ -3801,40 +3814,30 @@
                         <div class="rbg-top-bar">
                             <span class="rbg-status-wrap" id="cldStatusWrap">
                                 <span class="rbg-status-dot"></span>
-                                <span id="cldKeyStatus">Setup Needed</span>
+                                <span id="cldKeyStatus">Key Needed</span>
                             </span>
-                            <a href="https://cloudinary.com/users/register_free" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Create a free Cloudinary account (25 monthly credits, no credit card)">
-                                Get Free Account
+                            <a href="https://clipdrop.co/apis/account" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Get a Clipdrop API key">
+                                Get API Key
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
                             </a>
                         </div>
 
-                        <div class="cld-grid">
-                            <div class="cld-mini-field">
-                                <label for="cldCloudName">Cloud Name</label>
-                                <input type="text" id="cldCloudName" placeholder="e.g. dxyz123" autocomplete="off" spellcheck="false">
-                            </div>
-                            <div class="cld-mini-field">
-                                <label for="cldUploadPreset">Unsigned Preset</label>
-                                <input type="text" id="cldUploadPreset" placeholder="e.g. vexo_free" autocomplete="off" spellcheck="false">
-                            </div>
-                        </div>
-
-                        <div class="control-block" style="gap:5px;">
-                            <div class="control-label" style="font-size:0.71rem;">
-                                <span>Cloudinary AI Mode</span>
-                                <span id="cldModeHint" style="font-family:var(--font-mono); font-size:0.65rem; color:var(--text-muted);">AI Super-Res</span>
-                            </div>
-                            <div class="rbg-seg" role="group" aria-label="Cloudinary Upscale Mode">
-                                <button type="button" class="rbg-seg-btn cld-seg-btn active" data-cld-mode="upscale">AI Upscale</button>
-                                <button type="button" class="rbg-seg-btn cld-seg-btn" data-cld-mode="crisp">Upscale+</button>
-                                <button type="button" class="rbg-seg-btn cld-seg-btn" data-cld-mode="restore">AI Restore</button>
-                            </div>
+                        <div class="rbg-key-well">
+                            <span class="rbg-key-icon" aria-hidden="true">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+                            </span>
+                            <input type="password" id="upscaleApiKeyInput" placeholder="Paste Clipdrop API key…" autocomplete="off" spellcheck="false">
+                            <button type="button" class="rbg-icon-btn" id="btnUpscaleToggleVis" title="Show / hide key" aria-label="Show or hide key">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button type="button" class="rbg-icon-btn" id="btnUpscaleClearKey" title="Clear saved key" aria-label="Clear saved key" style="display:none;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
                         </div>
 
                         <div class="rbg-hint">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; opacity:0.65;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                            <span>Cloudinary Settings → Upload → Add <strong>Unsigned</strong> preset. Saved locally.</span>
+                            <span>One key, sent only to clipdrop-api.co. Saved locally in this browser. Upscales 2× (max 4096 px), transparency kept.</span>
                         </div>
                     </div>
 
@@ -4150,7 +4153,6 @@
         koSoftness: 12,
         edgeChoke: 0,
         poofSizeMode: 'full',
-        cldMode: 'upscale',
 
         // Advanced Halftone v2 (AM + FM Organic + Breather + Vibrancy + Solid Lock)
         halftoneMode: 'off',
@@ -4317,9 +4319,11 @@
         cldPanel: document.getElementById('cldPanel'),
         cldStatusWrap: document.getElementById('cldStatusWrap'),
         cldKeyStatus: document.getElementById('cldKeyStatus'),
-        cldCloudName: document.getElementById('cldCloudName'),
-        cldUploadPreset: document.getElementById('cldUploadPreset'),
-        cldModeHint: document.getElementById('cldModeHint'),
+        upscaleApiKeyInput: document.getElementById('upscaleApiKeyInput'),
+        btnUpscaleToggleVis: document.getElementById('btnUpscaleToggleVis'),
+        btnUpscaleClearKey: document.getElementById('btnUpscaleClearKey'),
+        upscaleStatusPill: document.getElementById('upscaleStatusPill'),
+        upscaleStatusLabel: document.getElementById('upscaleStatusLabel'),
         btnDetailUpscale: document.getElementById('btnDetailUpscale'),
         btnUpscaleLabel: document.getElementById('btnUpscaleLabel'),
         btnUndoEnhance: document.getElementById('btnUndoEnhance'),
@@ -5365,79 +5369,72 @@
         return await blobToImage(blob);
     }
 
-    /* ================= CLOUDINARY FREE CLOUD AI UPSCALER (e_upscale) ================= */
-    const CLD_NAME_KEY = 'vexo_cloudinary_cloud_name';
-    const CLD_PRESET_KEY = 'vexo_cloudinary_upload_preset';
+    /* ================= CLIPDROP AI UPSCALER (single API key) ================= */
+    const UPSCALE_KEY_STORAGE = 'vexo_upscale_api_key';
+    const CLIPDROP_UPSCALE_URL = 'https://clipdrop-api.co/image-upscaling/v1/upscale';
+    const CLIPDROP_MAX_OUT = 4096;          // sync endpoint: target width/height 1..4096
+    const CLIPDROP_MAX_IN_PX = 16e6;        // input limit: 16 megapixels
 
-    function loadCloudinaryConfig() {
-        try {
-            return {
-                cloudName: (localStorage.getItem(CLD_NAME_KEY) || '').trim(),
-                uploadPreset: (localStorage.getItem(CLD_PRESET_KEY) || '').trim()
-            };
-        } catch (_) {
-            return { cloudName: '', uploadPreset: '' };
-        }
+    function loadUpscaleKey() {
+        try { return (localStorage.getItem(UPSCALE_KEY_STORAGE) || '').trim(); }
+        catch (_) { return ''; }
     }
 
-    function saveCloudinaryConfig() {
-        const cn = (el.cldCloudName.value || '').trim();
-        const up = (el.cldUploadPreset.value || '').trim();
+    function saveUpscaleKey(val) {
+        const clean = (val || '').trim();
         try {
-            if (cn) localStorage.setItem(CLD_NAME_KEY, cn); else localStorage.removeItem(CLD_NAME_KEY);
-            if (up) localStorage.setItem(CLD_PRESET_KEY, up); else localStorage.removeItem(CLD_PRESET_KEY);
+            if (clean) localStorage.setItem(UPSCALE_KEY_STORAGE, clean);
+            else localStorage.removeItem(UPSCALE_KEY_STORAGE);
         } catch (_) {}
         syncCloudinaryUi();
     }
 
-    function setCldMode(mode) {
-        state.cldMode = mode;
-        document.querySelectorAll('[data-cld-mode]').forEach(b => {
-            b.classList.toggle('active', b.dataset.cldMode === mode);
-        });
-        const hints = {
-            upscale: 'AI Super-Res',
-            crisp: 'AI Upscale + Crisp',
-            restore: 'Gen Restore + Upscale'
-        };
-        el.cldModeHint.textContent = hints[mode] || 'AI Super-Res';
-    }
-
+    // Kept under its old name: syncs the Card 6 panel, button label and header upscaler pill
     function syncCloudinaryUi() {
-        const isCld = el.upscaleEngineSelect.value === 'cloudinary_ai';
-        el.cldPanel.classList.toggle('open', isCld);
+        const engine = el.upscaleEngineSelect.value;
+        const isCloud = engine === 'clipdrop_ai';
+        el.cldPanel.classList.toggle('open', isCloud);
 
-        const cn = (el.cldCloudName.value || '').trim();
-        const up = (el.cldUploadPreset.value || '').trim();
-        const ready = cn.length >= 2 && up.length >= 2;
-        el.cldStatusWrap.classList.toggle('connected', ready);
-        el.cldKeyStatus.textContent = ready ? 'Connected' : 'Setup Needed';
+        const hasKey = (el.upscaleApiKeyInput.value || '').trim().length >= 8;
+        el.cldStatusWrap.classList.toggle('connected', hasKey);
+        el.cldKeyStatus.textContent = hasKey ? 'Connected' : 'Key Needed';
+        el.btnUpscaleClearKey.style.display = hasKey ? 'inline-flex' : 'none';
+
+        const ready = isCloud ? hasKey : true;   // offline engines are always ready
+        const labels = {
+            clipdrop_ai: hasKey ? 'Upscaler: Ready' : 'Upscaler: Add Key',
+            pro_detail: 'Upscaler: Pro 2× Offline',
+            neural_esrgan: 'Upscaler: Neural 2×'
+        };
+        el.upscaleStatusPill.classList.toggle('warn', !ready);
+        el.upscaleStatusLabel.textContent = labels[engine] || 'Upscaler';
 
         const btnLabels = {
-            cloudinary_ai: 'AI Upscale (Cloudinary)',
+            clipdrop_ai: 'AI Upscale (Clipdrop)',
             pro_detail: 'Enhance Pixel Detail (2×)',
             neural_esrgan: 'Neural AI Upscale (2×)'
         };
-        el.btnUpscaleLabel.textContent = btnLabels[el.upscaleEngineSelect.value] || 'AI Upscale';
+        el.btnUpscaleLabel.textContent = btnLabels[engine] || 'AI Upscale';
     }
 
-    async function runCloudinaryAiUpscale(srcImg) {
-        const cloudName = (el.cldCloudName.value || '').trim();
-        const uploadPreset = (el.cldUploadPreset.value || '').trim();
-        if (!cloudName || !uploadPreset) {
-            throw new Error('Enter your Cloudinary Cloud Name and Unsigned Upload Preset first (free account — click "Get Free Account").');
+    async function runClipdropAiUpscale(srcImg) {
+        const apiKey = (el.upscaleApiKeyInput.value || '').trim();
+        if (!apiKey) {
+            throw new Error('Paste your Clipdrop API key first (click "Get API Key"), or pick an offline engine.');
         }
 
-        // Cloudinary e_upscale works best on inputs <= 1600px (and rejects giant inputs over megapixel limit)
-        let sendCanvas = document.createElement('canvas');
-        const maxIn = 1500;
-        let inW = srcImg.width;
-        let inH = srcImg.height;
-        if (Math.max(inW, inH) > maxIn) {
-            const s = maxIn / Math.max(inW, inH);
-            inW = Math.round(inW * s);
-            inH = Math.round(inH * s);
+        // Keep the input within 16 MP and the 2× target within 4096 px per side
+        let inW = srcImg.width, inH = srcImg.height;
+        const fitIn = Math.min(1, Math.sqrt(CLIPDROP_MAX_IN_PX / (inW * inH)));
+        if (fitIn < 1) { inW = Math.floor(inW * fitIn); inH = Math.floor(inH * fitIn); }
+        const outScale = Math.min(2, CLIPDROP_MAX_OUT / Math.max(inW, inH));
+        if (outScale <= 1.01) {
+            throw new Error('Artwork is already at the 4096 px Clipdrop limit — use Pro Detail 2× (Offline) instead.');
         }
+        const outW = Math.max(1, Math.min(CLIPDROP_MAX_OUT, Math.round(inW * outScale)));
+        const outH = Math.max(1, Math.min(CLIPDROP_MAX_OUT, Math.round(inH * outScale)));
+
+        const sendCanvas = document.createElement('canvas');
         sendCanvas.width = inW;
         sendCanvas.height = inH;
         const sCtx = sendCanvas.getContext('2d');
@@ -5448,42 +5445,64 @@
         setModalProgress(18, 'Preparing transparent PNG');
         const uploadBlob = await new Promise(resolve => sendCanvas.toBlob(resolve, 'image/png'));
 
-        setModalProgress(35, 'Uploading to Cloudinary');
+        setModalProgress(40, 'Running Clipdrop AI upscale');
         const fd = new FormData();
-        fd.append('file', uploadBlob, 'vexo_artwork.png');
-        fd.append('upload_preset', uploadPreset);
+        fd.append('image_file', uploadBlob, 'vexo_artwork.png');
+        fd.append('target_width', String(outW));
+        fd.append('target_height', String(outH));
 
-        const upResp = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
-            method: 'POST',
-            body: fd
-        });
-
-        const upJson = await upResp.json().catch(() => ({}));
-        if (!upResp.ok || !upJson.public_id) {
-            const msg = upJson?.error?.message || `HTTP ${upResp.status}`;
-            throw new Error(`Cloudinary upload failed: ${msg}.\n\nTip: Check your Cloud Name and make sure your Upload Preset Signing Mode is set to "Unsigned".`);
+        let resp;
+        try {
+            resp = await fetch(CLIPDROP_UPSCALE_URL, {
+                method: 'POST',
+                headers: { 'x-api-key': apiKey },
+                body: fd
+            });
+        } catch (netErr) {
+            throw new Error('Could not reach clipdrop-api.co (network or browser CORS block). Try again, or use Pro Detail 2× (Offline).');
+        }
+        if (!resp.ok) {
+            let detail = `HTTP ${resp.status}`;
+            try { const j = await resp.json(); if (j && j.error) detail = j.error; } catch (_) {}
+            if (resp.status === 401 || resp.status === 403) throw new Error(`Invalid Clipdrop API key (${detail}).`);
+            if (resp.status === 402) throw new Error(`Clipdrop credits used up (${detail}).`);
+            if (resp.status === 429) throw new Error(`Clipdrop rate limit reached (${detail}). Wait a minute and retry.`);
+            throw new Error(`Clipdrop upscale failed: ${detail}`);
         }
 
-        const transformMap = {
-            upscale: 'e_upscale',
-            crisp: 'e_upscale/e_sharpen:80',
-            restore: 'e_gen_restore/e_upscale'
-        };
-        const tx = transformMap[state.cldMode] || 'e_upscale';
-        const verSeg = upJson.version ? `v${upJson.version}/` : '';
-        const encodedId = String(upJson.public_id).split('/').map(encodeURIComponent).join('/');
-        const deliveryUrl = `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/image/upload/${tx}/f_png/${verSeg}${encodedId}.png`;
+        setModalProgress(85, 'Restoring transparency');
+        const upImg = await blobToImage(await resp.blob());
+        return await restoreAlphaFromSource(upImg, sendCanvas);
+    }
 
-        setModalProgress(68, 'Running Cloudinary AI Super-Resolution');
-        const resResp = await fetch(deliveryUrl, { mode: 'cors' });
-        if (!resResp.ok) {
-            const cldErr = resResp.headers.get('x-cld-error') || `HTTP ${resResp.status}`;
-            throw new Error(`Cloudinary AI upscale failed: ${cldErr}`);
-        }
+    // If the API returns an opaque image, re-apply the source alpha (upscaled) so the
+    // DTF cutout stays transparent. Images that already carry alpha pass through.
+    async function restoreAlphaFromSource(upImg, srcCanvas) {
+        const w = upImg.width, h = upImg.height;
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(upImg, 0, 0);
+        const out = ctx.getImageData(0, 0, w, h);
+        const od = out.data;
 
-        setModalProgress(92, 'Loading upscaled artwork');
-        const outBlob = await resResp.blob();
-        return await blobToImage(outBlob);
+        const sd = srcCanvas.getContext('2d').getImageData(0, 0, srcCanvas.width, srcCanvas.height).data;
+        let srcHasAlpha = false;
+        for (let i = 3; i < sd.length; i += 4) { if (sd[i] < 255) { srcHasAlpha = true; break; } }
+        if (!srcHasAlpha) return upImg;
+        for (let i = 3; i < od.length; i += 4) { if (od[i] < 255) return upImg; }
+
+        const a = document.createElement('canvas');
+        a.width = w; a.height = h;
+        const aCtx = a.getContext('2d', { willReadFrequently: true });
+        aCtx.imageSmoothingEnabled = true;
+        aCtx.imageSmoothingQuality = 'high';
+        aCtx.drawImage(srcCanvas, 0, 0, w, h);
+        const ad = aCtx.getImageData(0, 0, w, h).data;
+        for (let i = 3; i < od.length; i += 4) od[i] = ad[i];
+        ctx.putImageData(out, 0, 0);
+        const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+        return await blobToImage(blob);
     }
 
     async function runDetailEnhanceAction() {
@@ -5494,12 +5513,12 @@
 
         const engine = el.upscaleEngineSelect.value;
         const modalTitles = {
-            cloudinary_ai: 'Cloudinary Cloud AI Upscaling…',
+            clipdrop_ai: 'Clipdrop AI Upscaling…',
             neural_esrgan: 'Neural AI 2× Detail Enhance…',
             pro_detail: 'Pro Studio 2× Detail Enhance…'
         };
         const modalSubs = {
-            cloudinary_ai: 'Running Cloudinary e_upscale AI super-resolution on transparent PNG.',
+            clipdrop_ai: 'Sending artwork to Clipdrop AI upscaling; transparency is preserved.',
             neural_esrgan: 'Reconstructing deep texture tiles via browser neural model.',
             pro_detail: 'Reconstructing sharp edges, textures, and pixel clarity while keeping full transparency.'
         };
@@ -5508,8 +5527,8 @@
 
         try {
             let enhancedImg;
-            if (engine === 'cloudinary_ai') {
-                enhancedImg = await runCloudinaryAiUpscale(state.img);
+            if (engine === 'clipdrop_ai') {
+                enhancedImg = await runClipdropAiUpscale(state.img);
             } else if (engine === 'neural_esrgan') {
                 try {
                     enhancedImg = await runNeuralDetailUpscale(state.img);
@@ -6037,6 +6056,12 @@
                 const stack = new Int32Array(totalPx);
                 let sp = 0;
                 let seededFromClick = false;
+                const colorDist = (i) => {
+                    const dr = out[i] - kr;
+                    const dg = out[i + 1] - kg;
+                    const db = out[i + 2] - kb;
+                    return Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) * 1.732;
+                };
 
                 if (state.koSeedArtUV) {
                     // Map clicked artwork UV through current transform to exact canvas pixel (preview & 300 DPI identical!)
@@ -6051,15 +6076,51 @@
                     const sx = Math.round((cxIn / state.targetWIn) * (width - 1));
                     const sy = Math.round((cyIn / state.targetHIn) * (height - 1));
                     if (sx >= 0 && sx < width && sy >= 0 && sy < height) {
-                        const seedIdx = sy * width + sx;
-                        visited[seedIdx] = 1;
-                        stack[sp++] = seedIdx;
                         seededFromClick = true;
+                        // Seed strictly at the picked pixel; if rounding landed on an edge pixel,
+                        // snap to the nearest in-tolerance pixel within a tiny radius.
+                        const snapR = Math.max(2, Math.round(width / Math.max(1, state.previewW)) * 2);
+                        let best = -1, bestD2 = Infinity;
+                        for (let dy = -snapR; dy <= snapR; dy++) {
+                            const yy = sy + dy;
+                            if (yy < 0 || yy >= height) continue;
+                            for (let dx = -snapR; dx <= snapR; dx++) {
+                                const xx = sx + dx;
+                                if (xx < 0 || xx >= width) continue;
+                                const d2 = dx * dx + dy * dy;
+                                if (d2 >= bestD2 || d2 > snapR * snapR) continue;
+                                const q = yy * width + xx;
+                                if (out[q * 4 + 3] === 0) continue;
+                                if (colorDist(q * 4) <= tol) { best = q; bestD2 = d2; }
+                            }
+                        }
+                        if (best >= 0) {
+                            visited[best] = 1;
+                            stack[sp++] = best;
+                        }
                     }
                 }
 
+                // Outer transparent margin: only fully transparent pixels connected to the canvas
+                // border. Border-seed mode may bridge across these, never across interior holes.
+                let outerClear = null;
                 if (!seededFromClick) {
-                    // Outer Background Flood-Fill: seed from all 4 canvas edges & traverse exterior transparent margin
+                    outerClear = new Uint8Array(totalPx);
+                    const pushClear = (q) => {
+                        if (!outerClear[q] && out[q * 4 + 3] === 0) { outerClear[q] = 1; stack[sp++] = q; }
+                    };
+                    for (let x = 0; x < width; x++) { pushClear(x); pushClear((height - 1) * width + x); }
+                    for (let y = 1; y < height - 1; y++) { pushClear(y * width); pushClear(y * width + width - 1); }
+                    while (sp > 0) {
+                        const p = stack[--sp];
+                        const x = p % width;
+                        const y = (p - x) / width;
+                        if (x > 0) pushClear(p - 1);
+                        if (x < width - 1) pushClear(p + 1);
+                        if (y > 0) pushClear(p - width);
+                        if (y < height - 1) pushClear(p + width);
+                    }
+                    // Seed from all 4 canvas edges
                     for (let x = 0; x < width; x++) {
                         const topIdx = x;
                         const botIdx = (height - 1) * width + x;
@@ -6080,19 +6141,18 @@
                     const a = out[i + 3];
 
                     if (a === 0) {
-                        // In outer-border mode, bridge across transparent canvas margins to reach artwork perimeter
-                        if (seededFromClick) continue;
+                        // Bridge only across the already-transparent outer margin (border mode)
+                        if (!outerClear || !outerClear[p]) continue;
                     } else {
-                        const dr = out[i] - kr;
-                        const dg = out[i + 1] - kg;
-                        const db = out[i + 2] - kb;
-                        const dist = Math.sqrt(dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11) * 1.732;
+                        const dist = colorDist(i);
                         if (dist >= outerLimit) continue;
                         if (dist <= tol) {
                             out[i + 3] = 0;
                         } else {
-                            const factor = (dist - tol) / soft;
-                            out[i + 3] = Math.round(a * factor);
+                            // Softness band: feather this edge pixel but do not spread through it,
+                            // so the fill cannot leak along anti-aliased edges into other regions.
+                            out[i + 3] = Math.round(a * ((dist - tol) / soft));
+                            continue;
                         }
                     }
 
@@ -6821,18 +6881,23 @@
         btn.addEventListener('click', () => setPoofSizeMode(btn.dataset.poofSize));
     });
 
-    // Cloudinary Free AI Upscaler Vault Listeners
-    const savedCld = loadCloudinaryConfig();
-    el.cldCloudName.value = savedCld.cloudName;
-    el.cldUploadPreset.value = savedCld.uploadPreset;
-    setCldMode(state.cldMode);
+    // Clipdrop AI Upscaler key (single key, saved in localStorage)
+    el.upscaleApiKeyInput.value = loadUpscaleKey();
     syncCloudinaryUi();
 
     el.upscaleEngineSelect.addEventListener('change', syncCloudinaryUi);
-    el.cldCloudName.addEventListener('input', saveCloudinaryConfig);
-    el.cldUploadPreset.addEventListener('input', saveCloudinaryConfig);
-    document.querySelectorAll('[data-cld-mode]').forEach(btn => {
-        btn.addEventListener('click', () => setCldMode(btn.dataset.cldMode));
+    el.upscaleApiKeyInput.addEventListener('input', () => saveUpscaleKey(el.upscaleApiKeyInput.value));
+    el.btnUpscaleToggleVis.addEventListener('click', () => {
+        const isPwd = el.upscaleApiKeyInput.type === 'password';
+        el.upscaleApiKeyInput.type = isPwd ? 'text' : 'password';
+        el.btnUpscaleToggleVis.innerHTML = isPwd
+            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+            : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    });
+    el.btnUpscaleClearKey.addEventListener('click', () => {
+        el.upscaleApiKeyInput.value = '';
+        saveUpscaleKey('');
+        showToast('Clipdrop API key cleared from browser');
     });
     el.btnUndoAi.addEventListener('click', undoAiCutout);
     el.btnDetailUpscale.addEventListener('click', runDetailEnhanceAction);
