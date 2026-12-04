@@ -2036,6 +2036,156 @@
             letter-spacing: 0.02em;
         }
 
+        /* ================= INTERACTIVE CROP TOOL ================= */
+        .crop-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 9;                       /* above .transform-overlay (8) */
+            pointer-events: none;
+            overflow: visible;
+            display: none;
+        }
+        .crop-overlay.active { display: block; }
+        .crop-frame {
+            position: absolute;
+            transform-origin: center center;
+        }
+        .crop-dim {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+        .crop-hole {
+            position: absolute;
+            box-shadow: 0 0 0 100000px rgba(0, 0, 0, 0.58);
+        }
+        .crop-rect {
+            position: absolute;
+            box-sizing: border-box;
+            border: calc(1.5px * var(--inv-zoom)) solid #ffffff;
+            box-shadow: 0 0 0 calc(1px * var(--inv-zoom)) rgba(0, 0, 0, 0.7),
+                        0 0 calc(14px * var(--inv-zoom)) rgba(74, 222, 128, 0.28);
+            pointer-events: auto;
+            cursor: move;
+            touch-action: none;
+        }
+        .crop-grid {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, transparent calc(33.333% - 0.5px), rgba(255, 255, 255, 0.38) calc(33.333% - 0.5px), rgba(255, 255, 255, 0.38) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px),
+                                       transparent calc(66.666% - 0.5px), rgba(255, 255, 255, 0.38) calc(66.666% - 0.5px), rgba(255, 255, 255, 0.38) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+                linear-gradient(180deg, transparent calc(33.333% - 0.5px), rgba(255, 255, 255, 0.38) calc(33.333% - 0.5px), rgba(255, 255, 255, 0.38) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px),
+                                        transparent calc(66.666% - 0.5px), rgba(255, 255, 255, 0.38) calc(66.666% - 0.5px), rgba(255, 255, 255, 0.38) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px));
+            opacity: 0;
+            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .crop-rect.dragging .crop-grid,
+        .crop-rect:hover .crop-grid { opacity: 1; }
+        .crop-handle {
+            position: absolute;
+            width: calc(14px * var(--inv-zoom));
+            height: calc(14px * var(--inv-zoom));
+            background: #ffffff;
+            border: calc(1.8px * var(--inv-zoom)) solid #000000;
+            border-radius: calc(3px * var(--inv-zoom));
+            box-shadow: 0 calc(2px * var(--inv-zoom)) calc(6px * var(--inv-zoom)) rgba(0, 0, 0, 0.75);
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            touch-action: none;
+            z-index: 2;
+        }
+        .crop-handle::after {                 /* larger invisible hit area */
+            content: "";
+            position: absolute;
+            inset: calc(-8px * var(--inv-zoom));
+        }
+        .crop-handle.crop-edge { border-radius: calc(99px * var(--inv-zoom)); }
+        .crop-nw { left: 0%; top: 0%; cursor: nwse-resize; }
+        .crop-ne { left: 100%; top: 0%; cursor: nesw-resize; }
+        .crop-sw { left: 0%; top: 100%; cursor: nesw-resize; }
+        .crop-se { left: 100%; top: 100%; cursor: nwse-resize; }
+        .crop-n { left: 50%; top: 0%; width: calc(22px * var(--inv-zoom)); height: calc(7px * var(--inv-zoom)); cursor: ns-resize; }
+        .crop-s { left: 50%; top: 100%; width: calc(22px * var(--inv-zoom)); height: calc(7px * var(--inv-zoom)); cursor: ns-resize; }
+        .crop-w { left: 0%; top: 50%; width: calc(7px * var(--inv-zoom)); height: calc(22px * var(--inv-zoom)); cursor: ew-resize; }
+        .crop-e { left: 100%; top: 50%; width: calc(7px * var(--inv-zoom)); height: calc(22px * var(--inv-zoom)); cursor: ew-resize; }
+        .crop-hud {
+            position: absolute;
+            left: 50%;
+            bottom: calc(-30px * var(--inv-zoom));
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #dcfce7;
+            border: calc(1px * var(--inv-zoom)) solid rgba(74, 222, 128, 0.45);
+            border-radius: calc(6px * var(--inv-zoom));
+            padding: calc(3px * var(--inv-zoom)) calc(8px * var(--inv-zoom));
+            font-family: var(--font-mono);
+            font-size: calc(11px * var(--inv-zoom));
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: 0 calc(4px * var(--inv-zoom)) calc(14px * var(--inv-zoom)) rgba(0, 0, 0, 0.8);
+        }
+
+        /* Floating crop toolbar (screen space, dark liquid glass) */
+        .crop-bar {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            z-index: 26;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 6px 6px 12px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(28, 28, 32, 0.82) 0%, rgba(6, 6, 8, 0.9) 100%);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 36px rgba(0, 0, 0, 0.75);
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        .crop-bar.active {
+            display: flex;
+            animation: vexCropBarIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @keyframes vexCropBarIn {
+            from { opacity: 0; translate: 0 -8px; }
+            to   { opacity: 1; translate: 0 0; }
+        }
+        .crop-bar-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+        .crop-aspect { grid-template-columns: repeat(3, auto); }
+        .crop-aspect .rbg-seg-btn { padding: 5px 10px; }
+        .crop-bar .crop-bar-btn { padding: 7px 12px; font-size: 0.74rem; }
+        .viewport.cropping { cursor: default; }
+        @media (max-width: 900px) {
+            .crop-bar {
+                top: auto;
+                bottom: 74px;               /* above the dock, clear of the top crop handles */
+                gap: 6px;
+                padding: 5px 5px 5px 8px;
+                max-width: calc(100% - 16px);
+            }
+            .crop-bar-title { display: none; }
+            .crop-aspect .rbg-seg-btn { padding: 5px 7px; }
+            .crop-bar .crop-bar-btn { padding: 6px 9px; font-size: 0.7rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .crop-bar.active { animation: none; }
+            .crop-grid { transition: none; }
+        }
+
         /* Subtle Canvas Artboard Dimension Tag */
         .canvas-dim-tag {
             position: absolute;
@@ -3188,7 +3338,7 @@
                 1–3. Upload &amp; BG AI
             </button>
             <button type="button" class="mobile-tab-btn" id="tabDtfBtn" data-panel="right">
-                4–6. Halftone &amp; Detail
+                4. Garment &amp; Halftone
             </button>
         </nav>
 
@@ -3276,9 +3426,9 @@
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 7l-5 5 5 5V7z"/><path d="M16 7l5 5-5 5V7z"/></svg>
                         Flip Mirror
                     </button>
-                    <button type="button" class="btn btn-chip" id="btnArtTrim" title="Auto-crop empty transparent padding around artwork">
+                    <button type="button" class="btn btn-chip" id="btnCropMode" title="Crop the artwork interactively (Enter = apply, Esc = cancel)" aria-pressed="false">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
-                        Trim Edges
+                        Crop Image
                     </button>
                 </div>
 
@@ -3500,6 +3650,25 @@
                     <div class="snap-edge snap-edge-b" id="snapEdgeB"></div>
                 </div>
 
+                <!-- Interactive Crop Overlay (image-local frame; follows the artwork transform) -->
+                <div class="crop-overlay" id="cropOverlay" aria-hidden="true">
+                    <div class="crop-frame" id="cropFrame">
+                        <div class="crop-dim"><div class="crop-hole" id="cropHole"></div></div>
+                        <div class="crop-rect" id="cropRect">
+                            <div class="crop-grid"></div>
+                            <div class="crop-handle crop-nw" data-crop="nw"></div>
+                            <div class="crop-handle crop-ne" data-crop="ne"></div>
+                            <div class="crop-handle crop-sw" data-crop="sw"></div>
+                            <div class="crop-handle crop-se" data-crop="se"></div>
+                            <div class="crop-handle crop-edge crop-n" data-crop="n"></div>
+                            <div class="crop-handle crop-edge crop-s" data-crop="s"></div>
+                            <div class="crop-handle crop-edge crop-w" data-crop="w"></div>
+                            <div class="crop-handle crop-edge crop-e" data-crop="e"></div>
+                            <div class="crop-hud" id="cropHud">—</div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Interactive Free Transform Bounding Box -->
                 <div class="transform-overlay" id="transformOverlay">
                     <div class="tf-box" id="tfBox">
@@ -3516,6 +3685,21 @@
                         <div class="tf-hud" id="tfHud">11.0" × 11.0"</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Crop toolbar (screen space) -->
+            <div class="crop-bar" id="cropBar" role="toolbar" aria-label="Crop image">
+                <span class="crop-bar-title">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                    Crop
+                </span>
+                <div class="rbg-seg crop-aspect" role="group" aria-label="Crop aspect ratio">
+                    <button type="button" class="rbg-seg-btn active" data-crop-aspect="free">Free</button>
+                    <button type="button" class="rbg-seg-btn" data-crop-aspect="1">1:1</button>
+                    <button type="button" class="rbg-seg-btn" data-crop-aspect="0.8">4:5</button>
+                </div>
+                <button type="button" class="btn btn-ghost crop-bar-btn" id="btnCropCancel">Cancel</button>
+                <button type="button" class="btn btn-primary crop-bar-btn" id="btnCropApply">Apply Crop</button>
             </div>
 
             <!-- Split Compare divider: crisp screen-space overlay (above #stage, below the dock) -->
@@ -4009,6 +4193,11 @@
         halftoneShape: 'circle',
         halftoneInvert: false,
 
+        // Interactive crop: rect in the artwork frame's visual fractions (0..1), aspect = print W/H or null
+        cropMode: false,
+        cropRect: { x0: 0, y0: 0, x1: 1, y1: 1 },
+        cropAspect: null,
+
         // Preview working resolution (export always renders at full 300 DPI)
         maxPreviewDim: 1600
     };
@@ -4074,7 +4263,15 @@
         btnArtCenter: document.getElementById('btnArtCenter'),
         btnArtResetTf: document.getElementById('btnArtResetTf'),
         btnArtFlip: document.getElementById('btnArtFlip'),
-        btnArtTrim: document.getElementById('btnArtTrim'),
+        btnCropMode: document.getElementById('btnCropMode'),
+        cropOverlay: document.getElementById('cropOverlay'),
+        cropFrame: document.getElementById('cropFrame'),
+        cropHole: document.getElementById('cropHole'),
+        cropRect: document.getElementById('cropRect'),
+        cropHud: document.getElementById('cropHud'),
+        cropBar: document.getElementById('cropBar'),
+        btnCropApply: document.getElementById('btnCropApply'),
+        btnCropCancel: document.getElementById('btnCropCancel'),
         showTransformToggle: document.getElementById('showTransformToggle'),
 
         koEnabled: document.getElementById('koEnabled'),
@@ -5009,76 +5206,42 @@
         return c;
     }
 
-    function trimArtworkTransparentPadding() {
-        if (!state.img) {
-            showToast('Upload an image first');
-            return;
-        }
+    /**
+     * Crop the working image to a normalized UV window (image space, 0..1).
+     * Restore / pre-AI sources are cropped to the same window so brushes, split compare
+     * and Undo AI stay aligned; the transform box shifts so the kept pixels stay in place.
+     */
+    function applyArtworkCropUV(u0, v0, u1, v1, historyLabel) {
         const W = state.img.width;
         const H = state.img.height;
-        const probe = document.createElement('canvas');
-        probe.width = W;
-        probe.height = H;
-        const pCtx = probe.getContext('2d', { willReadFrequently: true });
-        pCtx.drawImage(state.img, 0, 0);
-        const d = pCtx.getImageData(0, 0, W, H).data;
+        // Snap to whole source pixels so geometry and pixels match exactly
+        const px0 = Math.max(0, Math.min(W - 1, Math.round(u0 * W)));
+        const py0 = Math.max(0, Math.min(H - 1, Math.round(v0 * H)));
+        const px1 = Math.max(px0 + 1, Math.min(W, Math.round(u1 * W)));
+        const py1 = Math.max(py0 + 1, Math.min(H, Math.round(v1 * H)));
+        u0 = px0 / W; v0 = py0 / H; u1 = px1 / W; v1 = py1 / H;
+        const cropW = px1 - px0;
+        const cropH = py1 - py0;
 
-        let minX = W, minY = H, maxX = -1, maxY = -1;
-        for (let y = 0; y < H; y++) {
-            const rowOff = y * W * 4;
-            for (let x = 0; x < W; x++) {
-                if (d[rowOff + x * 4 + 3] > 8) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                }
-            }
-        }
-
-        if (maxX < minX || maxY < minY) {
-            showToast('No visible artwork pixels to trim');
-            return;
-        }
-
-        // Keep 2px safety bleed so anti-aliased edges never clip
-        const pad = 2;
-        minX = Math.max(0, minX - pad);
-        minY = Math.max(0, minY - pad);
-        maxX = Math.min(W - 1, maxX + pad);
-        maxY = Math.min(H - 1, maxY + pad);
-
-        const cropW = maxX - minX + 1;
-        const cropH = maxY - minY + 1;
-
-        if (minX <= 2 && minY <= 2 && maxX >= W - 3 && maxY >= H - 3) {
-            showToast('Artwork edges are already tight');
-            return;
-        }
-
-        const u0 = minX / W;
-        const v0 = minY / H;
-        const u1 = (maxX + 1) / W;
-        const v1 = (maxY + 1) / H;
-
-        // Crop active image & keep restore/before source 1:1 aligned at the exact same UV window
-        const trimmedImg = cropImageToNormalizedBox(state.img, u0, v0, u1, v1);
+        const croppedImg = cropImageToNormalizedBox(state.img, u0, v0, u1, v1);
         const srcForRestore = state.restoreSourceImg || state.originalUploadedImg;
         if (srcForRestore) {
             state.restoreSourceImg = cropImageToNormalizedBox(srcForRestore, u0, v0, u1, v1);
         }
+        if (state.preAiBgImg) {
+            state.preAiBgImg = cropImageToNormalizedBox(state.preAiBgImg, u0, v0, u1, v1);
+        }
 
-        // Adjust Free Transform box so artwork stays in the EXACT visual place while box hugs tightly!
+        // Keep the kept pixels in the exact same visual place on the artboard
         const localShiftX = ((u0 + u1) * 0.5 - 0.5) * state.art.wIn * (state.art.flipX ? -1 : 1);
         const localShiftY = ((v0 + v1) * 0.5 - 0.5) * state.art.hIn;
         const rad = state.art.rotDeg * Math.PI / 180;
         const cosR = Math.cos(rad);
         const sinR = Math.sin(rad);
-
         state.art.cxIn += localShiftX * cosR - localShiftY * sinR;
         state.art.cyIn += localShiftX * sinR + localShiftY * cosR;
-        state.art.wIn = Math.max(0.25, state.art.wIn * (cropW / W));
-        state.art.hIn = Math.max(0.25, state.art.hIn * (cropH / H));
+        state.art.wIn = Math.max(0.05, state.art.wIn * (u1 - u0));
+        state.art.hIn = Math.max(0.05, state.art.hIn * (v1 - v0));
 
         if (state.koSeedArtUV) {
             const nu = (state.koSeedArtUV[0] - u0) / Math.max(0.001, u1 - u0);
@@ -5086,12 +5249,192 @@
             state.koSeedArtUV = (nu >= 0 && nu <= 1 && nv >= 0 && nv <= 1) ? [nu, nv] : null;
         }
 
-        state.img = trimmedImg;
+        state.img = croppedImg;
         rebuildPreviewCache(false);
         updateMetaLabels();
         requestRender(true);
-        pushHistory('Trim Transparent');
-        showToast(`Trimmed to ${cropW} × ${cropH} px`);
+        pushHistory(historyLabel);
+        return { cropW, cropH };
+    }
+
+    /* ================= INTERACTIVE CROP TOOL ================= */
+    const CROP_MIN_PX = 8;
+    const cropDrag = { active: false, handle: '', pointerId: -1, start: null, rect: null, pending: null, raf: 0 };
+
+    // Client point -> artwork frame fractions (visual, un-flipped; 0..1 inside the image)
+    function clientToCropFrac(clientX, clientY) {
+        const pt = clientToCanvasInches(clientX, clientY);
+        const dx = pt.x - state.art.cxIn;
+        const dy = pt.y - state.art.cyIn;
+        const rad = -state.art.rotDeg * Math.PI / 180;
+        const cosR = Math.cos(rad);
+        const sinR = Math.sin(rad);
+        return {
+            x: (dx * cosR - dy * sinR) / Math.max(0.01, state.art.wIn) + 0.5,
+            y: (dx * sinR + dy * cosR) / Math.max(0.01, state.art.hIn) + 0.5
+        };
+    }
+
+    function syncCropOverlay() {
+        const on = state.cropMode && !!state.img && !!state.previewW;
+        el.cropOverlay.classList.toggle('active', on);
+        el.cropBar.classList.toggle('active', on);
+        el.viewport.classList.toggle('cropping', on);
+        el.btnCropMode.classList.toggle('active', state.cropMode);
+        el.btnCropMode.setAttribute('aria-pressed', state.cropMode ? 'true' : 'false');
+        if (!on) return;
+
+        const pxPerInX = state.previewW / state.targetWIn;
+        const pxPerInY = state.previewH / state.targetHIn;
+        const bw = state.art.wIn * pxPerInX;
+        const bh = state.art.hIn * pxPerInY;
+        const f = el.cropFrame.style;
+        f.left = `${state.art.cxIn * pxPerInX - bw * 0.5}px`;
+        f.top = `${state.art.cyIn * pxPerInY - bh * 0.5}px`;
+        f.width = `${bw}px`;
+        f.height = `${bh}px`;
+        f.transform = `rotate(${state.art.rotDeg}deg)`;
+
+        const r = state.cropRect;
+        for (const node of [el.cropRect, el.cropHole]) {
+            node.style.left = `${r.x0 * 100}%`;
+            node.style.top = `${r.y0 * 100}%`;
+            node.style.width = `${(r.x1 - r.x0) * 100}%`;
+            node.style.height = `${(r.y1 - r.y0) * 100}%`;
+        }
+        // Same whole-pixel snapping as applyArtworkCropUV, so the HUD matches the result exactly
+        const u0 = state.art.flipX ? 1 - r.x1 : r.x0;
+        const u1 = state.art.flipX ? 1 - r.x0 : r.x1;
+        const pxW = Math.max(1, Math.round(u1 * state.img.width) - Math.round(u0 * state.img.width));
+        const pxH = Math.max(1, Math.round(r.y1 * state.img.height) - Math.round(r.y0 * state.img.height));
+        el.cropHud.textContent = `${pxW} × ${pxH} px • ${formatUnitDim((r.x1 - r.x0) * state.art.wIn, (r.y1 - r.y0) * state.art.hIn)}`;
+    }
+
+    // Largest rect of the chosen print aspect, centred on the current crop, inside the image
+    function fitCropToAspect(aspect) {
+        const r = state.cropRect;
+        if (!aspect) return;
+        const W = state.art.wIn, H = state.art.hIn;
+        let wI = W, hI = W / aspect;
+        if (hI > H) { hI = H; wI = H * aspect; }
+        const w = wI / W, h = hI / H;
+        const cx = Math.min(1 - w / 2, Math.max(w / 2, (r.x0 + r.x1) / 2));
+        const cy = Math.min(1 - h / 2, Math.max(h / 2, (r.y0 + r.y1) / 2));
+        state.cropRect = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+    }
+
+    function setCropAspect(val) {
+        state.cropAspect = val === 'free' ? null : parseFloat(val);
+        document.querySelectorAll('[data-crop-aspect]').forEach(b => b.classList.toggle('active', b.dataset.cropAspect === val));
+        fitCropToAspect(state.cropAspect);
+        syncCropOverlay();
+    }
+
+    function enterCropMode() {
+        if (!state.img) { showToast('Upload an image first'); return; }
+        if (state.brushMode) setBrushMode(null);
+        if (state.eyedropperActive) setEyedropper(false);
+        if (state.cpOpen) closeColorPicker();
+        state.cropMode = true;                       // set before setViewMode so it does not cancel us
+        if (state.viewMode !== 'processed') setViewMode('processed');
+        state.cropRect = { x0: 0, y0: 0, x1: 1, y1: 1 };
+        const active = document.querySelector('[data-crop-aspect].active');
+        setCropAspect(active ? active.dataset.cropAspect : 'free');
+        syncTransformBoxUI();
+        showToast('Crop: drag the box or handles • Enter to apply • Esc to cancel');
+    }
+
+    function exitCropMode() {
+        if (!state.cropMode) return;
+        state.cropMode = false;
+        cropDrag.active = false;
+        el.cropRect.classList.remove('dragging');
+        syncTransformBoxUI();
+        syncCropOverlay();
+    }
+
+    function applyCropMode() {
+        if (!state.cropMode || !state.img) return;
+        const r = state.cropRect;
+        const flip = !!state.art.flipX;
+        const u0 = flip ? 1 - r.x1 : r.x0;
+        const u1 = flip ? 1 - r.x0 : r.x1;
+        exitCropMode();
+        if (u0 <= 0.0005 && r.y0 <= 0.0005 && u1 >= 0.9995 && r.y1 >= 0.9995) {
+            showToast('Crop covers the whole image — nothing to crop');
+            return;
+        }
+        const { cropW, cropH } = applyArtworkCropUV(u0, r.y0, u1, r.y1, 'Crop Image');
+        showToast(`Cropped to ${cropW} × ${cropH} px`);
+    }
+
+    function updateCropFromPointer(f) {
+        const h = cropDrag.handle;
+        const r0 = cropDrag.rect;
+        const dx = f.x - cropDrag.start.x;
+        const dy = f.y - cropDrag.start.y;
+        const minX = Math.min(0.5, CROP_MIN_PX / Math.max(1, state.img.width));
+        const minY = Math.min(0.5, CROP_MIN_PX / Math.max(1, state.img.height));
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+        let { x0, y0, x1, y1 } = r0;
+
+        if (h === 'move') {
+            const w = r0.x1 - r0.x0, hh = r0.y1 - r0.y0;
+            x0 = clamp(r0.x0 + dx, 0, 1 - w); y0 = clamp(r0.y0 + dy, 0, 1 - hh);
+            state.cropRect = { x0, y0, x1: x0 + w, y1: y0 + hh };
+            return;
+        }
+
+        const R = state.cropAspect;
+        if (!R) {
+            if (h.includes('w')) x0 = clamp(r0.x0 + dx, 0, r0.x1 - minX);
+            if (h.includes('e')) x1 = clamp(r0.x1 + dx, r0.x0 + minX, 1);
+            if (h.includes('n')) y0 = clamp(r0.y0 + dy, 0, r0.y1 - minY);
+            if (h.includes('s')) y1 = clamp(r0.y1 + dy, r0.y0 + minY, 1);
+            state.cropRect = { x0, y0, x1, y1 };
+            return;
+        }
+
+        // Aspect-locked (R = print width / height in inches)
+        const W = state.art.wIn, H = state.art.hIn;
+        if (h.length === 2) {
+            const dirX = h.includes('w') ? -1 : 1, dirY = h.includes('n') ? -1 : 1;
+            const ax = dirX > 0 ? r0.x0 : r0.x1, ay = dirY > 0 ? r0.y0 : r0.y1;
+            const px = (dirX > 0 ? r0.x1 : r0.x0) + dx, py = (dirY > 0 ? r0.y1 : r0.y0) + dy;
+            let wI = Math.max(minX, (px - ax) * dirX) * W;
+            let hI = Math.max(minY, (py - ay) * dirY) * H;
+            if (wI / hI > R) hI = wI / R; else wI = hI * R;
+            const k = Math.min(1, ((dirX > 0 ? 1 - ax : ax) * W) / wI, ((dirY > 0 ? 1 - ay : ay) * H) / hI);
+            const w = (wI * k) / W, hh = (hI * k) / H;
+            x0 = dirX > 0 ? ax : ax - w; y0 = dirY > 0 ? ay : ay - hh;
+            state.cropRect = { x0, y0, x1: x0 + w, y1: y0 + hh };
+        } else if (h === 'e' || h === 'w') {
+            const ax = h === 'e' ? r0.x0 : r0.x1, dir = h === 'e' ? 1 : -1;
+            let wI = Math.max(minX, ((h === 'e' ? r0.x1 : r0.x0) + dx - ax) * dir) * W;
+            let hI = wI / R;
+            const cy = (r0.y0 + r0.y1) / 2;
+            const k = Math.min(1, ((dir > 0 ? 1 - ax : ax) * W) / wI, (2 * Math.min(cy, 1 - cy) * H) / hI);
+            const w = (wI * k) / W, hh = (hI * k) / H;
+            x0 = dir > 0 ? ax : ax - w;
+            state.cropRect = { x0, y0: cy - hh / 2, x1: x0 + w, y1: cy + hh / 2 };
+        } else {
+            const ay = h === 's' ? r0.y0 : r0.y1, dir = h === 's' ? 1 : -1;
+            let hI = Math.max(minY, ((h === 's' ? r0.y1 : r0.y0) + dy - ay) * dir) * H;
+            let wI = hI * R;
+            const cx = (r0.x0 + r0.x1) / 2;
+            const k = Math.min(1, ((dir > 0 ? 1 - ay : ay) * H) / hI, (2 * Math.min(cx, 1 - cx) * W) / wI);
+            const w = (wI * k) / W, hh = (hI * k) / H;
+            y0 = dir > 0 ? ay : ay - hh;
+            state.cropRect = { x0: cx - w / 2, y0, x1: cx + w / 2, y1: y0 + hh };
+        }
+    }
+
+    function flushCropPointer() {
+        cropDrag.raf = 0;
+        if (!cropDrag.active || !cropDrag.pending) return;
+        updateCropFromPointer(clientToCropFrac(cropDrag.pending.x, cropDrag.pending.y));
+        cropDrag.pending = null;
+        syncCropOverlay();
     }
 
     function centerArtworkOnCanvas() {
@@ -5119,7 +5462,7 @@
         el.tfBox.style.height = `${bh}px`;
         el.tfBox.style.transform = `rotate(${state.art.rotDeg}deg)`;
 
-        const canShow = state.showTransformBox && !state.eyedropperActive && !state.brushMode && state.viewMode !== 'split';
+        const canShow = state.showTransformBox && !state.eyedropperActive && !state.brushMode && !state.cropMode && state.viewMode !== 'split';
         el.tfBox.style.display = canShow ? 'block' : 'none';
         el.tfBox.classList.toggle('hidden-box', !canShow);
 
@@ -5131,6 +5474,7 @@
         el.btnArtFlip.classList.toggle('active', !!state.art.flipX);
         el.canvasDimTag.textContent = `${formatUnitDim(state.targetWIn, state.targetHIn)}  •  ${Math.round(state.targetWIn * 300)} × ${Math.round(state.targetHIn * 300)} px`;
         updateStatusBar();
+        if (state.cropMode) syncCropOverlay();
     }
 
     function drawTransformedImage(ctx, img, canvasW, canvasH) {
@@ -5166,6 +5510,7 @@
     }
 
     function loadImageObject(img) {
+        if (state.cropMode) exitCropMode();
         state.originalUploadedImg = img;
         state.restoreSourceImg = img;
         state.preAiBgImg = null;
@@ -6054,6 +6399,7 @@
     }
 
     function setViewMode(mode) {
+        if (mode !== 'processed' && state.cropMode) exitCropMode();
         state.viewMode = mode;
         document.getElementById('viewProcessed').classList.toggle('active', mode === 'processed');
         document.getElementById('viewSplit').classList.toggle('active', mode === 'split');
@@ -6104,6 +6450,7 @@
     }
 
     function setEyedropper(active) {
+        if (active && state.cropMode) exitCropMode();
         if (active && state.brushMode) setBrushMode(null);
         state.eyedropperActive = active;
         el.btnEyedropper.classList.toggle('active', active);
@@ -6277,7 +6624,56 @@
         showToast(state.art.flipX ? 'Artwork mirrored horizontally' : 'Mirror removed');
     });
 
-    el.btnArtTrim.addEventListener('click', trimArtworkTransparentPadding);
+    // Interactive Crop tool
+    el.btnCropMode.addEventListener('click', () => (state.cropMode ? exitCropMode() : enterCropMode()));
+    el.btnCropApply.addEventListener('click', applyCropMode);
+    el.btnCropCancel.addEventListener('click', () => { exitCropMode(); showToast('Crop cancelled'); });
+    document.querySelectorAll('[data-crop-aspect]').forEach(b => {
+        b.addEventListener('click', () => setCropAspect(b.dataset.cropAspect));
+    });
+    // Keep viewport pan / pinch / dblclick-fit from starting on crop UI
+    [el.cropOverlay, el.cropBar].forEach(node => {
+        ['mousedown', 'touchstart', 'dblclick', 'wheel'].forEach(ev => {
+            if (ev === 'wheel' && node === el.cropOverlay) return;   // wheel zoom still works over the image
+            node.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+        });
+    });
+    el.cropRect.addEventListener('pointerdown', e => {
+        if (!state.cropMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const handleEl = e.target.closest('.crop-handle');
+        cropDrag.active = true;
+        cropDrag.handle = handleEl ? handleEl.dataset.crop : 'move';
+        cropDrag.pointerId = e.pointerId;
+        cropDrag.start = clientToCropFrac(e.clientX, e.clientY);
+        cropDrag.rect = { ...state.cropRect };
+        cropDrag.pending = null;
+        el.cropRect.classList.add('dragging');
+        try { el.cropRect.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    el.cropRect.addEventListener('pointermove', e => {
+        if (!cropDrag.active || e.pointerId !== cropDrag.pointerId) return;
+        cropDrag.pending = { x: e.clientX, y: e.clientY };
+        if (!cropDrag.raf) cropDrag.raf = requestAnimationFrame(flushCropPointer);   // coalesce to one update per frame
+    });
+    const endCropDrag = e => {
+        if (!cropDrag.active || e.pointerId !== cropDrag.pointerId) return;
+        if (cropDrag.pending) { if (cropDrag.raf) cancelAnimationFrame(cropDrag.raf); flushCropPointer(); }
+        cropDrag.active = false;
+        el.cropRect.classList.remove('dragging');
+        try { el.cropRect.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    el.cropRect.addEventListener('pointerup', endCropDrag);
+    el.cropRect.addEventListener('pointercancel', endCropDrag);
+    el.cropRect.addEventListener('dblclick', e => { e.stopPropagation(); applyCropMode(); });
+    window.addEventListener('keydown', e => {
+        if (!state.cropMode) return;
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (e.key === 'Escape') { exitCropMode(); showToast('Crop cancelled'); }
+        else if (e.key === 'Enter') { e.preventDefault(); applyCropMode(); }
+    });
 
     el.btnArtCenter.addEventListener('click', () => {
         if (!state.img) return;
@@ -6661,6 +7057,7 @@
         // Toggle off if clicking the already active brush
         const nextMode = (state.brushMode === mode) ? null : mode;
         if (nextMode) {
+            if (state.cropMode) exitCropMode();
             if (state.eyedropperActive) setEyedropper(false);
             if (state.cpOpen) closeColorPicker();
             if (state.viewMode !== 'processed') setViewMode('processed');
@@ -7297,6 +7694,7 @@
     // Reset & Export Buttons
     document.getElementById('btnResetAll').addEventListener('click', () => {
         closeColorPicker();
+        if (state.cropMode) exitCropMode();
         if (state.brushMode) setBrushMode(null);
         if (state.originalUploadedImg) {
             state.img = state.originalUploadedImg;
