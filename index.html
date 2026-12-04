@@ -4672,6 +4672,7 @@
 
     function restoreSnapshot(snap) {
         if (!snap) return;
+        if (state.cropMode) exitCropMode();   // the crop box belongs to the image being replaced
         history.isRestoring = true;
         try {
             const canvasChanged = Math.abs(state.targetWIn - snap.targetWIn) > 0.001
@@ -5767,12 +5768,18 @@
     }
 
     function handleFile(file) {
-        if (!file || !file.type.startsWith('image/')) return;
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { showToast('Unsupported file — use PNG, JPG or WEBP'); return; }
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
             URL.revokeObjectURL(url);
+            if (!img.naturalWidth || !img.naturalHeight) { showToast('Could not read that image'); return; }
             loadImageObject(img);
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            showToast('Could not read that image — the file may be corrupt or unsupported');
         };
         img.src = url;
     }
@@ -6301,7 +6308,7 @@
 
     async function export300DpiPng() {
         if (!state.img) {
-            alert('Please upload an artwork first.');
+            showToast('Upload an artwork first');
             return;
         }
 
@@ -6320,7 +6327,11 @@
             // Prepare high-res upscaled artwork at its exact physical transform dimensions
             const artExportW = Math.max(8, Math.round(state.art.wIn * 300));
             const artExportH = Math.max(8, Math.round(state.art.hIn * 300));
-            const hiResArt = createHighResCanvas(state.img, artExportW, artExportH);
+            // Artwork scaled far past the canvas could exceed browser canvas limits; the intermediate
+            // is capped (it is still drawn at the exact 300 DPI size below, so print math is unchanged)
+            const ART_MAX_SIDE = 16384, ART_MAX_AREA = 160e6;
+            const capK = Math.min(1, ART_MAX_SIDE / artExportW, ART_MAX_SIDE / artExportH, Math.sqrt(ART_MAX_AREA / (artExportW * artExportH)));
+            const hiResArt = createHighResCanvas(state.img, Math.max(8, Math.round(artExportW * capK)), Math.max(8, Math.round(artExportH * capK)));
 
             // Composite onto the exact 300 DPI Print Canvas artboard
             const hiResCanvas = document.createElement('canvas');
@@ -6346,6 +6357,7 @@
             hiCtx.putImageData(processedData, 0, 0);
 
             const blob = await new Promise(resolve => hiResCanvas.toBlob(resolve, 'image/png'));
+            if (!blob) throw new Error('the browser could not encode a canvas this large — try a smaller canvas size');
             const buffer = await blob.arrayBuffer();
             const dpiBytes = injectPng300Dpi(new Uint8Array(buffer));
 
@@ -6749,8 +6761,8 @@
             fitToViewport();
             requestRender(true);
             pushHistory('Canvas Size');
-        } else {
-            syncDimensionInputs();
+        } else if (document.activeElement !== el.targetW && document.activeElement !== el.targetH) {
+            syncDimensionInputs();             // never reformat a field mid-typing (synced on blur/change)
         }
     }
 
@@ -6800,6 +6812,11 @@
 
     el.targetW.addEventListener('input', handleCanvasInputChange);
     el.targetH.addEventListener('input', handleCanvasInputChange);
+    // On commit (blur / Enter) show the real, clamped canvas size (W 1-36, H 1-48)
+    ['change', 'blur'].forEach(ev => [el.targetW, el.targetH].forEach(inp => inp.addEventListener(ev, () => {
+        flushPendingCanvasInput();
+        syncDimensionInputs();
+    })));
 
     // Quick Artwork Transform Actions
     el.btnArtFit.addEventListener('click', () => {
@@ -7769,6 +7786,7 @@
     el.viewport.addEventListener('wheel', e => {
         if (!state.img) return;
         e.preventDefault();
+        if (!e.deltaY) return;                 // horizontal trackpad swipe: no zoom
         const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
         setZoomCentered(state.zoom * factor);
     }, { passive: false });
