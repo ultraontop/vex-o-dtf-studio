@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof + Clipdrop AI)</title>
+    <title>Vex-O — DTF Print Prep Studio (300 DPI • Poof AI + Free Neural Upscaler)</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <!-- Proxima Soft Bold style (Nunito Bold fallback) + Apple Serif Bold (Newsreader) + Clean Sans + Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -847,51 +847,6 @@
         .rbg-hint strong {
             color: var(--text-secondary);
         }
-
-        .cld-panel {
-            display: none;
-            flex-direction: column;
-            gap: 9px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.52) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
-            padding: 10px;
-        }
-        .cld-panel.open {
-            display: flex;
-        }
-        .cld-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-        .cld-mini-field {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .cld-mini-field label {
-            font-size: 0.62rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .cld-mini-field input {
-            background: rgba(0, 0, 0, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 7px;
-            color: #ffffff;
-            font-family: var(--font-mono);
-            font-size: 0.71rem;
-            padding: 6px 8px;
-            outline: none;
-            user-select: text;
-        }
-        .cld-mini-field input:focus {
-            border-color: #ffffff;
-            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
-        }
-
 
         .ai-note {
             font-size: 0.68rem;
@@ -2632,20 +2587,17 @@
             box-shadow: var(--glow-active), inset 0 1px 0 rgba(255, 255, 255, 0.28);
         }
 
-        /* ---------- Remove.bg / Cloudinary glass sub-panels ---------- */
-        .rbg-panel,
-        .cld-panel {
+        /* ---------- Poof.bg glass sub-panel ---------- */
+        .rbg-panel {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(0, 0, 0, 0.48) 100%);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
             transition: border-color 0.45s var(--ease-spring), box-shadow 0.45s var(--ease-spring);
         }
-        .rbg-panel:hover,
-        .cld-panel:hover {
+        .rbg-panel:hover {
             border-color: rgba(255, 255, 255, 0.2);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
         }
-        .rbg-panel:focus-within,
-        .cld-panel:focus-within {
+        .rbg-panel:focus-within {
             border-color: rgba(255, 255, 255, 0.26);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.045);
         }
@@ -2838,7 +2790,6 @@
             .btn-primary::after,
             .garment-box,
             .rbg-panel,
-            .cld-panel,
             .rbg-key-well,
             .btn-icon-hist,
             .dock-btn,
@@ -3055,9 +3006,8 @@
             box-shadow: var(--vex-green-aura);
         }
 
-        /* Poof.bg / Cloudinary connection badges */
-        .rbg-status-wrap,
-        .cld-status-wrap {
+        /* Poof.bg connection + free upscaler badges */
+        .rbg-status-wrap {
             padding: 2px 8px 2px 6px;
             border-radius: 99px;
             border: 1px solid transparent;
@@ -3066,16 +3016,20 @@
                         border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                         box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .rbg-status-wrap.connected,
-        .cld-status-wrap.connected {
+        .rbg-status-wrap.connected {
             color: var(--vex-green-hi);
             background-color: rgba(74, 222, 128, 0.08);
             border-color: rgba(74, 222, 128, 0.32);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 12px -4px rgba(74, 222, 128, 0.5);
         }
         .rbg-status-dot { position: relative; }
-        .rbg-status-wrap.connected .rbg-status-dot,
-        .cld-status-wrap.connected .rbg-status-dot {
+        .upscale-free-badge {
+            font-size: 0.6rem;
+            letter-spacing: 0.06em;
+            padding: 1px 7px 1px 5px;
+            cursor: default;
+        }
+        .rbg-status-wrap.connected .rbg-status-dot {
             background: var(--vex-green-hi);
             box-shadow: var(--vex-green-aura);
         }
@@ -3085,8 +3039,7 @@
         .ai-pill-dot { position: relative; }
         .status-dot.ready::after,
         .ai-pill:not(.warn) .ai-pill-dot::after,
-        .rbg-status-wrap.connected .rbg-status-dot::after,
-        .cld-status-wrap.connected .rbg-status-dot::after {
+        .rbg-status-wrap.connected .rbg-status-dot::after {
             content: "";
             position: absolute;
             inset: 0;
@@ -3105,8 +3058,7 @@
             .status-dot.ready::after,
             .ai-pill-dot::after,
             .rbg-status-dot::after { animation: none !important; display: none; }
-            .rbg-status-wrap,
-            .cld-status-wrap { transition-duration: 0.01ms !important; }
+            .rbg-status-wrap { transition-duration: 0.01ms !important; }
         }
 
         /* ================= INTERACTIVE VIEWPORT HALFTONE DOT GRID ================= */
@@ -3190,9 +3142,9 @@
                     <span class="ai-pill-dot"></span>
                     <span id="aiStatusLabel">poof.bg: Add Key</span>
                 </div>
-                <div class="ai-pill warn" id="upscaleStatusPill" title="Upscaler: Clipdrop AI (with offline Pro Detail / Neural fallbacks)">
+                <div class="ai-pill" id="upscaleStatusPill" title="Upscaler: free in-browser Neural AI 2× (no API key) with Pro Detail 2× offline fallback">
                     <span class="ai-pill-dot"></span>
-                    <span id="upscaleStatusLabel">Upscaler: Add Key</span>
+                    <span id="upscaleStatusLabel">Upscaler: Free Neural 2×</span>
                 </div>
             </div>
             <div class="history-group" role="group" aria-label="Undo and Redo">
@@ -3512,7 +3464,7 @@
                     </svg>
                 </div>
                 <h3>Ready for DTF Production</h3>
-                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, Clipdrop AI upscaling, pro DTF halftones, and true 300 DPI export.</p>
+                <p>Drop a photo or design onto the stage for 1-click Poof.bg AI cutouts, free in-browser neural upscaling, pro DTF halftones, and true 300 DPI export.</p>
                 <div style="display:flex; gap:10px; margin-top:4px;">
                     <button class="btn btn-primary" id="btnEmptyUpload">Select Artwork</button>
                     <button class="btn btn-ghost" id="btnEmptyDemo">Try Demo Graphic</button>
@@ -3797,53 +3749,25 @@
                 </div>
                 <p class="card-hint">Reconstructs crisp edges, cleans JPEG blur, and enhances fine print details while preserving transparency.</p>
 
-                <!-- 1-Click Cloud AI Upscaler & Detail Enhancer Box -->
+                <!-- 1-Click Free Browser AI Upscaler & Detail Enhancer Box (no API key) -->
                 <div class="ai-box">
                     <div class="control-block">
                         <div class="control-label">
                             <span>Upscale Engine</span>
+                            <span class="rbg-status-wrap connected upscale-free-badge" id="upscaleFreeBadge" title="Runs entirely in your browser. No account or API key needed.">
+                                <span class="rbg-status-dot"></span>
+                                <span>Free • Browser AI</span>
+                            </span>
                         </div>
                         <select id="upscaleEngineSelect">
-                            <option value="clipdrop_ai" selected>Clipdrop AI Upscale (API Key)</option>
-                            <option value="pro_detail">Pro Detail 2× (Offline)</option>
-                            <option value="neural_esrgan">Neural AI 2× (Browser ESRGAN-Slim)</option>
+                            <option value="neural_esrgan" selected>Neural AI 2× (Free • No API Key)</option>
+                            <option value="pro_detail">Pro Detail 2× (Instant Offline)</option>
                         </select>
-                    </div>
-
-                    <div class="cld-panel open" id="cldPanel">
-                        <div class="rbg-top-bar">
-                            <span class="rbg-status-wrap" id="cldStatusWrap">
-                                <span class="rbg-status-dot"></span>
-                                <span id="cldKeyStatus">Key Needed</span>
-                            </span>
-                            <a href="https://clipdrop.co/apis/account" target="_blank" rel="noopener noreferrer" class="rbg-get-link" title="Get a Clipdrop API key">
-                                Get API Key
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
-                            </a>
-                        </div>
-
-                        <div class="rbg-key-well">
-                            <span class="rbg-key-icon" aria-hidden="true">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-                            </span>
-                            <input type="password" id="upscaleApiKeyInput" placeholder="Paste Clipdrop API key…" autocomplete="off" spellcheck="false">
-                            <button type="button" class="rbg-icon-btn" id="btnUpscaleToggleVis" title="Show / hide key" aria-label="Show or hide key">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                            </button>
-                            <button type="button" class="rbg-icon-btn" id="btnUpscaleClearKey" title="Clear saved key" aria-label="Clear saved key" style="display:none;">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                            </button>
-                        </div>
-
-                        <div class="rbg-hint">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; opacity:0.65;"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                            <span>One key, sent only to clipdrop-api.co. Saved locally in this browser. Upscales 2× (max 4096 px), transparency kept.</span>
-                        </div>
                     </div>
 
                     <button class="btn btn-primary" id="btnDetailUpscale" style="width:100%; padding:9px 14px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
-                        <span id="btnUpscaleLabel">AI Upscale (Cloudinary)</span>
+                        <span id="btnUpscaleLabel">AI Upscale 2× (Free Neural)</span>
                     </button>
 
                     <button class="btn btn-ghost" id="btnUndoEnhance" style="width:100%; display:none; font-size:0.74rem; padding:7px 10px;">
@@ -4316,12 +4240,6 @@
         alphaThreshold: document.getElementById('alphaThreshold'),
         haloInspector: document.getElementById('haloInspector'),
         upscaleEngineSelect: document.getElementById('upscaleEngineSelect'),
-        cldPanel: document.getElementById('cldPanel'),
-        cldStatusWrap: document.getElementById('cldStatusWrap'),
-        cldKeyStatus: document.getElementById('cldKeyStatus'),
-        upscaleApiKeyInput: document.getElementById('upscaleApiKeyInput'),
-        btnUpscaleToggleVis: document.getElementById('btnUpscaleToggleVis'),
-        btnUpscaleClearKey: document.getElementById('btnUpscaleClearKey'),
         upscaleStatusPill: document.getElementById('upscaleStatusPill'),
         upscaleStatusLabel: document.getElementById('upscaleStatusLabel'),
         btnDetailUpscale: document.getElementById('btnDetailUpscale'),
@@ -5369,140 +5287,17 @@
         return await blobToImage(blob);
     }
 
-    /* ================= CLIPDROP AI UPSCALER (single API key) ================= */
-    const UPSCALE_KEY_STORAGE = 'vexo_upscale_api_key';
-    const CLIPDROP_UPSCALE_URL = 'https://clipdrop-api.co/image-upscaling/v1/upscale';
-    const CLIPDROP_MAX_OUT = 4096;          // sync endpoint: target width/height 1..4096
-    const CLIPDROP_MAX_IN_PX = 16e6;        // input limit: 16 megapixels
+    /* ================= FREE ZERO-KEY UPSCALER (Browser Neural AI 2× / Pro Detail 2×) ================= */
+    const UPSCALE_ENGINES = {
+        neural_esrgan: { button: 'AI Upscale 2× (Free Neural)', header: 'Upscaler: Free Neural 2×' },
+        pro_detail: { button: 'Enhance Detail 2× (Instant)', header: 'Upscaler: Pro 2× Instant' }
+    };
 
-    function loadUpscaleKey() {
-        try { return (localStorage.getItem(UPSCALE_KEY_STORAGE) || '').trim(); }
-        catch (_) { return ''; }
-    }
-
-    function saveUpscaleKey(val) {
-        const clean = (val || '').trim();
-        try {
-            if (clean) localStorage.setItem(UPSCALE_KEY_STORAGE, clean);
-            else localStorage.removeItem(UPSCALE_KEY_STORAGE);
-        } catch (_) {}
-        syncCloudinaryUi();
-    }
-
-    // Kept under its old name: syncs the Card 6 panel, button label and header upscaler pill
-    function syncCloudinaryUi() {
-        const engine = el.upscaleEngineSelect.value;
-        const isCloud = engine === 'clipdrop_ai';
-        el.cldPanel.classList.toggle('open', isCloud);
-
-        const hasKey = (el.upscaleApiKeyInput.value || '').trim().length >= 8;
-        el.cldStatusWrap.classList.toggle('connected', hasKey);
-        el.cldKeyStatus.textContent = hasKey ? 'Connected' : 'Key Needed';
-        el.btnUpscaleClearKey.style.display = hasKey ? 'inline-flex' : 'none';
-
-        const ready = isCloud ? hasKey : true;   // offline engines are always ready
-        const labels = {
-            clipdrop_ai: hasKey ? 'Upscaler: Ready' : 'Upscaler: Add Key',
-            pro_detail: 'Upscaler: Pro 2× Offline',
-            neural_esrgan: 'Upscaler: Neural 2×'
-        };
-        el.upscaleStatusPill.classList.toggle('warn', !ready);
-        el.upscaleStatusLabel.textContent = labels[engine] || 'Upscaler';
-
-        const btnLabels = {
-            clipdrop_ai: 'AI Upscale (Clipdrop)',
-            pro_detail: 'Enhance Pixel Detail (2×)',
-            neural_esrgan: 'Neural AI Upscale (2×)'
-        };
-        el.btnUpscaleLabel.textContent = btnLabels[engine] || 'AI Upscale';
-    }
-
-    async function runClipdropAiUpscale(srcImg) {
-        const apiKey = (el.upscaleApiKeyInput.value || '').trim();
-        if (!apiKey) {
-            throw new Error('Paste your Clipdrop API key first (click "Get API Key"), or pick an offline engine.');
-        }
-
-        // Keep the input within 16 MP and the 2× target within 4096 px per side
-        let inW = srcImg.width, inH = srcImg.height;
-        const fitIn = Math.min(1, Math.sqrt(CLIPDROP_MAX_IN_PX / (inW * inH)));
-        if (fitIn < 1) { inW = Math.floor(inW * fitIn); inH = Math.floor(inH * fitIn); }
-        const outScale = Math.min(2, CLIPDROP_MAX_OUT / Math.max(inW, inH));
-        if (outScale <= 1.01) {
-            throw new Error('Artwork is already at the 4096 px Clipdrop limit — use Pro Detail 2× (Offline) instead.');
-        }
-        const outW = Math.max(1, Math.min(CLIPDROP_MAX_OUT, Math.round(inW * outScale)));
-        const outH = Math.max(1, Math.min(CLIPDROP_MAX_OUT, Math.round(inH * outScale)));
-
-        const sendCanvas = document.createElement('canvas');
-        sendCanvas.width = inW;
-        sendCanvas.height = inH;
-        const sCtx = sendCanvas.getContext('2d');
-        sCtx.imageSmoothingEnabled = true;
-        sCtx.imageSmoothingQuality = 'high';
-        sCtx.drawImage(srcImg, 0, 0, inW, inH);
-
-        setModalProgress(18, 'Preparing transparent PNG');
-        const uploadBlob = await new Promise(resolve => sendCanvas.toBlob(resolve, 'image/png'));
-
-        setModalProgress(40, 'Running Clipdrop AI upscale');
-        const fd = new FormData();
-        fd.append('image_file', uploadBlob, 'vexo_artwork.png');
-        fd.append('target_width', String(outW));
-        fd.append('target_height', String(outH));
-
-        let resp;
-        try {
-            resp = await fetch(CLIPDROP_UPSCALE_URL, {
-                method: 'POST',
-                headers: { 'x-api-key': apiKey },
-                body: fd
-            });
-        } catch (netErr) {
-            throw new Error('Could not reach clipdrop-api.co (network or browser CORS block). Try again, or use Pro Detail 2× (Offline).');
-        }
-        if (!resp.ok) {
-            let detail = `HTTP ${resp.status}`;
-            try { const j = await resp.json(); if (j && j.error) detail = j.error; } catch (_) {}
-            if (resp.status === 401 || resp.status === 403) throw new Error(`Invalid Clipdrop API key (${detail}).`);
-            if (resp.status === 402) throw new Error(`Clipdrop credits used up (${detail}).`);
-            if (resp.status === 429) throw new Error(`Clipdrop rate limit reached (${detail}). Wait a minute and retry.`);
-            throw new Error(`Clipdrop upscale failed: ${detail}`);
-        }
-
-        setModalProgress(85, 'Restoring transparency');
-        const upImg = await blobToImage(await resp.blob());
-        return await restoreAlphaFromSource(upImg, sendCanvas);
-    }
-
-    // If the API returns an opaque image, re-apply the source alpha (upscaled) so the
-    // DTF cutout stays transparent. Images that already carry alpha pass through.
-    async function restoreAlphaFromSource(upImg, srcCanvas) {
-        const w = upImg.width, h = upImg.height;
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        const ctx = c.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(upImg, 0, 0);
-        const out = ctx.getImageData(0, 0, w, h);
-        const od = out.data;
-
-        const sd = srcCanvas.getContext('2d').getImageData(0, 0, srcCanvas.width, srcCanvas.height).data;
-        let srcHasAlpha = false;
-        for (let i = 3; i < sd.length; i += 4) { if (sd[i] < 255) { srcHasAlpha = true; break; } }
-        if (!srcHasAlpha) return upImg;
-        for (let i = 3; i < od.length; i += 4) { if (od[i] < 255) return upImg; }
-
-        const a = document.createElement('canvas');
-        a.width = w; a.height = h;
-        const aCtx = a.getContext('2d', { willReadFrequently: true });
-        aCtx.imageSmoothingEnabled = true;
-        aCtx.imageSmoothingQuality = 'high';
-        aCtx.drawImage(srcCanvas, 0, 0, w, h);
-        const ad = aCtx.getImageData(0, 0, w, h).data;
-        for (let i = 3; i < od.length; i += 4) od[i] = ad[i];
-        ctx.putImageData(out, 0, 0);
-        const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
-        return await blobToImage(blob);
+    function syncUpscaleEngineUi() {
+        const cfg = UPSCALE_ENGINES[el.upscaleEngineSelect.value] || UPSCALE_ENGINES.neural_esrgan;
+        el.btnUpscaleLabel.textContent = cfg.button;
+        el.upscaleStatusLabel.textContent = cfg.header;
+        el.upscaleStatusPill.classList.remove('warn');     // zero-key engines are always ready
     }
 
     async function runDetailEnhanceAction() {
@@ -5513,12 +5308,10 @@
 
         const engine = el.upscaleEngineSelect.value;
         const modalTitles = {
-            clipdrop_ai: 'Clipdrop AI Upscaling…',
             neural_esrgan: 'Neural AI 2× Detail Enhance…',
             pro_detail: 'Pro Studio 2× Detail Enhance…'
         };
         const modalSubs = {
-            clipdrop_ai: 'Sending artwork to Clipdrop AI upscaling; transparency is preserved.',
             neural_esrgan: 'Reconstructing deep texture tiles via browser neural model.',
             pro_detail: 'Reconstructing sharp edges, textures, and pixel clarity while keeping full transparency.'
         };
@@ -5527,9 +5320,7 @@
 
         try {
             let enhancedImg;
-            if (engine === 'clipdrop_ai') {
-                enhancedImg = await runClipdropAiUpscale(state.img);
-            } else if (engine === 'neural_esrgan') {
+            if (engine === 'neural_esrgan') {
                 try {
                     enhancedImg = await runNeuralDetailUpscale(state.img);
                 } catch (neuralErr) {
@@ -6881,24 +6672,13 @@
         btn.addEventListener('click', () => setPoofSizeMode(btn.dataset.poofSize));
     });
 
-    // Clipdrop AI Upscaler key (single key, saved in localStorage)
-    el.upscaleApiKeyInput.value = loadUpscaleKey();
-    syncCloudinaryUi();
-
-    el.upscaleEngineSelect.addEventListener('change', syncCloudinaryUi);
-    el.upscaleApiKeyInput.addEventListener('input', () => saveUpscaleKey(el.upscaleApiKeyInput.value));
-    el.btnUpscaleToggleVis.addEventListener('click', () => {
-        const isPwd = el.upscaleApiKeyInput.type === 'password';
-        el.upscaleApiKeyInput.type = isPwd ? 'text' : 'password';
-        el.btnUpscaleToggleVis.innerHTML = isPwd
-            ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
-            : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-    });
-    el.btnUpscaleClearKey.addEventListener('click', () => {
-        el.upscaleApiKeyInput.value = '';
-        saveUpscaleKey('');
-        showToast('Clipdrop API key cleared from browser');
-    });
+    // Free zero-key upscaler: label sync + one-time cleanup of retired cloud upscaler keys
+    try {
+        ['vexo_upscale_api_key', 'vexo_cloudinary_cloud_name', 'vexo_cloudinary_upload_preset']
+            .forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
+    syncUpscaleEngineUi();
+    el.upscaleEngineSelect.addEventListener('change', syncUpscaleEngineUi);
     el.btnUndoAi.addEventListener('click', undoAiCutout);
     el.btnDetailUpscale.addEventListener('click', runDetailEnhanceAction);
     el.btnUndoEnhance.addEventListener('click', undoDetailEnhance);
