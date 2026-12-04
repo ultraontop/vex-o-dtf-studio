@@ -2845,6 +2845,241 @@
             }
         }
 
+        /* ================= LIQUID GLASS POINTER GLOW =================
+           A ::before layer on each button paints a soft white spotlight at
+           (--mx, --my) plus a brighter rim sheen (mask-composite: the border ring
+           shows at full strength, the fill at ~55%). JS writes --mx/--my with a
+           rAF-smoothed follow and only runs on fine pointers with motion allowed;
+           the html.vex-glass-glow gate keeps the layer off everywhere else. */
+        :where(.btn, .btn-chip, .btn-ghost, .btn-primary, .btn-icon-hist, .dock-btn,
+               .rbg-seg-btn, .rbg-icon-btn, .garment-box) {
+            position: relative;          /* zero specificity: never overrides an existing position */
+            isolation: isolate;
+            --mx: 50%;
+            --my: 50%;
+            --glass-glow: rgba(255, 255, 255, 0.26);
+            --glass-glow-soft: rgba(255, 255, 255, 0.07);
+            --glass-rim: rgba(255, 255, 255, 0.55);
+            --glass-glow-r: 90px;
+        }
+        .vex-glass-glow :is(.btn, .btn-chip, .btn-ghost, .btn-icon-hist, .dock-btn,
+                            .rbg-seg-btn, .rbg-icon-btn, .garment-box)::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            padding: 1px;                /* rim thickness */
+            box-sizing: border-box;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                radial-gradient(circle var(--glass-glow-r) at var(--mx) var(--my),
+                    var(--glass-rim) 0%, var(--glass-glow) 18%, var(--glass-glow-soft) 45%, transparent 72%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 46%);
+            -webkit-mask: linear-gradient(rgba(0, 0, 0, 0.45) 0 0) content-box,
+                          linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+                    mask: linear-gradient(rgba(0, 0, 0, 0.45) 0 0) content-box exclude,
+                          linear-gradient(#000 0 0);
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .vex-glass-glow :is(.btn, .btn-chip, .btn-ghost, .btn-icon-hist, .dock-btn,
+                            .rbg-seg-btn, .rbg-icon-btn, .garment-box):hover:not(:disabled)::before,
+        .vex-glass-glow :is(.btn, .btn-chip, .btn-ghost, .btn-icon-hist, .dock-btn,
+                            .rbg-seg-btn, .rbg-icon-btn, .garment-box).is-glass-tracking:not(:disabled)::before {
+            opacity: 1;
+        }
+        /* Compact controls get a tighter spotlight */
+        :where(.btn-icon-hist, .rbg-icon-btn, .rbg-seg-btn, .dock-btn) { --glass-glow-r: 56px; }
+
+        /* White surfaces (primary + active states): the glow inverts to a faint
+           graphite lens so labels stay crisp black-on-white and readable. */
+        :where(.btn-primary, .btn-chip.active, .dock-btn.active, .rbg-seg-btn.active,
+               .rbg-icon-btn.accent-paste:hover) {
+            --glass-glow: rgba(0, 0, 0, 0.07);
+            --glass-glow-soft: rgba(0, 0, 0, 0.025);
+            --glass-rim: rgba(0, 0, 0, 0.16);
+        }
+        .garment-box.active { --glass-glow: rgba(255, 255, 255, 0.2); }
+
+        /* Spring easing + light 0.96 press on every glass button */
+        .btn-icon-hist,
+        .dock-btn,
+        .rbg-seg-btn,
+        .rbg-icon-btn,
+        .garment-box {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.15s ease;
+        }
+        .btn:active:not(:disabled),
+        .btn-icon-hist:active:not(:disabled),
+        .dock-btn:active,
+        .rbg-seg-btn:active,
+        .rbg-icon-btn:active,
+        .garment-box:active {
+            transform: scale(0.96);
+            transition-duration: 0.12s;
+        }
+        .btn-primary:active:not(:disabled) { transform: translateY(0) scale(0.96); }
+
+        /* Active states: crisp white with a hairline outer ring, no smear */
+        .btn-chip.active,
+        .dock-btn.active,
+        .rbg-seg-btn.active {
+            color: #000000;
+            text-shadow: none;
+        }
+        .garment-box.active {
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+
+        /* Touch / coarse pointers and reduced motion: no tracking glow at all */
+        @media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) {
+            .vex-glass-glow :is(.btn, .btn-chip, .btn-ghost, .btn-icon-hist, .dock-btn,
+                                .rbg-seg-btn, .rbg-icon-btn, .garment-box)::before {
+                display: none;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .btn:active, .btn-icon-hist:active, .dock-btn:active,
+            .rbg-seg-btn:active, .rbg-icon-btn:active, .garment-box:active {
+                transform: none !important;
+            }
+        }
+
+        /* ================= GREEN LIQUID GLASS ACTIVE + CONNECTED STATES =================
+           Dark frosted base stays as-is; selected controls, checked toggles and
+           connected / ready indicators get a refined green glass highlight. */
+        :root {
+            --vex-green: #22c55e;
+            --vex-green-hi: #4ade80;
+            --vex-green-text: #dcfce7;
+            --vex-green-fill: linear-gradient(180deg, rgba(74, 222, 128, 0.24) 0%, rgba(34, 197, 94, 0.1) 100%);
+            --vex-green-rim: rgba(74, 222, 128, 0.78);
+            --vex-green-glow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+                              inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                              inset 0 0 0 1px rgba(74, 222, 128, 0.32),
+                              0 0 0 1px rgba(74, 222, 128, 0.42),
+                              0 0 18px -2px rgba(74, 222, 128, 0.34);
+            --vex-green-aura: 0 0 0 2px rgba(74, 222, 128, 0.16), 0 0 10px rgba(74, 222, 128, 0.85);
+        }
+
+        /* Selected chips, dock tabs, segment pills, garment boxes */
+        .btn-chip.active,
+        .btn-chip.active:hover:not(:disabled),
+        .dock-btn.active,
+        .dock-btn.active:hover,
+        .rbg-seg-btn.active,
+        .rbg-seg-btn.active:hover,
+        .garment-box.active,
+        .garment-box.active:hover {
+            background: var(--vex-green-fill);
+            border-color: var(--vex-green-rim);
+            color: var(--vex-green-text);
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+            box-shadow: var(--vex-green-glow);
+        }
+        .garment-box.active .garment-box-label { color: var(--vex-green-text); }
+
+        /* Cursor glow on selected controls picks up a green tint */
+        .btn-chip.active,
+        .dock-btn.active,
+        .rbg-seg-btn.active,
+        .garment-box.active {
+            --glass-glow: rgba(134, 239, 172, 0.3);
+            --glass-glow-soft: rgba(74, 222, 128, 0.08);
+            --glass-rim: rgba(187, 247, 208, 0.75);
+        }
+
+        /* Toggle switch: green glass track, white knob */
+        .switch input:checked + .switch-track {
+            background: linear-gradient(180deg, var(--vex-green-hi) 0%, var(--vex-green) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                        inset 0 -1px 1px rgba(0, 0, 0, 0.25),
+                        0 0 0 1px rgba(74, 222, 128, 0.55),
+                        0 0 14px rgba(74, 222, 128, 0.35);
+        }
+        .switch input:checked + .switch-track::before {
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Header status: ready dot + AI pill */
+        .status-dot.ready {
+            background: var(--vex-green-hi);
+            box-shadow: var(--vex-green-aura);
+        }
+        .ai-pill:not(.warn) {
+            border-color: rgba(74, 222, 128, 0.45);
+            background: linear-gradient(180deg, rgba(74, 222, 128, 0.14) 0%, rgba(34, 197, 94, 0.05) 100%);
+            color: var(--vex-green-text);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px -4px rgba(74, 222, 128, 0.45);
+        }
+        .ai-pill:not(.warn) .ai-pill-dot {
+            background: var(--vex-green-hi);
+            box-shadow: var(--vex-green-aura);
+        }
+
+        /* Poof.bg / Cloudinary connection badges */
+        .rbg-status-wrap,
+        .cld-status-wrap {
+            padding: 2px 8px 2px 6px;
+            border-radius: 99px;
+            border: 1px solid transparent;
+            transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .rbg-status-wrap.connected,
+        .cld-status-wrap.connected {
+            color: var(--vex-green-hi);
+            background-color: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.32);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 12px -4px rgba(74, 222, 128, 0.5);
+        }
+        .rbg-status-dot { position: relative; }
+        .rbg-status-wrap.connected .rbg-status-dot,
+        .cld-status-wrap.connected .rbg-status-dot {
+            background: var(--vex-green-hi);
+            box-shadow: var(--vex-green-aura);
+        }
+
+        /* Soft breathing ring on live indicators (transform/opacity only = compositor) */
+        .status-dot.ready,
+        .ai-pill-dot { position: relative; }
+        .status-dot.ready::after,
+        .ai-pill:not(.warn) .ai-pill-dot::after,
+        .rbg-status-wrap.connected .rbg-status-dot::after,
+        .cld-status-wrap.connected .rbg-status-dot::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(74, 222, 128, 0.55);
+            pointer-events: none;
+            animation: vexGreenPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        @keyframes vexGreenPulse {
+            0%   { transform: scale(1);   opacity: 0.7; }
+            70%  { transform: scale(2.6); opacity: 0; }
+            100% { transform: scale(2.6); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .status-dot.ready::after,
+            .ai-pill-dot::after,
+            .rbg-status-dot::after { animation: none !important; display: none; }
+            .rbg-status-wrap,
+            .cld-status-wrap { transition-duration: 0.01ms !important; }
+        }
+
         /* ================= INTERACTIVE VIEWPORT HALFTONE DOT GRID ================= */
         /* Canvas layer sits at the very bottom of #viewport. Hidden until the JS
            engine opts in (desktop fine pointer, motion allowed); otherwise the
@@ -8129,6 +8364,113 @@
         });
         evaluate();
     })();
+})();
+
+/* ================= MONOCHROME LIQUID GLASS POINTER GLOW =================
+   Writes --mx / --my (px) on the hovered glass button, eased toward the cursor
+   each frame. Desktop fine pointers only; off for touch and reduced motion.
+   One delegated, passive listener set: no per-button listeners, no IDs touched. */
+(function () {
+    'use strict';
+    const SELECTOR = '.btn, .btn-chip, .btn-ghost, .btn-primary, .btn-icon-hist, .dock-btn, ' +
+                     '.rbg-seg-btn, .rbg-icon-btn, .garment-box';
+    const FOLLOW = 0.22;                      // per-frame ease toward the pointer (60fps basis)
+    const root = document.documentElement;
+    const fineQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let enabled = false;
+    let target = null;                        // element under the pointer
+    let rect = null;
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    let rafId = 0, last = 0;
+    const settling = new Set();               // elements still easing after leave
+
+    function write(el, x, y) {
+        el.style.setProperty('--mx', x.toFixed(1) + 'px');
+        el.style.setProperty('--my', y.toFixed(1) + 'px');
+    }
+
+    function tick(now) {
+        rafId = 0;
+        if (!enabled || !target) return;
+        const dt = last ? Math.min(64, now - last) : 16.7;
+        last = now;
+        const k = 1 - Math.pow(1 - FOLLOW, dt / 16.7);
+        cx += (tx - cx) * k;
+        cy += (ty - cy) * k;
+        write(target, cx, cy);
+        if (Math.abs(tx - cx) > 0.2 || Math.abs(ty - cy) > 0.2) rafId = requestAnimationFrame(tick);
+        else last = 0;
+    }
+
+    function schedule() { if (!rafId) rafId = requestAnimationFrame(tick); }
+
+    function release(el) {
+        if (!el) return;
+        el.classList.remove('is-glass-tracking');
+        settling.add(el);
+        // Let the opacity fade finish before the glow snaps back to centre.
+        setTimeout(() => {
+            if (el !== target) { el.style.removeProperty('--mx'); el.style.removeProperty('--my'); }
+            settling.delete(el);
+        }, 480);
+    }
+
+    function onMove(e) {
+        if (!enabled || e.pointerType !== 'mouse') return;
+        const el = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
+        if (el !== target) {
+            release(target);
+            target = el;
+            last = 0;
+            if (!el) return;
+            rect = el.getBoundingClientRect();
+            tx = cx = e.clientX - rect.left;  // enter at the pointer, no slide-in from centre
+            ty = cy = e.clientY - rect.top;
+            el.classList.add('is-glass-tracking');
+            write(el, cx, cy);
+            return;
+        }
+        if (!el) return;
+        tx = e.clientX - rect.left;
+        ty = e.clientY - rect.top;
+        schedule();
+    }
+
+    function onLeaveDoc() { release(target); target = null; }
+    function invalidateRect() { if (target) rect = target.getBoundingClientRect(); }
+
+    function setEnabled(on) {
+        if (on === enabled) return;
+        enabled = on;
+        root.classList.toggle('vex-glass-glow', on);
+        const opts = { passive: true };
+        if (on) {
+            document.addEventListener('pointermove', onMove, opts);
+            document.addEventListener('pointerover', onMove, opts);
+            document.documentElement.addEventListener('pointerleave', onLeaveDoc, opts);
+            window.addEventListener('scroll', invalidateRect, { passive: true, capture: true });
+            window.addEventListener('resize', invalidateRect, opts);
+        } else {
+            document.removeEventListener('pointermove', onMove, opts);
+            document.removeEventListener('pointerover', onMove, opts);
+            document.documentElement.removeEventListener('pointerleave', onLeaveDoc, opts);
+            window.removeEventListener('scroll', invalidateRect, { passive: true, capture: true });
+            window.removeEventListener('resize', invalidateRect, opts);
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+            release(target);
+            target = null;
+        }
+    }
+
+    const evaluate = () => setEnabled(fineQuery.matches && !reduceQuery.matches);
+    [fineQuery, reduceQuery].forEach(mq => {
+        if (mq.addEventListener) mq.addEventListener('change', evaluate);
+        else if (mq.addListener) mq.addListener(evaluate);
+    });
+    evaluate();
 })();
 </script>
 </body>
