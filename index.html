@@ -236,6 +236,23 @@
             100% { width: 100%; }
         }
 
+        /* Splash logo clone that glides into the header brand slot on exit (GPU transform only) */
+        .vex-logo-flyer {
+            position: fixed;
+            z-index: 10000;                    /* above #vexSplash (9999) while it fades */
+            margin: 0;
+            pointer-events: none;
+            transform-origin: 0 0;
+            transform: translate3d(0, 0, 0) scale(1);
+            will-change: transform;
+            object-fit: contain;
+            filter: drop-shadow(0 0 0.8px rgba(255, 255, 255, 0.8)) drop-shadow(0 10px 28px rgba(255, 255, 255, 0.12));
+            transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .vex-logo-flyer.is-landing {
+            filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.75)) drop-shadow(0 2px 8px rgba(255, 255, 255, 0.14));
+        }
+
         /* Header + side panels settle in as the splash clears (animation leaves no lasting transform) */
         body.vex-settling header,
         body.vex-settling .panel-left,
@@ -265,6 +282,7 @@
             }
             .vex-splash-bar-fill { width: 100% !important; }
             .vex-splash-sheen { display: none; }
+            .vex-logo-flyer { display: none; }
         }
 
         /* ================= TOP HEADER ================= */
@@ -4097,11 +4115,62 @@
             rafId = requestAnimationFrame(drawHalftoneFrame);
         }
 
+        // Visible (object-fit: contain) box of an <img>, in viewport pixels
+        function logoContentRect(img) {
+            const r = img.getBoundingClientRect();
+            const ar = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1;
+            let cw = r.width, ch = r.width / ar;
+            if (ch > r.height) { ch = r.height; cw = ch * ar; }
+            return { left: r.left + (r.width - cw) / 2, top: r.top + (r.height - ch) / 2, width: cw, height: ch };
+        }
+
+        // Glide the centre splash logo into the top-left header logo (translate3d + scale only).
+        // Must run before the header gets its settle animation so the target rect is final.
+        function flyLogoToHeader() {
+            if (reducedMotion) return;
+            const srcImg = splash.querySelector('.vex-splash-emblem img');
+            const dstImg = document.querySelector('#brandHome .brand-mark img');
+            if (!srcImg || !dstImg || !srcImg.complete || !srcImg.naturalWidth) return;
+            const src = logoContentRect(srcImg);
+            const dst = logoContentRect(dstImg);
+            if (!src.width || !dst.width || dst.top + dst.height <= 0) return;   // header logo hidden
+
+            const flyer = srcImg.cloneNode(false);
+            flyer.className = 'vex-logo-flyer';
+            flyer.removeAttribute('fetchpriority');
+            flyer.alt = '';
+            flyer.setAttribute('aria-hidden', 'true');
+            Object.assign(flyer.style, {
+                left: `${src.left}px`, top: `${src.top}px`,
+                width: `${src.width}px`, height: `${src.height}px`
+            });
+            document.body.appendChild(flyer);
+            splash.querySelector('.vex-splash-emblem').style.visibility = 'hidden';   // clone takes over (sheen included)
+            dstImg.style.opacity = '0';
+
+            let landed = false;
+            const land = () => {
+                if (landed) return;
+                landed = true;
+                dstImg.style.opacity = '';     // real, clickable header logo takes over
+                flyer.remove();
+            };
+            flyer.getBoundingClientRect();     // commit the start position before transitioning
+            requestAnimationFrame(() => {
+                const sc = dst.width / src.width;
+                flyer.classList.add('is-landing');
+                flyer.style.transform = `translate3d(${dst.left - src.left}px, ${dst.top - src.top}px, 0) scale(${sc})`;
+            });
+            flyer.addEventListener('transitionend', e => { if (e.propertyName === 'transform') land(); });
+            setTimeout(land, 900);             // fallback if transitionend never fires
+        }
+
         function dismissSplash() {
             if (dismissed) return;
             dismissed = true;
             cancelAnimationFrame(rafId);
             window.removeEventListener('resize', resizeSplash);
+            flyLogoToHeader();
             if (!reducedMotion) {
                 document.body.classList.add('vex-settling');
                 setTimeout(() => document.body.classList.remove('vex-settling'), 600);
