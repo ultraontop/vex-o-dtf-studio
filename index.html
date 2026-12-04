@@ -579,6 +579,28 @@
         }
 
         /* Upload Zone */
+        /* Quick 3-demo switcher (active chip uses the green liquid-glass state) */
+        .demo-switch {
+            display: grid;
+            grid-template-columns: auto repeat(3, 1fr);
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .demo-switch-label {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding-right: 2px;
+        }
+        .demo-switch .demo-btn {
+            padding: 6px 4px;
+            font-size: 0.7rem;
+        }
+        .demo-switch .demo-btn.is-loading { opacity: 0.6; }
+
         .upload-zone {
             border: 1.5px dashed rgba(255, 255, 255, 0.22);
             border-radius: var(--radius-md);
@@ -3199,6 +3221,13 @@
                 <div class="card-header">
                     <div class="card-title">1. Artwork Source</div>
                     <button class="btn-ghost" id="btnDemo" style="font-size:0.68rem; padding:4px 9px; border-radius:6px; cursor:pointer;">Load Demo</button>
+                </div>
+
+                <div class="demo-switch" id="demoSwitch" role="group" aria-label="Quick demo artwork">
+                    <span class="demo-switch-label">Demos</span>
+                    <button type="button" class="btn btn-chip demo-btn" data-demo="0" aria-pressed="false" title="Crucial Liberty (Fire &amp; Smoke)">Demo 1</button>
+                    <button type="button" class="btn btn-chip demo-btn" data-demo="1" aria-pressed="false" title="The Past (Dark Shading)">Demo 2</button>
+                    <button type="button" class="btn btn-chip demo-btn" data-demo="2" aria-pressed="false" title="God Inspires (Furnace Glow)">Demo 3</button>
                 </div>
 
                 <div class="upload-zone" id="dropZone">
@@ -5900,22 +5929,42 @@
     let demoIndex = 0;
     let demoLoading = false;
 
+    const demoBtns = Array.from(document.querySelectorAll('#demoSwitch .demo-btn'));
+    function setActiveDemo(slot) {
+        demoBtns.forEach((b, n) => {
+            const on = n === slot;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    // Cycle button / empty-state button: next demo in order
     function loadDemoGraphic() {
+        loadDemoSlot(demoIndex);
+    }
+
+    // Load a specific demo (0-based); the cycle continues after it
+    function loadDemoSlot(slot) {
         if (demoLoading) return;               // ignore rapid double-clicks while a demo is loading
-        const slot = demoIndex;
         const demo = DEMO_GRAPHICS[slot];
-        demoIndex = (demoIndex + 1) % DEMO_GRAPHICS.length;
+        if (!demo) return;
+        demoIndex = (slot + 1) % DEMO_GRAPHICS.length;
         demoLoading = true;
+        const btn = demoBtns[slot];
+        if (btn) btn.classList.add('is-loading');
 
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
             demoLoading = false;
+            if (btn) btn.classList.remove('is-loading');
             loadImageObject(img);
+            setActiveDemo(slot);
             showToast(`Loaded Demo ${slot + 1}/${DEMO_GRAPHICS.length}: ${demo.label}`);
         };
         img.onerror = () => {
             demoLoading = false;
+            if (btn) btn.classList.remove('is-loading');
             showToast(`Demo ${slot + 1}/${DEMO_GRAPHICS.length} not found (${demo.src}). Check the demos folder.`);
         };
         img.src = demo.src;
@@ -6793,6 +6842,12 @@
     document.getElementById('btnEmptyUpload').addEventListener('click', () => el.fileInput.click());
     document.getElementById('btnDemo').addEventListener('click', loadDemoGraphic);
     document.getElementById('btnEmptyDemo').addEventListener('click', loadDemoGraphic);
+    demoBtns.forEach(b => b.addEventListener('click', () => loadDemoSlot(Number(b.dataset.demo))));
+    // A user's own artwork clears the demo highlight
+    el.fileInput.addEventListener('change', () => { if (el.fileInput.files && el.fileInput.files[0]) setActiveDemo(-1); });
+    document.body.addEventListener('drop', e => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) setActiveDemo(-1);
+    });
     el.fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
 
     ['dragenter', 'dragover'].forEach(ev => {
@@ -8142,7 +8197,19 @@
         const BASE_R = 1;
         const BASE_A = 0.11;
         const PEAK_R = 2.4;
-        const PEAK_A = 0.55;
+        const PEAK_A = 0.8;
+        // Resting dots stay white; heat (0..1, from the eased radius) blends them
+        // toward #4ade80 and adds a soft green halo. 33 precomputed fill styles,
+        // so no per-frame string building.
+        const HEAT_STEPS = 32;
+        const HEAT_FILL = Array.from({ length: HEAT_STEPS + 1 }, (_, q) => {
+            const t = q / HEAT_STEPS;
+            const mix = (a, b) => Math.round(a + (b - a) * t);
+            return `rgb(${mix(255, 74)}, ${mix(255, 222)}, ${mix(255, 128)})`;
+        });
+        const HALO_FILL = 'rgb(74, 222, 128)';
+        const HALO_A = 0.2;
+        const HALO_MAX_R = 6.5;          // + PUSH (5) < HALF (12): halo never leaves its cell
         const RADIUS = 170;
         const RADIUS_SQ = RADIUS * RADIUS;
         const PUSH = 5;                  // max repel (px); dot always stays inside its own 24px cell
@@ -8217,9 +8284,20 @@
             const r = (i - c) / cols;
             const x = c * SPACING, y = r * SPACING;
             ctx.clearRect(x, y, SPACING, SPACING);
+            const cx = x + HALF + offX[i], cy = y + HALF + offY[i];
+            let heat = (rad[i] - BASE_R) / (PEAK_R - BASE_R);
+            heat = heat < 0 ? 0 : heat > 1 ? 1 : heat;
+            if (heat > 0.02) {
+                ctx.fillStyle = HALO_FILL;              // soft green liquid-glass glow
+                ctx.globalAlpha = HALO_A * heat * heat;
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.min(HALO_MAX_R, rad[i] * 2.7), 0, TAU);
+                ctx.fill();
+            }
+            ctx.fillStyle = HEAT_FILL[Math.round(heat * HEAT_STEPS)];
             ctx.globalAlpha = alp[i];
             ctx.beginPath();
-            ctx.arc(x + HALF + offX[i], y + HALF + offY[i], rad[i], 0, TAU);
+            ctx.arc(cx, cy, rad[i], 0, TAU);
             ctx.fill();
         }
 
