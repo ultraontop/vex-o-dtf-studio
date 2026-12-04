@@ -2845,7 +2845,7 @@
             }
         }
 
-        /* ================= MONOCHROME LIQUID GLASS POINTER GLOW =================
+        /* ================= LIQUID GLASS POINTER GLOW =================
            A ::before layer on each button paints a soft white spotlight at
            (--mx, --my) plus a brighter rim sheen (mask-composite: the border ring
            shows at full strength, the fill at ~55%). JS writes --mx/--my with a
@@ -2951,6 +2951,133 @@
             .rbg-seg-btn:active, .rbg-icon-btn:active, .garment-box:active {
                 transform: none !important;
             }
+        }
+
+        /* ================= GREEN LIQUID GLASS ACTIVE + CONNECTED STATES =================
+           Dark frosted base stays as-is; selected controls, checked toggles and
+           connected / ready indicators get a refined green glass highlight. */
+        :root {
+            --vex-green: #22c55e;
+            --vex-green-hi: #4ade80;
+            --vex-green-text: #dcfce7;
+            --vex-green-fill: linear-gradient(180deg, rgba(74, 222, 128, 0.24) 0%, rgba(34, 197, 94, 0.1) 100%);
+            --vex-green-rim: rgba(74, 222, 128, 0.78);
+            --vex-green-glow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+                              inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+                              inset 0 0 0 1px rgba(74, 222, 128, 0.32),
+                              0 0 0 1px rgba(74, 222, 128, 0.42),
+                              0 0 18px -2px rgba(74, 222, 128, 0.34);
+            --vex-green-aura: 0 0 0 2px rgba(74, 222, 128, 0.16), 0 0 10px rgba(74, 222, 128, 0.85);
+        }
+
+        /* Selected chips, dock tabs, segment pills, garment boxes */
+        .btn-chip.active,
+        .btn-chip.active:hover:not(:disabled),
+        .dock-btn.active,
+        .dock-btn.active:hover,
+        .rbg-seg-btn.active,
+        .rbg-seg-btn.active:hover,
+        .garment-box.active,
+        .garment-box.active:hover {
+            background: var(--vex-green-fill);
+            border-color: var(--vex-green-rim);
+            color: var(--vex-green-text);
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+            box-shadow: var(--vex-green-glow);
+        }
+        .garment-box.active .garment-box-label { color: var(--vex-green-text); }
+
+        /* Cursor glow on selected controls picks up a green tint */
+        .btn-chip.active,
+        .dock-btn.active,
+        .rbg-seg-btn.active,
+        .garment-box.active {
+            --glass-glow: rgba(134, 239, 172, 0.3);
+            --glass-glow-soft: rgba(74, 222, 128, 0.08);
+            --glass-rim: rgba(187, 247, 208, 0.75);
+        }
+
+        /* Toggle switch: green glass track, white knob */
+        .switch input:checked + .switch-track {
+            background: linear-gradient(180deg, var(--vex-green-hi) 0%, var(--vex-green) 100%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                        inset 0 -1px 1px rgba(0, 0, 0, 0.25),
+                        0 0 0 1px rgba(74, 222, 128, 0.55),
+                        0 0 14px rgba(74, 222, 128, 0.35);
+        }
+        .switch input:checked + .switch-track::before {
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Header status: ready dot + AI pill */
+        .status-dot.ready {
+            background: var(--vex-green-hi);
+            box-shadow: var(--vex-green-aura);
+        }
+        .ai-pill:not(.warn) {
+            border-color: rgba(74, 222, 128, 0.45);
+            background: linear-gradient(180deg, rgba(74, 222, 128, 0.14) 0%, rgba(34, 197, 94, 0.05) 100%);
+            color: var(--vex-green-text);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px -4px rgba(74, 222, 128, 0.45);
+        }
+        .ai-pill:not(.warn) .ai-pill-dot {
+            background: var(--vex-green-hi);
+            box-shadow: var(--vex-green-aura);
+        }
+
+        /* Poof.bg / Cloudinary connection badges */
+        .rbg-status-wrap,
+        .cld-status-wrap {
+            padding: 2px 8px 2px 6px;
+            border-radius: 99px;
+            border: 1px solid transparent;
+            transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .rbg-status-wrap.connected,
+        .cld-status-wrap.connected {
+            color: var(--vex-green-hi);
+            background-color: rgba(74, 222, 128, 0.08);
+            border-color: rgba(74, 222, 128, 0.32);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 12px -4px rgba(74, 222, 128, 0.5);
+        }
+        .rbg-status-dot { position: relative; }
+        .rbg-status-wrap.connected .rbg-status-dot,
+        .cld-status-wrap.connected .rbg-status-dot {
+            background: var(--vex-green-hi);
+            box-shadow: var(--vex-green-aura);
+        }
+
+        /* Soft breathing ring on live indicators (transform/opacity only = compositor) */
+        .status-dot.ready,
+        .ai-pill-dot { position: relative; }
+        .status-dot.ready::after,
+        .ai-pill:not(.warn) .ai-pill-dot::after,
+        .rbg-status-wrap.connected .rbg-status-dot::after,
+        .cld-status-wrap.connected .rbg-status-dot::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(74, 222, 128, 0.55);
+            pointer-events: none;
+            animation: vexGreenPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        @keyframes vexGreenPulse {
+            0%   { transform: scale(1);   opacity: 0.7; }
+            70%  { transform: scale(2.6); opacity: 0; }
+            100% { transform: scale(2.6); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .status-dot.ready::after,
+            .ai-pill-dot::after,
+            .rbg-status-dot::after { animation: none !important; display: none; }
+            .rbg-status-wrap,
+            .cld-status-wrap { transition-duration: 0.01ms !important; }
         }
 
         /* ================= INTERACTIVE VIEWPORT HALFTONE DOT GRID ================= */
