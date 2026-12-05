@@ -1444,12 +1444,31 @@
             z-index: 1;
         }
 
+        /* Alpha preview: the artboard itself is transparent; the checkerboard is the
+           screen-space SVG layer #alphaChecker sitting directly behind #stage. */
         .stage-clip.stage-checker {
-            background-color: #f4f4f7;
-            background-image: repeating-conic-gradient(#c2c2cc 0% 25%, #f4f4f7 0% 50%);
-            background-size: 18px 18px;
-            background-size: calc(18px * var(--inv-zoom)) calc(18px * var(--inv-zoom));
-            background-position: 0 0;
+            background: transparent;
+        }
+
+        /* Crisp, zoom-proof Alpha checkerboard. It lives OUTSIDE the scaled #stage (whose
+           will-change: transform layer would be bitmap-scaled -> blur / moire), so the SVG is
+           always rasterised at 1:1 device pixels. JS keeps it pinned to #stageClip's screen rect. */
+        .alpha-checker {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 0;
+            z-index: 1;                  /* above the dot grid (0/1, earlier in DOM), below #stage (2) */
+            pointer-events: none;
+            overflow: hidden;
+            display: none;
+        }
+        .alpha-checker.active { display: block; }
+        .alpha-checker svg {
+            display: block;
+            width: 100%;
+            height: 100%;
         }
 
         canvas.art-layer {
@@ -3672,6 +3691,20 @@
                 </div>
             </div>
 
+            <!-- Alpha preview checkerboard (preview only, never exported): crisp vector tile, screen-space -->
+            <div class="alpha-checker" id="alphaChecker" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" focusable="false">
+                    <defs>
+                        <pattern id="vexAlphaTile" width="16" height="16" patternUnits="userSpaceOnUse">
+                            <rect width="16" height="16" fill="#ffffff" shape-rendering="crispEdges"/>
+                            <rect width="8" height="8" fill="#d4d8de" shape-rendering="crispEdges"/>
+                            <rect x="8" y="8" width="8" height="8" fill="#d4d8de" shape-rendering="crispEdges"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#vexAlphaTile)" shape-rendering="crispEdges"/>
+                </svg>
+            </div>
+
             <!-- Transform Stage (Print Artboard) -->
             <div class="stage has-transform" id="stage" style="display:none;">
                 <div class="canvas-dim-tag" id="canvasDimTag">11.0" × 14.0" • 300 DPI</div>
@@ -5282,6 +5315,7 @@
         el.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
         updateBrushCursorSize();
         if (state.viewMode === 'split') updateSplitDivider();
+        updateAlphaChecker();
 
         if (state.zoom >= 2.4) {
             el.mainCanvas.classList.add('crisp-dots');
@@ -6408,6 +6442,28 @@
         updateStatusBar();
     }
 
+    // Pin the screen-space Alpha checkerboard to #stageClip's live rect (device-pixel snapped)
+    function updateAlphaChecker() {
+        const alphaCheckerEl = document.getElementById('alphaChecker');   // looked up here: may run during init
+        if (!alphaCheckerEl) return;
+        const on = state.shirtColor === 'transparent' && !!state.img;
+        const cr = on ? el.stageClip.getBoundingClientRect() : null;
+        if (!on || !cr.width || !cr.height) { alphaCheckerEl.classList.remove('active'); return; }
+        const vr = el.viewport.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const snap = v => Math.round(v * dpr) / dpr;
+        const x0 = snap(cr.left - vr.left - el.viewport.clientLeft);
+        const y0 = snap(cr.top - vr.top - el.viewport.clientTop);
+        const x1 = snap(cr.right - vr.left - el.viewport.clientLeft);
+        const y1 = snap(cr.bottom - vr.top - el.viewport.clientTop);
+        const st = alphaCheckerEl.style;
+        st.transform = `translate3d(${x0}px, ${y0}px, 0)`;
+        st.width = `${Math.max(0, x1 - x0)}px`;
+        st.height = `${Math.max(0, y1 - y0)}px`;
+        st.borderRadius = `${(4 * state.zoom).toFixed(2)}px`;   // matches .stage-clip's 4px corners on screen
+        alphaCheckerEl.classList.add('active');
+    }
+
     function updateShirtPreviewStyle() {
         if (state.shirtColor === 'transparent') {
             el.stageClip.style.background = '';
@@ -6425,6 +6481,7 @@
             el.shirtHexLabel.textContent = state.shirtColor.toUpperCase();
             el.shirtActiveDot.style.background = state.shirtColor;
         }
+        updateAlphaChecker();
     }
 
     function updateHalftoneTelemetry(activePx, inkPx) {
@@ -8051,11 +8108,17 @@
 
     // Split divider follows layout size changes of the viewport / artboard
     if (typeof ResizeObserver !== 'undefined') {
-        const splitRo = new ResizeObserver(() => { if (state.viewMode === 'split') updateSplitDivider(); });
+        const splitRo = new ResizeObserver(() => {
+            if (state.viewMode === 'split') updateSplitDivider();
+            updateAlphaChecker();
+        });
         splitRo.observe(el.viewport);
         splitRo.observe(el.stageClip);
     }
-    window.addEventListener('resize', () => { if (state.viewMode === 'split') updateSplitDivider(); });
+    window.addEventListener('resize', () => {
+        if (state.viewMode === 'split') updateSplitDivider();
+        updateAlphaChecker();
+    });
 
     // Re-fit smoothly on screen rotation / resize
     let resizeTimer = null;
